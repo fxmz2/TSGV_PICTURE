@@ -1423,6 +1423,17 @@ async function makePhotos(browser) {
             document.querySelector('#split-handle .sh-toggle').click();
             o.shown = document.querySelector('.preview-area').getBoundingClientRect().height > 100;
             return o; });
+        // Bereiche als Reiter: nur der gewählte Bereich ist sichtbar, Sprung von der Vorschau wählt den passenden Bereich
+        const sec = await page.evaluate(() => {
+            const vis = sel => { const e = document.querySelector(sel); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; };
+            const o = { bar: document.querySelectorAll('#sec-tabs-post button').length };
+            setSec('post', 'content'); o.c = vis('#editor-post > .sec-content') && !vis('#editor-post > .sec-design') && !vis('#editor-post > .sec-caption');
+            document.querySelector('#sec-tabs-post [data-sec="design"]').click(); o.d = vis('#editor-post > .sec-design') && !vis('#editor-post > .sec-content');
+            document.querySelector('#sec-tabs-post [data-sec="caption"]').click(); o.t = vis('#cap-text-post');
+            setSec('post', 'content'); jumpToRole('post', 'primary'); o.jump = $('editor-post').dataset.sec === 'design';
+            setSec('post', 'content');
+            return o; });
+        check('Menü: Inhalt · Aussehen · Text · Mehr als Reiter, Sprung zur Einstellung wählt den Bereich', sec.bar === 4 && sec.c && sec.d && sec.t && sec.jump, JSON.stringify(sec));
         check('Trennlinie: Vorschau größer ziehen (gemerkt), aus- und einblenden', sz.h1 > h0 + 80 && Math.abs(sz.saved - sz.h1) < 2 && sz.fits && sz.hidden && sz.shown, JSON.stringify({ h0, ...sz }));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();

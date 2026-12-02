@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.3</title>
+    <title>Match-Shot – Grafiken für Vereine 27.4</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1591,6 +1591,22 @@
             .preview-area .template-container.active > .preview-wrapper { width: auto; margin-bottom: 0; }
             .preview-area .template-container.active > :not(.preview-wrapper) { flex-basis: 100%; }
         }
+
+        /* Bereiche im Menü als Reiter: Inhalt · Aussehen · Text · Mehr – nur der gewählte Bereich ist sichtbar */
+        .sec-tabs { position: sticky; top: -14px; z-index: 6; display: flex; gap: 4px; margin: 0 -14px 12px; padding: 8px 14px; background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--ui-line); }
+        .sec-tabs button { flex: 1; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-muted); border-radius: 10px; padding: 9px 4px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .sec-tabs button.on { background: var(--ui-acc); color: #fff; }
+        .editor-section.has-sec-tabs > .sect-tools { display: none; }
+        .editor-section[data-sec="content"] > :is(.sec-design, .sec-caption, .sec-more),
+        .editor-section[data-sec="design"] > :is(.sec-content, .sec-caption, .sec-more),
+        .editor-section[data-sec="caption"] > :is(.sec-content, .sec-design, .sec-more),
+        .editor-section[data-sec="more"] > :is(.sec-content, .sec-design, .sec-caption) { display: none !important; }
+        .editor-section[data-sec="design"] > .sec-design > .design-head { display: none; }
+        /* Überschrift des gewählten Bereichs steht schon im Reiter – nicht doppelt zeigen (Bereich ist immer offen) */
+        .editor-section.has-sec-tabs > .sec-content > summary, .editor-section.has-sec-tabs > .sec-caption > summary,
+        .editor-section.has-sec-tabs > .sec-design > details.sect > summary, .editor-section.has-sec-tabs > details.sec-design > summary { display: none; }
+        .editor-section.has-sec-tabs > .sec-content > .details-body, .editor-section.has-sec-tabs > .sec-caption > .details-body { padding-top: 14px; }
         /* Fenster */
         .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
         .modal-card p { color: var(--ui-muted); }
@@ -3627,7 +3643,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.3";
+        const APP_VERSION = "27.4";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -8497,6 +8513,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             selectElement(null);
             if (document.body.classList.contains('show-preview')) toggleMobileView();
             const host = $(`design-controls-${tab}`);
+            revealInEditor(host);
             host?.closest('details')?.setAttribute('open', '');
             host?.querySelector('.sect-design')?.setAttribute('open', '');
             renderRoleHints(tab);
@@ -11099,6 +11116,51 @@ Alle sind herzlich eingeladen!</textarea></div>
             };
             h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
             applySplitPrefs();
+        }
+
+        /* Bereiche im Menü als Reiter (statt alles untereinander zu scrollen) */
+        const SEC_LABELS = { content: '📝 Inhalt', design: '🎨 Aussehen', caption: '💬 Text', more: '⋯ Mehr' };
+        const secChoice = {};
+        function setupSecTabs() {
+            editorTabs.forEach(tab => {
+                const ed = $(`editor-${tab}`);
+                if (!ed || ed.classList.contains('has-sec-tabs')) return;
+                const kids = [...ed.children];
+                const content = kids.find(c => c.matches('details.sect-content'));
+                const host = $(`design-controls-${tab}`);
+                let design = host; while (design && design.parentElement !== ed) design = design.parentElement;
+                const caption = kids.find(c => c.matches('[data-section="caption"]'));
+                const more = kids.filter(c => c.matches('[data-section="tabcopy"], [data-section="pack"], .pack-btn'));
+                if (!content || !design) return;
+                content.classList.add('sec-content'); design.classList.add('sec-design');
+                caption?.classList.add('sec-caption'); more.forEach(m => m.classList.add('sec-more'));
+                const groups = { content: true, design: true, caption: !!caption, more: more.length > 0 };
+                const bar = document.createElement('div');
+                bar.className = 'sec-tabs'; bar.id = `sec-tabs-${tab}`;
+                bar.innerHTML = Object.keys(SEC_LABELS).filter(k => groups[k]).map(k => `<button type="button" data-sec="${k}" onclick="setSec('${tab}', '${k}')">${SEC_LABELS[k]}</button>`).join('');
+                (ed.querySelector(':scope > .sect-tools') || content).before(bar);
+                ed.classList.add('has-sec-tabs');
+                setSec(tab, 'content', true);
+            });
+        }
+        function setSec(tab, key, quiet) {
+            const ed = $(`editor-${tab}`);
+            if (!ed || !ed.classList.contains('has-sec-tabs')) return;
+            secChoice[tab] = key;
+            ed.dataset.sec = key;
+            ed.querySelectorAll(':scope > .sec-tabs button').forEach(b => b.classList.toggle('on', b.dataset.sec === key));
+            const grp = ed.querySelector(`:scope > .sec-${key}`);
+            if (grp?.matches('details') && !grp.open) grp.open = true;   // gewählter Bereich ist immer aufgeklappt
+            if (key === 'design') { if (grp?.matches('details')) grp.open = true; grp?.querySelectorAll(':scope > details.sect, :scope .sect-design').forEach(d => d.setAttribute('open', '')); }
+            if (!quiet) { const bar = $(`sec-tabs-${tab}`), sb = document.querySelector('.sidebar'); if (bar && sb && bar.getBoundingClientRect().top < sb.getBoundingClientRect().top) bar.scrollIntoView({ block: 'start' }); }
+        }
+        /* Ein Element im Menü sichtbar machen (passenden Bereich wählen) – z. B. beim Sprung von der Vorschau zur Einstellung */
+        function revealInEditor(el) {
+            const ed = el?.closest('.editor-section.has-sec-tabs');
+            if (!ed) return;
+            let g = el; while (g && g.parentElement !== ed) g = g.parentElement;
+            const key = ['content', 'design', 'caption', 'more'].find(k => g?.classList.contains('sec-' + k));
+            if (key && ed.dataset.sec !== key) setSec(ed.id.replace(/^editor-/, ''), key, true);
         }
         function setSplitFmt(f) { splitFmt = f; updateSplit(); }
         function splitAreaClick(e) {
@@ -15003,6 +15065,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 setupSegPicks();
                 renderOppChips();
                 moveClearButtons();
+                setupSecTabs();
                 switchTab(await localforage.getItem(STORE.tab) || 'start');
 
                 const sidebarEl = document.querySelector('.sidebar');
