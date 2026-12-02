@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.0</title>
+    <title>Match-Shot – Grafiken für Vereine 27.1</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1350,6 +1350,36 @@
         /* Kompakte Auswahllisten in Zeilen mit mehreren Feldern: kleiner, damit der Text nicht abgeschnitten wird */
         .row-2 select, .grid-2 select, [style*="grid-template-columns"] select, [style*="display:flex"] > select, [style*="display: flex"] > select,
         .sd-meta select, .mass-sub select, .kal-edit-row select, .player-input-row select { font-size: 13.5px; padding-left: 9px; padding-right: 24px; background-position: right 8px center; }
+        /* Daten-Listen: Mannschaft, Position, Nr. und Spitzname in eigener Zeile über die volle Breite */
+        .sd-item { flex-wrap: wrap; font-size: 13px; padding: 8px 0; border-bottom-color: var(--ui-line); }
+        .sd-item > .sd-meta { flex: 1 1 100%; display: grid; grid-template-columns: 1.35fr 1fr 56px; gap: 6px; margin: 2px 0 2px; }
+        .sd-item > .sd-meta > .consent-btn { grid-column: 1 / -1; }
+        .sd-item > .sd-meta select, .sd-item > .sd-meta input { max-width: none; width: 100%; min-height: 38px; font-size: 14px; padding: 6px 10px; border-radius: 10px;
+            border: 1px solid var(--ui-line-2); background-color: var(--ui-surface); color: var(--ui-text); }
+        .sd-item > .sd-meta select { padding-right: 24px; background-position: right 8px center; background-repeat: no-repeat; background-size: 11px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8aa6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+        .sd-item > .sd-meta input { text-align: center; }
+        .sd-item > .sd-meta input.sd-nick { grid-column: 1 / -1; text-align: left; }
+        .sd-item > .sd-meta select:only-of-type { grid-column: 1 / -1; }
+        .sd-name small { color: var(--ui-muted); }
+        /* Dateiauswahl: Text gut lesbar, Knopf im neuen Stil */
+        input[type="file"] { background: var(--ui-surface); color: var(--ui-text); border: 1px dashed var(--ui-line-2); border-radius: var(--ui-radius-sm); padding: 7px; font-size: 13px; }
+        input[type="file"]::file-selector-button { background: var(--ui-acc); color: var(--ui-acc-ink); border: none; border-radius: 8px; padding: 8px 12px; margin-right: 10px; font-weight: 700; cursor: pointer; }
+        input[type="file"]::-webkit-file-upload-button { background: var(--ui-acc); color: var(--ui-acc-ink); border: none; border-radius: 8px; padding: 8px 12px; margin-right: 10px; font-weight: 700; cursor: pointer; }
+        /* „Alle auf einmal bearbeiten“: Nr. · Mannschaft · Position nebeneinander, Spitzname darunter – nichts abgeschnitten */
+        .mass-row { border-bottom-color: var(--ui-line); }
+        .mass-sub { display: grid; grid-template-columns: 1fr 56px; gap: 6px; }
+        .mass-sub select:nth-of-type(1) { grid-row: 1; grid-column: 1; }
+        .mass-sub .mass-nr { width: auto; grid-row: 1; grid-column: 2; }
+        .mass-sub select:nth-of-type(2) { grid-row: 2; grid-column: 1 / -1; }
+        .mass-sub .mass-nick { grid-column: 1 / -1; }
+        .mass-sub select, .mass-sub input, .mass-bulk select { min-height: 38px; font-size: 14px; padding: 6px 9px; border-radius: 10px; border: 1px solid var(--ui-line-2);
+            background-color: var(--ui-surface); color: var(--ui-text); min-width: 0; }
+        .mass-sub select, .mass-bulk select { padding-right: 24px; background-repeat: no-repeat; background-size: 11px; background-position: right 8px center;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8aa6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+        .mass-bulk { display: grid; grid-template-columns: 1fr; gap: 6px; background: var(--ui-surface-2); border-radius: 12px; padding: 8px; }
+        .mass-bulk > span, .mass-bulk > label, .mass-bulk > button { grid-column: 1 / -1; }
+        .mass-bulk select { flex: none; }
         select[id^="in-sponsor-cols-"] { font-size: 13.5px; padding-left: 9px; padding-right: 24px; background-position: right 8px center; min-width: 104px; }
         input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ui-acc); box-shadow: 0 0 0 3px var(--ui-acc-soft); }
         input[type="color"] { border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line-2); background: var(--ui-surface); height: 42px; }
@@ -3437,7 +3467,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.0";
+        const APP_VERSION = "27.1";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -4771,7 +4801,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                                 : btn('✨', 'Hintergrund entfernen & zuschneiden', `toggleLogoClean('${type}', ${i})`)) : '');
                     }
                     btns += btn('🗑️', 'Löschen', `deleteEntry('${type}', ${i})`, 'danger');
-                    return `${head}<div class="sd-item"><img class="sd-thumb ${thumbCls}" src="${thumb}" alt=""><div class="sd-name">${esc(e.name)}${sub ? `<small>${esc(sub)}</small>` : ''}${meta}</div><div class="sd-actions">${btns}</div></div>`;
+                    return `${head}<div class="sd-item"><img class="sd-thumb ${thumbCls}" src="${thumb}" alt=""><div class="sd-name">${esc(e.name)}${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="sd-actions">${btns}</div>${meta}</div>`;   // Auswahlfelder in eigener Zeile über die volle Breite
                 }).join('');
             });
             refreshTeamPositionSelects();
@@ -12536,11 +12566,23 @@ Alle sind herzlich eingeladen!</textarea></div>
                 || el.tagName === 'STYLE' || el.tagName === 'LINK' || el.tagName === 'HEAD' || document.head.contains(el);
             return { scale, useCORS: true, logging: false, backgroundColor: null, ignoreElements: el => !keep(el) };
         }
-        async function renderElementToCanvas(element) {
-            const { holder, clone } = await prepareExportClone(element);
+        /* Darf das fertige Bild ausgelesen (gespeichert/geteilt) werden? Safari/Firefox sperren ein Bild („The operation is insecure“),
+           sobald ein Element darin als unsicher gilt – dann zeichnen wir es im sicheren Modus neu. */
+        function canvasReadable(c) {
+            try { c.getContext('2d').getImageData(0, 0, 1, 1); return true; } catch (e) { return false; }
+        }
+        async function renderElementToCanvas(element, safe = false) {
+            const { holder, clone, dropped } = await prepareExportClone(element, safe);
             try {
                 const canvas = await withTimeout(html2canvas(clone, captureOptions(clone, EXPORT_SCALE)), 60000, null);
                 if (!canvas) throw new Error('Die Erstellung hat zu lange gedauert. Bitte die App einmal neu öffnen und nochmal versuchen.');
+                if (!canvasReadable(canvas)) {
+                    freeCanvas(canvas);
+                    holder.remove();
+                    if (!safe) return await renderElementToCanvas(element, true);
+                    throw new Error('Der Browser hat das Bild gesperrt. Bitte einen Screenshot dieser Meldung an info@match-shot.de schicken.');
+                }
+                if (safe && dropped) toast(`⚠️ ${dropped} Element${dropped > 1 ? 'e' : ''} konnte${dropped > 1 ? 'n' : ''} nicht ins Bild übernommen werden`);
                 if (club && club.demo) drawDemoWatermark(canvas);
                 return canvas;
             } finally {
@@ -12548,8 +12590,59 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
         }
 
+        /* Sicherer Modus: jedes Bild vorher als sauberes PNG/JPEG (Data-URL) einbetten. Was der Browser dabei sperrt, wird
+           weggelassen – so lässt sich das fertige Bild in jedem Fall speichern und teilen. */
+        const blobToDataUrl = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+        async function cleanImageUrl(src) {
+            if (!src) return null;
+            let url = src;
+            if (!/^data:image\/(png|jpe?g|webp|gif)/i.test(src)) {
+                try { url = await blobToDataUrl(await (await fetch(src)).blob()); } catch (e) { return null; }
+            }
+            if (/^data:image\/svg/i.test(url)) {
+                // SVG: in ein PNG umzeichnen; sperrt der Browser das, gilt das Bild als unsicher
+                const img = new Image();
+                img.src = url;
+                try { await withTimeout(img.decode(), 6000); } catch (e) { return null; }
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.min(2000, (img.naturalWidth || 300) * 3)); c.height = Math.max(1, Math.round(c.width * (img.naturalHeight || 300) / (img.naturalWidth || 300)));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                try { return c.toDataURL('image/png'); } catch (e) { return null; } finally { freeCanvas(c); }
+            }
+            return url;
+        }
+        async function makeCloneSafe(root) {
+            let dropped = 0;
+            for (const img of Array.from(root.querySelectorAll('img'))) {
+                const src = img.currentSrc || img.getAttribute('src') || '';
+                if (!src) continue;
+                const clean = await cleanImageUrl(src);
+                if (clean) { if (clean !== src) img.src = clean; }
+                else { img.style.visibility = 'hidden'; img.removeAttribute('src'); dropped++; }
+            }
+            for (const el of [root, ...root.querySelectorAll('*')]) {
+                const bg = getComputedStyle(el).backgroundImage || '';
+                const urls = [...bg.matchAll(/url\("?(.*?)"?\)/g)].map(m => m[1]);
+                if (!urls.length) continue;
+                let css = bg;
+                for (const u of urls) {
+                    const clean = await cleanImageUrl(u);
+                    if (clean) css = css.split(u).join(clean); else { css = 'none'; dropped++; break; }
+                }
+                el.style.backgroundImage = css;
+            }
+            // Eingebettete Grafiken (SVG im Bild) prüfen: lässt der Browser sie nicht zu, werden sie ausgeblendet
+            for (const svg of Array.from(root.querySelectorAll('svg'))) {
+                if (svg.closest('[hidden]')) continue;
+                const xml = new XMLSerializer().serializeToString(svg);
+                const ok = await cleanImageUrl('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml.includes('xmlns=') ? xml : xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
+                if (!ok) { svg.style.visibility = 'hidden'; dropped++; }
+            }
+            return dropped;
+        }
+
         /* Unskalierte Kopie außerhalb des sichtbaren Bereichs vorbereiten (Bilder in Export-Auflösung) */
-        async function prepareExportClone(element) {
+        async function prepareExportClone(element, safe = false) {
             if (document.fonts?.ready) await withTimeout(document.fonts.ready, 3000);
             const view = element.closest('.template-container');
             // Unskalierte Kopie außerhalb des sichtbaren Bereichs rendern (Handy-Vorschau ist verkleinert)
@@ -12565,13 +12658,15 @@ Alle sind herzlich eingeladen!</textarea></div>
             holder.appendChild(clone);
             document.body.appendChild(holder);
             fitTexts(clone);
+            let dropped = 0;
             try {
                 await waitForImages(clone);
+                if (safe) { dropped = await makeCloneSafe(clone); await waitForImages(clone); }
                 await replaceObjectFitImages(clone);
                 await replaceBackgroundImages(clone);
                 await waitForImages(clone);
             } catch (e) { holder.remove(); throw e; }
-            return { holder, clone };
+            return { holder, clone, dropped };
         }
 
         /* =========================================================

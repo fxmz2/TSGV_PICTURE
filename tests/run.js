@@ -1107,6 +1107,20 @@ async function makePhotos(browser) {
         check('Wappen: Standard „Freigestellt mit Schatten“, auch in der Anzeigetafel; Form einstellbar; alte Stände behalten ihre Form',
             crest.def.sel === 'free' && crest.def.photo === 'circle' && crest.def.board && /^0(px|%)$/.test(crest.def.board.r) && crest.def.board.bg === 'rgba(0, 0, 0, 0)' && /drop-shadow/.test(crest.def.board.f)
             && /drop-shadow/.test(crest.def.corner.f) && crest.circ.r === '50%' && crest.wk && /drop-shadow/.test(crest.wk.f) && crest.old === 'rounded', JSON.stringify(crest));
+        // Export: sperrt der Browser das Bild („The operation is insecure“, Safari/Firefox), wird automatisch im sicheren Modus neu gezeichnet
+        const safeExp = await page.evaluate(async () => {
+            switchTab('post'); updateAllViews();
+            const orig = canvasReadable; let calls = 0;
+            canvasReadable = c => (calls++ === 0 ? false : orig(c));   // erster Versuch „gesperrt“
+            try {
+                const c = await renderElementToCanvas($('capture-post-feed'));
+                const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+                return { size: c.width + 'x' + c.height, blob: !!blob && blob.size > 10000, calls };
+            } finally { canvasReadable = orig; }
+        });
+        check('Export: gesperrtes Bild wird automatisch sicher neu erstellt und lässt sich teilen', safeExp.size === '1200x1500' && safeExp.blob && safeExp.calls === 2, JSON.stringify(safeExp));
+        const svgSafe = await page.evaluate(async () => !!(await cleanImageUrl(makeBadgeSvg('FC Test'))) && (await cleanImageUrl(makeBadgeSvg('FC Test'))).startsWith('data:image/png'));
+        check('Sicherer Modus: SVG-Bilder werden in PNG umgewandelt', svgSafe);
         // Mannschafts-Schalter in der Kopfzeile (ersetzt „Version 1/2/3“)
         const chip = await page.evaluate(async () => {
             const r = {};
