@@ -97,4 +97,10 @@ npm test
 Die Tests starten einen lokalen Webserver, verwenden eine eigene Test-Lizenzliste
 (`tests/fixtures/vereine.test.txt`) und erzeugen ihre Testbilder selbst.
 
+**Schutz-Test** (`tests/schutz.js`, läuft mit `npm test`): sichert Umbauten an der Oberfläche ab.
+Er vergleicht alle Vorlagen-Exporte mit Referenzbildern (`tests/golden/`), prüft, dass alle
+Eingabefelder, Knöpfe, Auswahl-Möglichkeiten und Knopf-Funktionen noch vorhanden sind, und dass ein
+Backup des heutigen Stands vollständig übernommen wird. Ändert sich eine Grafik **gewollt**,
+die Referenzen bewusst neu anlegen: `npm run schutz:neu` (und die Änderung im Commit begründen).
+
 Weitere technische Details: [`docs/ENTWICKLUNG.md`](docs/ENTWICKLUNG.md).
