@@ -711,10 +711,10 @@ async function makePhotos(browser) {
             r.reset = !findPlayer(P).focus && img.getAttribute('src') === orig;
             closeCropEdit(); selectElement(null);
             const first = document.querySelector('#editor-ergebnis .clear-tab-btn'), sec = first.closest('.details-body') || first.parentElement;
-            r.clearTop = [...sec.children].indexOf(first) <= 1;
+            r.clearEnd = sec.lastElementChild === first && sec.closest('.sect') && !sec.closest('.sect-design');   // ab 27.2: am Ende des Inhalts (seltener aus Versehen)
             return r; });
         check('🔍 Bildausschnitt: Rahmen ziehen/zoomen, ganzes Bild, gespeichert, Export, zurücksetzen', crop.btn && crop.open && crop.rect && crop.saved && crop.zoom && crop.whole && crop.keep && crop.savedFit && crop.back && crop.all && crop.allOff && crop.export && crop.reset, JSON.stringify(crop));
-        check('🧹 Leeren-Knopf steht oben im Inhalt', crop.clearTop, JSON.stringify(crop));
+        check('🧹 Leeren-Knopf steht am Ende des Inhalts', !!crop.clearEnd, JSON.stringify(crop));
         // 👥 Kader per Liste (Pop-up) auswählen
         const kp = await page.evaluate(() => { const r = {}; switchTab('kader');
             for (let i = 1; i <= KADER_MAX; i++) setVal(`kader-player-${i}`, 'Keiner');
@@ -1374,6 +1374,42 @@ async function makePhotos(browser) {
             check(`Keine JavaScript-Fehler (${scheme})`, page.errors.length === 0, page.errors.join(' | '));
             await page.context().close();
         }
+    });
+
+    await section('Bearbeiten mit Live-Vorschau (Handy)', async () => {
+        const page = await newPage(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            await loadDemoData(false); switchTab('post'); await new Promise(x => setTimeout(x, 300));
+            const area = document.querySelector('.preview-area').getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect();
+            o.split = document.body.classList.contains('split') && area.height > 200 && side.top >= area.bottom - 2;
+            const tpl = $('capture-post-feed').getBoundingClientRect();
+            o.fits = tpl.height > 150 && tpl.bottom <= area.bottom + 1 && tpl.width <= 390;
+            setSplitFmt('story'); o.story = $('capture-post-story').getBoundingClientRect().height > 150 && !$('capture-post-feed').closest('.preview-wrapper').classList.contains('split-on');
+            setSplitFmt('feed');
+            // Live: Eingabe ändert die Vorschau sofort
+            $('seg-in-post-venue').querySelector('[data-v="auswaerts"]').click(); await new Promise(x => setTimeout(x, 100));
+            o.venue = val('in-post-venue') === 'auswaerts' && $('seg-in-post-venue').querySelector('[data-v="auswaerts"]').classList.contains('on');
+            const chip = $('chips-in-post-opponent-select').querySelectorAll('.opp-chip')[1];
+            chip.click(); await new Promise(x => setTimeout(x, 100));
+            o.opp = val('in-post-opponent-select') === chip.dataset.v && $('chips-in-post-opponent-select').querySelector('.opp-chip').dataset.v === chip.dataset.v;
+            o.recent = JSON.parse(localStorage.getItem('matchshot-recent-opp') || '[]')[0] === chip.dataset.v;
+            // Teilen-Fenster: Beitrag, Story, Videos, Text
+            const calls = []; const orig = shareImage; shareImage = (id) => calls.push(id);
+            openShareSheet(); o.sheet = !$('share-sheet').hidden && $('share-card').querySelectorAll('.share-opt').length >= 2 && !!$('share-card').querySelector('.sr-copy');
+            $('share-card').querySelector('.share-opt').click(); o.shared = calls[0] === 'capture-post-feed' && $('share-sheet').hidden;
+            shareImage = orig;
+            // Großansicht und zurück
+            toggleMobileView(); o.big = document.body.classList.contains('show-preview') && !document.querySelector('.preview-wrapper.split-on');
+            toggleMobileView(); o.back = !!document.querySelector('.preview-wrapper.split-on');
+            switchTab('start'); o.startNoSplit = !document.body.classList.contains('split');
+            return o; });
+        check('Handy: Vorschau oben immer sichtbar, Eingaben darunter, Beitrag/Story umschaltbar', r.split && r.fits && r.story, JSON.stringify(r));
+        check('Heim/Auswärts als Knöpfe, Gegner als Wappen (zuletzt genutzte zuerst)', r.venue && r.opp && r.recent, JSON.stringify(r));
+        check('Teilen-Fenster mit Beitrag, Story, Video und Text; Großansicht hin und zurück', r.sheet && r.shared && r.big && r.back && r.startNoSplit, JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
     });
 
     await section('Handy (Touch, Samsung-Galaxy-Größe)', async () => {

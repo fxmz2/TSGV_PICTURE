@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.1</title>
+    <title>Match-Shot – Grafiken für Vereine 27.2</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1438,6 +1438,87 @@
             :root .license-card p, :root .license-card .hint { color: var(--ui-muted); }
             :root .preview-area [style*="color: #333"] { color: var(--ui-text) !important; }
         }
+
+        /* =========================================================
+           SCHRITT 2 (ab 27.2): Bearbeiten mit Live-Vorschau
+           ========================================================= */
+        .split-bar, .split-actions { display: none; }
+        @media (max-width: 850px) {
+            /* Handy: Vorschau oben (immer sichtbar), Eingaben darunter */
+            body.split:not(.show-preview) .main-content { flex-direction: column; }
+            body.split:not(.show-preview) .preview-area { order: -1; display: block; flex: 0 0 auto; height: var(--split-h, 34dvh); min-height: 210px; width: 100%; padding: 10px 0 8px; overflow: hidden;
+                position: relative; gap: 0; cursor: zoom-in; border-bottom: 1px solid var(--ui-line);
+                background: radial-gradient(circle at 50% 42%, var(--ui-surface-2), var(--ui-bg) 72%); }
+            body.split:not(.show-preview) .preview-area > :not(.template-container):not(#split-bar) { display: none !important; }
+            body.split:not(.show-preview) .preview-area .template-container.active { height: 100%; justify-content: flex-start; }
+            body.split:not(.show-preview) .preview-area .template-container.active > :not(.preview-wrapper) { display: none !important; }
+            body.split:not(.show-preview) .preview-area .preview-wrapper { display: none !important; margin: 0; }
+            body.split:not(.show-preview) .preview-area .preview-wrapper.split-on { display: flex !important; justify-content: flex-start; overflow: hidden; }
+            body.split:not(.show-preview) .preview-area .preview-wrapper.split-on > :not(.post-template):not(.story-template) { display: none !important; }
+            body.split:not(.show-preview) .preview-area .post-template, body.split:not(.show-preview) .preview-area .story-template {
+                transform: scale(var(--split-scale, 0.5)) !important; transform-origin: top center; margin-bottom: 0 !important; pointer-events: none; flex-shrink: 0 !important;
+                box-shadow: 0 14px 34px rgba(0,0,0,0.35); border-radius: 4px; }
+            body.split:not(.show-preview) .sidebar { flex: 1 1 auto; min-height: 0; height: auto; padding-top: 10px; }
+            body.split:not(.show-preview) .sidebar h2 { font-size: 18px; margin: 2px 0 8px; }
+            body.split:not(.show-preview) .sidebar .sect-tools { display: none; }   /* Platz sparen: Bereiche einzeln auf- und zuklappen */
+            body.split:not(.show-preview) .split-bar { display: flex; flex-direction: column; align-items: stretch; position: absolute; top: 10px; right: 8px; z-index: 5; gap: 6px; cursor: default; width: 66px; }
+            body.split:not(.show-preview) #mobile-toggle { display: none; }
+            body.split:not(.show-preview) .split-actions { display: flex; }
+        }
+        @media (max-width: 850px) and (max-height: 560px) {
+            /* Tastatur offen (wenig Höhe): Vorschau ausblenden, damit das Eingabefeld sichtbar bleibt */
+            body.split:not(.show-preview) .preview-area { display: none; }
+        }
+        .split-bar .seg { display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--ui-surface) 85%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            border: 1px solid var(--ui-line); border-radius: 12px; padding: 3px; }
+        .split-bar .seg button, .split-bar .split-big { border: none; background: transparent; color: var(--ui-muted); font-size: 11px; font-weight: 700; padding: 7px 4px; border-radius: 9px; cursor: pointer; }
+        .split-bar .seg button.on { background: var(--ui-acc); color: #fff; }
+        .split-bar .split-big { background: color-mix(in srgb, var(--ui-surface) 85%, transparent); border: 1px solid var(--ui-line); color: var(--ui-text); font-size: 15px; padding: 5px 10px; }
+        .split-actions { gap: 8px; width: calc(100% - 24px); }
+        .split-actions button { border: none; border-radius: 14px; padding: 14px 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .split-actions .sa-big { flex: 0 0 auto; background: var(--ui-surface-2); color: var(--ui-text); border: 1px solid var(--ui-line-2); }
+        .split-actions .sa-share { flex: 1; background: var(--ui-acc2); color: #fff; box-shadow: 0 8px 20px rgba(240,122,62,0.35); }
+
+        /* Auswahl als Knöpfe (z. B. Heim / Auswärts) */
+        .seg-pick { display: flex; gap: 8px; }
+        .seg-pick button { flex: 1; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); font-size: 14px; font-weight: 700; cursor: pointer; }
+        .seg-pick button.on { border-color: var(--ui-acc); background: var(--ui-acc-soft); color: var(--ui-acc); }
+        select.seg-hidden { display: none; }
+
+        /* Gegner als Wappen antippen */
+        .opp-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .opp-chips::-webkit-scrollbar { display: none; }
+        .opp-chip { flex: 0 0 auto; width: 70px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: transparent; color: var(--ui-muted);
+            font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; }
+        .opp-chip img { width: 54px; height: 54px; object-fit: contain; padding: 6px; border-radius: 16px; background: var(--ui-surface); border: 1.5px solid var(--ui-line-2); box-sizing: border-box; }
+        .opp-chip span { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .opp-chip.on { color: var(--ui-text); }
+        .opp-chip.on img { border-color: var(--ui-acc); background: var(--ui-acc-soft); box-shadow: 0 0 0 3px var(--ui-acc-soft); }
+        .opp-search { margin-bottom: 6px; }
+        .opp-more { font-size: 12px; color: var(--ui-acc); background: none; border: none; padding: 2px 0; cursor: pointer; font-weight: 700; }
+
+        /* Teilen-Fenster „Fertig!“ */
+        .share-sheet { position: fixed; inset: 0; z-index: 9600; background: rgba(5,10,20,0.55); display: flex; align-items: flex-end; justify-content: center; }
+        .share-sheet[hidden] { display: none; }
+        .share-card { width: 100%; max-width: 520px; background: var(--ui-surface); color: var(--ui-text); border-radius: 24px 24px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+            box-shadow: 0 -16px 40px rgba(0,0,0,0.35); max-height: 85dvh; overflow-y: auto; }
+        @media (min-width: 851px) { .share-sheet { align-items: center; } .share-card { border-radius: 24px; } }
+        .share-card .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--ui-line-2); margin: 0 auto 12px; }
+        .share-card h3 { margin: 0 0 2px; font-size: 21px; }
+        .share-card > p { margin: 0 0 14px; color: var(--ui-muted); font-size: 13px; }
+        .share-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .share-opt { text-align: left; border: 1.5px solid var(--ui-line-2); background: var(--ui-surface-2); color: var(--ui-text); border-radius: 16px; padding: 12px; cursor: pointer; font-size: 14px; font-weight: 800; }
+        .share-opt small { display: block; color: var(--ui-muted); font-weight: 600; font-size: 12px; margin-top: 3px; }
+        .share-opt.video { border-style: dashed; }
+        .share-cap { background: var(--ui-surface-2); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: var(--ui-muted); margin-bottom: 10px; white-space: pre-line; max-height: 96px; overflow: hidden; }
+        .share-cap b { color: var(--ui-text); }
+        .share-row { display: flex; gap: 8px; }
+        .share-row button { flex: 1; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .share-row .sr-copy { background: var(--ui-acc); color: #fff; }
+        .share-row .sr-close { background: var(--ui-surface-2); color: var(--ui-text); flex: 0 0 auto; }
+
+        /* Inhalte leeren: unauffällig am Ende des Inhalts statt ganz oben */
+        .clear-tab-btn.at-end { margin: 6px 0 0 !important; }
         /* Fenster */
         .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
         .modal-card p { color: var(--ui-muted); }
@@ -2639,7 +2720,8 @@ Alle sind herzlich eingeladen!</textarea></div>
         </div>
 
         <!-- PREVIEW AREA -->
-        <div class="preview-area">
+        <div class="preview-area" onclick="splitAreaClick(event)">
+            <div id="split-bar" class="split-bar"><div class="seg"><button type="button" data-fmt="feed" onclick="setSplitFmt('feed')">Beitrag</button><button type="button" data-fmt="story" onclick="setSplitFmt('story')">Story</button></div><button type="button" class="split-big" title="Großansicht" onclick="toggleMobileView()">⤢</button></div>
 
             <!-- STARTSEITE VIEW -->
             <div id="view-start" class="template-container active">
@@ -3454,9 +3536,11 @@ Alle sind herzlich eingeladen!</textarea></div>
             <button class="tab-btn" data-tab="frei" onclick="switchTab('frei')"><span class="tab-ico">✏️</span><span>Frei</span></button>
         </nav>
         <button id="mobile-toggle" class="mobile-toggle-btn" onclick="toggleMobileView()">👁️ Vorschau ansehen</button>
+        <div id="split-actions" class="split-actions"><button type="button" class="sa-big" onclick="toggleMobileView()">⤢ Groß</button><button type="button" class="sa-share" onclick="openShareSheet()">📲 Teilen</button></div>
     </div>
 
     <div id="toast" class="toast"></div>
+    <div id="share-sheet" class="share-sheet" hidden onclick="if (event.target === this) closeShareSheet()"><div class="share-card" id="share-card"></div></div>
     <div id="update-bar" class="update-bar" hidden role="status">
         <span>🔄 <b>Neue Version verfügbar</b></span>
         <button type="button" class="update-go" onclick="applyAppUpdate()">Jetzt aktualisieren</button>
@@ -3467,7 +3551,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.1";
+        const APP_VERSION = "27.2";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -5209,6 +5293,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 sel.value = v;
                 if (sel.value !== v) sel.value = '';
             });
+            if (typeof renderOppChips === 'function' && appReady) renderOppChips();
         }
 
         function refreshSponsorChecklists() {
@@ -10686,6 +10771,9 @@ Alle sind herzlich eingeladen!</textarea></div>
             TAB_UPDATE[activeTab]?.();
             if (editorTabs.includes(activeTab)) updateCaption(activeTab);
             afterViewsUpdated();
+            refreshSegPicks();
+            refreshOppChipState();
+            updateSplit();
         }
 
         function switchTab(tab) {
@@ -10751,7 +10839,159 @@ Alle sind herzlich eingeladen!</textarea></div>
         function toggleMobileView() {
             const on = document.body.classList.toggle('show-preview');
             $('mobile-toggle').textContent = on ? '✏️ Bearbeiten' : '👁️ Vorschau ansehen';
+            updateSplit();
         }
+
+        /* =========================================================
+           SCHRITT 2: Live-Vorschau (Handy), Auswahl als Knöpfe, Gegner als Wappen, Teilen-Fenster
+           ========================================================= */
+        let splitFmt = 'feed';
+        function splitActive() { return window.matchMedia('(max-width: 850px)').matches && editorTabs.includes(activeTab) && !isTabLocked(activeTab); }
+        function updateSplit() {
+            const on = splitActive();
+            document.body.classList.toggle('split', on);
+            const area = document.querySelector('.preview-area');
+            if (!on || document.body.classList.contains('show-preview')) {
+                document.querySelectorAll('.preview-wrapper.split-on').forEach(w => { w.classList.remove('split-on'); w.style.height = ''; });
+                return;
+            }
+            const view = $(`view-${activeTab}`);
+            if (!view || !area) return;
+            const wrappers = [...view.querySelectorAll('.preview-wrapper')].filter(w => w.querySelector('.post-template, .story-template') && w.style.display !== 'none' && !w.hidden);
+            const pick = wrappers.find(w => w.querySelector(splitFmt === 'story' ? '.story-template' : '.post-template')) || wrappers[0];
+            document.querySelectorAll('.preview-wrapper.split-on').forEach(w => { if (w !== pick) { w.classList.remove('split-on'); w.style.height = ''; } });
+            document.querySelectorAll('#split-bar [data-fmt]').forEach(b => {
+                b.classList.toggle('on', !!pick && pick.querySelector(b.dataset.fmt === 'story' ? '.story-template' : '.post-template') !== null);
+                b.hidden = !wrappers.some(w => w.querySelector(b.dataset.fmt === 'story' ? '.story-template' : '.post-template'));
+            });
+            if (!pick) return;
+            pick.classList.add('split-on');
+            const tpl = pick.querySelector('.post-template, .story-template');
+            const H = area.clientHeight - 20, W = area.clientWidth - 24;
+            if (!tpl.offsetHeight || H <= 0) return;
+            const sc = Math.max(0.2, Math.min(H / tpl.offsetHeight, W / tpl.offsetWidth, 1));
+            area.style.setProperty('--split-scale', sc.toFixed(4));
+            pick.style.height = Math.round(tpl.offsetHeight * sc) + 'px';
+        }
+        function setSplitFmt(f) { splitFmt = f; updateSplit(); }
+        function splitAreaClick(e) {
+            if (!e.isTrusted || !document.body.classList.contains('split') || document.body.classList.contains('show-preview') || e.target.closest('#split-bar, button, a, input, select, textarea')) return;   // nur echtes Antippen der Vorschau
+            toggleMobileView();
+        }
+        window.addEventListener('resize', debounce(updateSplit, 120));
+
+        /* Auswahllisten mit wenigen Möglichkeiten als Knöpfe (die Liste bleibt im Hintergrund erhalten) */
+        const SEG_PICKS = { 'in-post-venue': { heim: '🏠 Heimspiel', auswaerts: '🚌 Auswärtsspiel' } };
+        function setupSegPicks() {
+            Object.entries(SEG_PICKS).forEach(([id, labels]) => {
+                const sel = $(id);
+                if (!sel || sel.dataset.seg) return;
+                sel.dataset.seg = '1';
+                sel.classList.add('seg-hidden');
+                const box = document.createElement('div');
+                box.className = 'seg-pick'; box.id = 'seg-' + id;
+                box.innerHTML = [...sel.options].map(o => `<button type="button" data-v="${esc(o.value)}">${esc(labels[o.value] || o.textContent)}</button>`).join('');
+                box.addEventListener('click', e => {
+                    const b = e.target.closest('button[data-v]');
+                    if (!b || sel.value === b.dataset.v) return;
+                    sel.value = b.dataset.v;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    refreshSegPicks();
+                });
+                sel.after(box);
+            });
+            refreshSegPicks();
+        }
+        function refreshSegPicks() {
+            Object.keys(SEG_PICKS).forEach(id => {
+                const sel = $(id), box = $('seg-' + id);
+                if (sel && box) box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value));
+            });
+        }
+
+        /* Gegner als Wappen antippen – zuletzt genutzte zuerst, Suche ab 9 Gegnern */
+        const OPP_CHIP_SELECTS = ['in-post-opponent-select'];
+        const RECENT_OPP_KEY = 'matchshot-recent-opp';
+        let oppFilter = '', oppShowAll = false;
+        function recentOpps() { try { return JSON.parse(localStorage.getItem(RECENT_OPP_KEY) || '[]'); } catch (e) { return []; } }
+        function rememberOpp(name) {
+            if (!name) return;
+            try { localStorage.setItem(RECENT_OPP_KEY, JSON.stringify([name, ...recentOpps().filter(n => n !== name)].slice(0, 12))); } catch (e) {}
+        }
+        function renderOppChips() {
+            OPP_CHIP_SELECTS.forEach(id => {
+                const sel = $(id);
+                if (!sel) return;
+                let host = $('chips-' + id);
+                if (!host) {
+                    host = document.createElement('div');
+                    host.id = 'chips-' + id;
+                    sel.before(host);
+                    sel.addEventListener('change', () => { rememberOpp(sel.value); renderOppChips(); });
+                }
+                const all = stammdaten.opponents.map(o => o.name);
+                if (!all.length) { host.innerHTML = ''; sel.classList.remove('seg-hidden'); return; }
+                const rec = recentOpps().filter(n => all.includes(n));
+                let list = [...rec, ...all.filter(n => !rec.includes(n)).sort((a, b) => a.localeCompare(b, 'de'))];
+                if (sel.value && list.includes(sel.value)) list = [sel.value, ...list.filter(n => n !== sel.value)];
+                const q = oppFilter.trim().toLowerCase();
+                if (q) list = list.filter(n => n.toLowerCase().includes(q));
+                const many = all.length > 8;
+                host.innerHTML = (many ? `<input type="search" class="opp-search" placeholder="🔎 Gegner suchen" value="${esc(oppFilter)}" oninput="oppFilter = this.value; renderOppChips(); const i = $('chips-${id}').querySelector('.opp-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length);">` : '')
+                    + `<div class="opp-chips">${list.map(n => `<button type="button" class="opp-chip ${n === sel.value ? 'on' : ''}" data-v="${esc(n)}" title="${esc(n)}"><img src="${getOpponentLogoSrc(n)}" alt=""><span>${esc(n)}</span></button>`).join('')
+                    || '<span class="hint">Kein Gegner gefunden.</span>'}</div>`
+                    + `<button type="button" class="opp-more" onclick="oppShowAll = !oppShowAll; renderOppChips();">${oppShowAll ? 'Liste ausblenden' : 'Als Liste wählen'}</button>`;
+                host.querySelectorAll('.opp-chip').forEach(b => b.addEventListener('click', () => {
+                    if (sel.value === b.dataset.v) return;
+                    sel.value = b.dataset.v;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                }));
+                sel.classList.toggle('seg-hidden', !oppShowAll);
+            });
+        }
+        function refreshOppChipState() {
+            OPP_CHIP_SELECTS.forEach(id => {
+                const sel = $(id), host = $('chips-' + id);
+                if (sel && host) host.querySelectorAll('.opp-chip').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value));
+            });
+        }
+
+        /* „Inhalte leeren“ ans Ende des Inhalts-Bereichs (seltener aus Versehen angetippt) */
+        function moveClearButtons() {
+            document.querySelectorAll('.clear-tab-btn:not(.at-end)').forEach(btn => {
+                const body = btn.closest('.details-body');
+                if (body) { body.appendChild(btn); btn.classList.add('at-end'); }
+            });
+        }
+
+        /* Teilen-Fenster: alle Formate der Vorlage, Video und Beitragstext an einem Ort */
+        function openShareSheet() {
+            const view = $(`view-${activeTab}`);
+            if (!view) return;
+            const opts = [];
+            view.querySelectorAll('.preview-wrapper').forEach(w => {
+                if (!w.querySelector('.post-template, .story-template') || w.style.display === 'none' || w.hidden) return;
+                const label = (w.querySelector('.preview-label-tag')?.textContent || '').replace(/^\s*\S+\s*/, '').trim() || 'Grafik';
+                const share = w.querySelector('.btn-action-group .download-btn:not(.video-btn):not(.refresh-btn)');
+                const video = w.querySelector('.btn-action-group .video-btn');
+                if (share) opts.push({ btn: share, html: `${w.querySelector('.story-template') ? '📱' : '🖼️'} ${esc(label)}<small>Bild · HD</small>`, cls: '' });
+                if (video && !video.hidden && getComputedStyle(video).display !== 'none') opts.push({ btn: video, html: `🎬 ${esc(label)}<small>als Video (Reel)</small>`, cls: 'video' });
+            });
+            window._shareOpts = opts;
+            const cap = $(`cap-text-${activeTab}`)?.value || '';
+            $('share-card').innerHTML = `<div class="grab"></div><h3>Fertig! 🎉</h3><p>Was möchtest du teilen?</p>
+                <div class="share-opts">${opts.map((o, i) => `<button type="button" class="share-opt ${o.cls}" onclick="pickShareOpt(${i})">${o.html}</button>`).join('')}</div>
+                ${cap ? `<div class="share-cap"><b>💬 Text für den Beitrag</b>\n${esc(cap.slice(0, 220))}${cap.length > 220 ? ' …' : ''}</div>` : ''}
+                <div class="share-row">${cap ? `<button type="button" class="sr-copy" onclick="copyCaption('${activeTab}')">📋 Text kopieren</button>` : ''}<button type="button" class="sr-close" onclick="closeShareSheet()">Schließen</button></div>`;
+            $('share-sheet').hidden = false;
+        }
+        function pickShareOpt(i) {
+            const o = (window._shareOpts || [])[i];
+            closeShareSheet();
+            o?.btn?.click();
+        }
+        function closeShareSheet() { $('share-sheet').hidden = true; }
+
 
         async function switchVersion(vKey) {
             if (vKey === currentVersion) return;
@@ -14530,6 +14770,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                 renderUiSettings();
                 applyUiPrefs();
                 restoreSectionState();
+                setupSegPicks();
+                renderOppChips();
+                moveClearButtons();
                 switchTab(await localforage.getItem(STORE.tab) || 'start');
 
                 const sidebarEl = document.querySelector('.sidebar');
