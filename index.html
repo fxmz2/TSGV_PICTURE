@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.2</title>
+    <title>Match-Shot – Grafiken für Vereine 27.3</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1442,11 +1442,18 @@
         /* =========================================================
            SCHRITT 2 (ab 27.2): Bearbeiten mit Live-Vorschau
            ========================================================= */
-        .split-bar, .split-actions { display: none; }
+        .split-bar, .split-actions, .split-handle { display: none; }
+        /* Trennlinie zwischen Vorschau und Menü: ziehen = Größe ändern, Knopf = Vorschau aus-/einblenden */
+        .split-handle { order: -1; flex: 0 0 auto; align-items: center; justify-content: center; position: relative; height: 26px; background: var(--ui-bg);
+            border-bottom: 1px solid var(--ui-line); cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .split-handle .sh-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--ui-line-2); }
+        .split-handle.dragging .sh-grip { background: var(--ui-acc); }
+        .split-handle .sh-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-muted);
+            font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
         @media (max-width: 850px) {
             /* Handy: Vorschau oben (immer sichtbar), Eingaben darunter */
             body.split:not(.show-preview) .main-content { flex-direction: column; }
-            body.split:not(.show-preview) .preview-area { order: -1; display: block; flex: 0 0 auto; height: var(--split-h, 34dvh); min-height: 210px; width: 100%; padding: 10px 0 8px; overflow: hidden;
+            body.split:not(.show-preview) .preview-area { order: -1; display: block; flex: 0 0 auto; height: var(--split-h, 34dvh); min-height: 120px; width: 100%; padding: 10px 0 8px; overflow: hidden;
                 position: relative; gap: 0; cursor: zoom-in; border-bottom: 1px solid var(--ui-line);
                 background: radial-gradient(circle at 50% 42%, var(--ui-surface-2), var(--ui-bg) 72%); }
             body.split:not(.show-preview) .preview-area > :not(.template-container):not(#split-bar) { display: none !important; }
@@ -1463,6 +1470,8 @@
             body.split:not(.show-preview) .sidebar .sect-tools { display: none; }   /* Platz sparen: Bereiche einzeln auf- und zuklappen */
             body.split:not(.show-preview) .split-bar { display: flex; flex-direction: column; align-items: stretch; position: absolute; top: 10px; right: 8px; z-index: 5; gap: 6px; cursor: default; width: 66px; }
             body.split:not(.show-preview) #mobile-toggle { display: none; }
+            body.split:not(.show-preview) .split-handle { display: flex; }
+            body.split.split-collapsed:not(.show-preview) .preview-area { display: none; }
             body.split:not(.show-preview) .split-actions { display: flex; }
         }
         @media (max-width: 850px) and (max-height: 560px) {
@@ -1519,6 +1528,69 @@
 
         /* Inhalte leeren: unauffällig am Ende des Inhalts statt ganz oben */
         .clear-tab-btn.at-end { margin: 6px 0 0 !important; }
+
+        /* =========================================================
+           SCHRITT 3 (ab 27.3): Startseite und PC-Ansicht
+           ========================================================= */
+        .home-next { border-radius: 20px; padding: 16px; margin: 4px 0 14px; color: #fff; background: linear-gradient(135deg, #1f5cf0, #6a3df0); box-shadow: 0 12px 28px rgba(31,92,240,0.3); }
+        .home-next .hn-k { font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; opacity: 0.9; }
+        .home-next .hn-m { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; font-weight: 800; font-size: 17px; line-height: 1.2; }
+        .home-next .hn-m img { width: 40px; height: 40px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        .home-next .hn-m .hn-vs { opacity: 0.7; font-size: 13px; flex: none; }
+        .home-next .hn-m .hn-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .home-next .hn-d { font-size: 13px; opacity: 0.92; margin-bottom: 12px; }
+        .home-next .hn-b { display: flex; gap: 8px; }
+        .home-next .hn-b button { flex: 1; border: none; border-radius: 12px; padding: 10px 4px; font-weight: 800; font-size: 13px; cursor: pointer; background: rgba(255,255,255,0.18); color: #fff; }
+        .home-next .hn-b button:first-child { background: #fff; color: #1f3bb3; }
+        .home-next.empty { background: var(--ui-surface); color: var(--ui-text); border: 1px dashed var(--ui-line-2); box-shadow: none; }
+        .home-next.empty .hn-b button { background: var(--ui-acc); color: #fff; }
+        .home-setup { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: var(--ui-shadow); }
+        .home-setup .hs-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+        .home-setup .hs-head button { border: none; background: none; color: var(--ui-muted); font-size: 12px; cursor: pointer; }
+        .home-setup .hs-bar { height: 6px; border-radius: 3px; background: var(--ui-surface-2); margin: 10px 0 8px; overflow: hidden; }
+        .home-setup .hs-bar i { display: block; height: 100%; background: var(--ui-ok); border-radius: 3px; }
+        .home-setup .hs-item { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: none; color: var(--ui-text); padding: 8px 2px; font-size: 14px; text-align: left; cursor: pointer; border-top: 1px solid var(--ui-line); }
+        .home-setup .hs-item .hs-ok { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; background: var(--ui-surface-2); color: var(--ui-muted); }
+        .home-setup .hs-item.done { color: var(--ui-muted); text-decoration: line-through; cursor: default; }
+        .home-setup .hs-item.done .hs-ok { background: var(--ui-ok); color: #fff; }
+        .home-setup .hs-item .hs-go { margin-left: auto; color: var(--ui-acc); font-weight: 700; font-size: 13px; white-space: nowrap; }
+        body:not([data-tab="start"]) #home-next { display: none; }
+        body[data-tab="start"] #mobile-toggle, body[data-tab="stammdaten"] #mobile-toggle { display: none; }   /* dort gibt es keine Grafik zum Ansehen */
+        .notice-actions .primary { background: var(--ui-acc); color: #fff; border-radius: 10px; }
+        .notice-actions .secondary { background: var(--ui-surface-2); color: var(--ui-text); border-radius: 10px; }
+        .home-recent { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; scrollbar-width: none; }
+        .home-recent::-webkit-scrollbar { display: none; }
+        .home-recent b { flex: none; align-self: center; font-size: 12px; color: var(--ui-muted); font-weight: 700; }
+        .home-recent button { flex: none; border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .create-grid { gap: 10px; }
+        .create-tile { padding: 6px 6px 9px; gap: 6px; overflow: hidden; }
+        .create-tile .ct-thumb { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--ui-surface-2); display: grid; place-items: center; }
+        .create-tile .ct-thumb > .post-template, .create-tile .ct-thumb > .story-template { position: absolute; left: 0; top: 0; transform-origin: top left; pointer-events: none; margin: 0 !important; }
+        .create-tile .ct-thumb .ct-ico { font-size: 28px; }
+        .create-tile .ct-label { display: flex; align-items: center; gap: 4px; justify-content: center; }
+        .create-tile.locked .ct-thumb::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: rgba(0,0,0,0.35); }
+        .home-help { text-align: center; margin: 18px 0 6px; }
+        .home-help button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .home-help small { display: block; color: var(--ui-muted); margin-top: 6px; font-size: 11.5px; }
+        .opp-empty { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--ui-surface-2); border: 1px dashed var(--ui-line-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--ui-muted); margin-bottom: 6px; }
+        .opp-empty button { border: none; background: var(--ui-acc); color: #fff; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+
+        /* PC / großes Tablet: Vorlagen links, Eingaben in der Mitte, Beitrag und Story nebeneinander */
+        @media (min-width: 1100px) {
+            /* Kein Raster-Layout auf <body>: das würde die Export-Kopie beeinflussen (Schutz-Test). Leiste links fest, Inhalt daneben. */
+            .bottom-bar { position: fixed; left: 0; top: calc(52px + env(safe-area-inset-top)); bottom: 0; width: 200px; box-sizing: border-box; z-index: 20; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 10px 8px; overflow-y: auto;
+                border-top: none; border-right: 1px solid var(--ui-line); background: var(--ui-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+            .bottom-bar .tabs { flex-direction: column; flex-wrap: nowrap; overflow: visible; padding: 0; gap: 2px; -webkit-mask-image: none !important; mask-image: none !important; }
+            .tabs > .tab-btn:first-child, .tabs > .tab-btn:last-child { margin: 0; }
+            .tab-btn { flex-direction: row; justify-content: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 9px 12px; font-size: 13.5px; border-radius: 10px; }
+            .tab-btn .tab-ico { font-size: 17px; width: 22px; text-align: center; }
+            .main-content { margin-left: 200px; min-height: 0; }
+            .sidebar { width: 370px; flex: none; }
+            .preview-area { padding-left: 16px; padding-right: 16px; }
+            .preview-area .template-container.active { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; padding-top: 6px; }
+            .preview-area .template-container.active > .preview-wrapper { width: auto; margin-bottom: 0; }
+            .preview-area .template-container.active > :not(.preview-wrapper) { flex-basis: 100%; }
+        }
         /* Fenster */
         .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
         .modal-card p { color: var(--ui-muted); }
@@ -1814,6 +1886,10 @@
 
             <!-- EDITOR: STARTSEITE (GLOBAL) -->
             <div id="editor-start" class="editor-section active">
+                <!-- „Problem melden“ wird per Skript ans Ende gesetzt -->
+                <div id="home-next"></div>
+                <div id="home-setup"></div>
+                <div id="home-recent"></div>
                 <h2 style="font-size:1.3rem; margin-bottom:8px;">✨ Was möchtest du erstellen?</h2>
                 <div id="create-grid" class="create-grid"></div>
                 <h2 style="font-size:1.3rem; margin-bottom:12px;">⚙️ Einstellungen</h2>
@@ -3551,7 +3627,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.2";
+        const APP_VERSION = "27.3";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -10794,6 +10870,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 $(`editor-${tab}`)?.classList.add('active');
             }
 
+            rememberTab(tab);
             const targetBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
             if (targetBtn) {
                 targetBtn.classList.add('active');
@@ -10811,9 +10888,113 @@ Alle sind herzlich eingeladen!</textarea></div>
                 .map(b => {
                     const t = b.dataset.tab, ico = b.querySelector('.tab-ico')?.textContent || '', name = b.querySelector('span:last-child')?.textContent || t;
                     const locked = isTabLocked(t);
-                    return `<button type="button" class="create-tile${locked ? ' locked' : ''}" onclick="switchTab('${t}'); document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);"><span class="ct-ico">${ico}</span><span>${esc(name)}${locked ? ' 🔒' : ''}</span></button>`;
+                    return `<button type="button" class="create-tile${locked ? ' locked' : ''}" onclick="switchTab('${t}'); document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);"><span class="ct-thumb" data-tab="${t}"><span class="ct-ico">${ico}</span></span><span class="ct-label">${esc(name)}</span></button>`;
                 }).join('');
+            renderHome();
+            requestAnimationFrame(fillCreateThumbs);
         }
+        /* Kacheln zeigen eine echte Mini-Vorschau der Vorlage (in euren Farben und mit euren Daten) */
+        /* Die Kopien liegen in einem abgekapselten Bereich (Shadow DOM): der übrige Code (Messen, Textanpassung, Suchen nach
+           Elementen) sieht sie nicht und verändert dadurch nie die echten Vorlagen. */
+        let thumbSheet;
+        function thumbStyleSheet() {
+            if (thumbSheet !== undefined) return thumbSheet;
+            const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+            try { thumbSheet = new CSSStyleSheet(); thumbSheet.replaceSync(css); } catch (e) { thumbSheet = css; }
+            return thumbSheet;
+        }
+        function fillCreateThumbs() {
+            if (!document.body.attachShadow) return;
+            document.querySelectorAll('#create-grid .ct-thumb[data-tab]').forEach(box => {
+                const t = box.dataset.tab;
+                const view = $(`view-${t}`);
+                const tpl = view?.querySelector('.post-template') || view?.querySelector('.story-template');
+                if (!tpl || !box.clientWidth) return;
+                const c = tpl.cloneNode(true);
+                c.removeAttribute('id');
+                c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+                c.querySelectorAll('.safe-zone, .snap-guide, .tactics-arrow-handle').forEach(e => e.remove());
+                c.classList.remove('el-selected');
+                Object.assign(c.style, { position: 'absolute', left: '0', top: '0', margin: '0', transformOrigin: 'top left', pointerEvents: 'none', transform: `scale(${box.clientWidth / (tpl.offsetWidth || 400)})` });   // Vorlagen sind 400 px breit (versteckte Reiter haben keine Maße)
+                const root = box.shadowRoot || box.attachShadow({ mode: 'open' });
+                const sheet = thumbStyleSheet();
+                root.innerHTML = typeof sheet === 'string' ? `<style>${sheet}</style>` : '';
+                if (typeof sheet !== 'string') root.adoptedStyleSheets = [sheet];
+                const wrap = document.createElement('div');
+                wrap.className = view.className;   // z. B. „shape-free“, „crest-free“ – wie in der echten Vorschau
+                wrap.style.cssText = view.style.cssText + ';display:block;position:absolute;inset:0;width:auto;';
+                wrap.appendChild(c);
+                root.appendChild(wrap);
+            });
+        }
+
+        /* Startseite: nächstes Spiel, Einrichtung, zuletzt bearbeitet */
+        const RECENT_TABS_KEY = 'matchshot-recent-tabs', SETUP_HIDE_KEY = 'matchshot-setup-hidden';
+        function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        function rememberTab(t) { if (editorTabs.includes(t) || t === 'eckball') lsSet(RECENT_TABS_KEY, [t, ...lsGet(RECENT_TABS_KEY, []).filter(x => x !== t)].slice(0, 4)); }
+        function tabName(t) { const b = document.querySelector(`.tab-btn[data-tab="${t}"]`); return { ico: b?.querySelector('.tab-ico')?.textContent || '', name: b?.querySelector('span:last-child')?.textContent || t }; }
+        function homeGo(t) { switchTab(t); document.querySelector('.sidebar')?.scrollTo(0, 0); }
+        function homeNextAnnounce() { homeGo('post'); applyNextKalenderToPost(); }
+        function renderHome() {
+            const next = (() => { try { return allKnownGames().find(e => e.date >= todayISO()); } catch (e) { return null; } })();
+            const nh = $('home-next');
+            if (nh) {
+                if (next) {
+                    const d = parseISODate(next.date), days = Math.round((parseISODate(next.date) - parseISODate(todayISO())) / 86400000);
+                    const when = days === 0 ? 'Heute' : days === 1 ? 'Morgen' : days < 7 ? WEEKDAYS_LONG[d.getDay()] : `in ${days} Tagen`;
+                    const home = next.venue !== 'auswaerts', own = getTeamName(), opp = next.opp || 'Gegner';
+                    const a = home ? [getClubLogoSrc(), own] : [getOpponentLogoSrc(opp), opp], b = home ? [getOpponentLogoSrc(opp), opp] : [getClubLogoSrc(), own];
+                    nh.className = 'home-next';
+                    nh.innerHTML = `<div class="hn-k">Nächstes Spiel · ${esc(when)}</div>
+                        <div class="hn-m"><img src="${a[0]}" alt=""><span class="hn-t">${esc(a[1])} <span class="hn-vs">vs</span> ${esc(b[1])}</span><img src="${b[0]}" alt=""></div>
+                        <div class="hn-d">${esc(WEEKDAYS_LONG[d.getDay()])}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${next.time ? ' · ' + esc(next.time) + ' Uhr' : ''} · ${home ? '🏠 Heimspiel' : '🚌 Auswärts'}</div>
+                        <div class="hn-b"><button type="button" onclick="homeNextAnnounce()">📣 Ankündigung</button><button type="button" onclick="homeGo('story')">📋 Aufstellung</button><button type="button" onclick="homeGo('kader')">👥 Kader</button></div>`;
+                } else {
+                    nh.className = 'home-next empty';
+                    nh.innerHTML = `<div class="hn-k">Nächstes Spiel</div><div class="hn-d" style="margin-top:6px;">Trag eure Spiele im Kalender ein – dann steht hier immer das nächste Spiel, und die Ankündigung ist mit einem Tipp fertig.</div>
+                        <div class="hn-b"><button type="button" onclick="homeGo('kalender')">📅 Spiele eintragen</button></div>`;
+                }
+            }
+            const hs = $('home-setup');
+            if (hs) {
+                const items = [
+                    ['🎨 Vereinsfarben gewählt', val('cfg-color-primary') && val('cfg-color-primary').toLowerCase() !== '#005f73', "openSetupSettings()"],
+                    ['👤 Spieler angelegt', stammdaten.players.length > 0, "homeGo('stammdaten')"],
+                    ['🛡️ Gegner angelegt', stammdaten.opponents.length > 0, "homeGo('stammdaten')"],
+                    ['📅 Spiele eingetragen', (() => { try { return allKnownGames().length > 0; } catch (e) { return false; } })(), "homeGo('kalender')"],
+                    ['💾 Daten gesichert (Backup oder Sync)', !!(prefs.lastBackupAt || prefs.sync), "openSetupBackup()"]
+                ];
+                const done = items.filter(i => i[1]).length;
+                if (done === items.length || lsGet(SETUP_HIDE_KEY, false) || (club && club.demo)) hs.innerHTML = '';
+                else hs.innerHTML = `<div class="home-setup"><div class="hs-head">🚀 Einrichtung · ${done} von ${items.length} erledigt<button type="button" onclick="lsSet(SETUP_HIDE_KEY, true); renderHome();">Ausblenden</button></div>
+                    <div class="hs-bar"><i style="width:${Math.round(done / items.length * 100)}%"></i></div>
+                    ${items.map(([l, ok, go]) => `<button type="button" class="hs-item${ok ? ' done' : ''}" ${ok ? 'disabled' : `onclick="${go}"`}><span class="hs-ok">${ok ? '✓' : ''}</span><span>${esc(l)}</span>${ok ? '' : '<span class="hs-go">Jetzt ›</span>'}</button>`).join('')}</div>`;
+            }
+            const hr = $('home-recent');
+            if (hr) {
+                const rec = lsGet(RECENT_TABS_KEY, []).filter(t => tabList.includes(t) && !isTabLocked(t)).slice(0, 3);
+                hr.className = rec.length ? 'home-recent' : '';
+                hr.innerHTML = rec.length ? '<b>Zuletzt:</b>' + rec.map(t => { const n = tabName(t); return `<button type="button" onclick="homeGo('${t}')">${n.ico} ${esc(n.name)}</button>`; }).join('') : '';
+            }
+        }
+        function openSetupSettings() { const d = document.querySelector('#editor-start details.sect'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+        function openSetupBackup() {
+            const d = [...document.querySelectorAll('#editor-start details.sect')].find(x => /Backup/.test(x.querySelector('summary')?.textContent || ''));
+            if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }
+
+        /* „Problem melden“: fertige E-Mail mit Version, Gerät und letzten Fehlermeldungen (keine Fotos, keine Spielerdaten) */
+        const recentErrors = [];
+        window.addEventListener('error', e => { recentErrors.push(String(e.message || e.error || 'Fehler').slice(0, 160)); if (recentErrors.length > 5) recentErrors.shift(); });
+        window.addEventListener('unhandledrejection', e => { recentErrors.push(String(e.reason?.message || e.reason || 'Fehler').slice(0, 160)); if (recentErrors.length > 5) recentErrors.shift(); });
+        function problemReportUrl() {
+            const lines = ['Was ist passiert? (bitte kurz beschreiben, gern mit Screenshot)', '', '', '---', `Version: ${APP_VERSION}`, `Verein: ${club?.name || '–'}`,
+                `Gerät: ${navigator.userAgent}`, `Bildschirm: ${window.innerWidth}×${window.innerHeight} · ${window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell'}`,
+                `Reiter: ${activeTab}`, `Letzte Fehler: ${recentErrors.length ? recentErrors.join(' | ') : 'keine'}`];
+            return `mailto:info@match-shot.de?subject=${encodeURIComponent('Match-Shot Problem (Version ' + APP_VERSION + ')')}&body=${encodeURIComponent(lines.join('\n'))}`;
+        }
+        function reportProblem() { location.href = problemReportUrl(); }
 
         function setupTabBar() {
             const bar = $('tab-bar');
@@ -10873,6 +11054,52 @@ Alle sind herzlich eingeladen!</textarea></div>
             area.style.setProperty('--split-scale', sc.toFixed(4));
             pick.style.height = Math.round(tpl.offsetHeight * sc) + 'px';
         }
+
+        /* Trennlinie: Größe von Vorschau und Menü selbst einstellen (wird gemerkt), Vorschau aus-/einblenden */
+        const SPLIT_KEY = 'matchshot-split';
+        function splitPrefs() { try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}'); } catch (e) { return {}; } }
+        function saveSplitPrefs(p) { try { localStorage.setItem(SPLIT_KEY, JSON.stringify({ ...splitPrefs(), ...p })); } catch (e) {} }
+        function applySplitPrefs() {
+            const p = splitPrefs();
+            if (p.h) document.body.style.setProperty('--split-h', Math.round(p.h) + 'px');
+            document.body.classList.toggle('split-collapsed', !!p.collapsed);
+            const t = document.querySelector('#split-handle .sh-toggle');
+            if (t) t.textContent = p.collapsed ? '▾ Vorschau zeigen' : '▴ Vorschau ausblenden';
+        }
+        function toggleSplitPreview(e) {
+            e?.stopPropagation();
+            saveSplitPrefs({ collapsed: !splitPrefs().collapsed });
+            applySplitPrefs(); updateSplit();
+        }
+        function setupSplitHandle() {
+            const area = document.querySelector('.preview-area');
+            if (!area || $('split-handle')) return;
+            const h = document.createElement('div');
+            h.id = 'split-handle'; h.className = 'split-handle';
+            h.innerHTML = '<span class="sh-grip"></span><button type="button" class="sh-toggle" onclick="toggleSplitPreview(event)">▴ Vorschau ausblenden</button>';
+            area.after(h);
+            let startY = 0, startH = 0, raf = 0;
+            h.addEventListener('pointerdown', e => {
+                if (e.target.closest('.sh-toggle')) return;
+                if (document.body.classList.contains('split-collapsed')) { toggleSplitPreview(); return; }
+                startY = e.clientY; startH = area.getBoundingClientRect().height;
+                h.setPointerCapture(e.pointerId); h.classList.add('dragging');
+            });
+            h.addEventListener('pointermove', e => {
+                if (!h.classList.contains('dragging')) return;
+                const nh = Math.max(120, Math.min(window.innerHeight * 0.72, startH + e.clientY - startY));
+                document.body.style.setProperty('--split-h', Math.round(nh) + 'px');
+                cancelAnimationFrame(raf); raf = requestAnimationFrame(updateSplit);
+            });
+            const end = () => {
+                if (!h.classList.contains('dragging')) return;
+                h.classList.remove('dragging');
+                saveSplitPrefs({ h: area.getBoundingClientRect().height });
+                updateSplit();
+            };
+            h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+            applySplitPrefs();
+        }
         function setSplitFmt(f) { splitFmt = f; updateSplit(); }
         function splitAreaClick(e) {
             if (!e.isTrusted || !document.body.classList.contains('split') || document.body.classList.contains('show-preview') || e.target.closest('#split-bar, button, a, input, select, textarea')) return;   // nur echtes Antippen der Vorschau
@@ -10930,7 +11157,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     sel.addEventListener('change', () => { rememberOpp(sel.value); renderOppChips(); });
                 }
                 const all = stammdaten.opponents.map(o => o.name);
-                if (!all.length) { host.innerHTML = ''; sel.classList.remove('seg-hidden'); return; }
+                if (!all.length) { host.innerHTML = '<div class="opp-empty">Noch keine Gegner angelegt.<button type="button" onclick="homeGo(\'stammdaten\')">＋ Gegner anlegen</button></div>'; sel.classList.add('seg-hidden'); return; }
                 const rec = recentOpps().filter(n => all.includes(n));
                 let list = [...rec, ...all.filter(n => !rec.includes(n)).sort((a, b) => a.localeCompare(b, 'de'))];
                 if (sel.value && list.includes(sel.value)) list = [sel.value, ...list.filter(n => n !== sel.value)];
@@ -14770,6 +14997,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                 renderUiSettings();
                 applyUiPrefs();
                 restoreSectionState();
+                setupSplitHandle();
+                if ($('home-next') && $('demo-banner')) $('demo-banner').before($('home-next'));   // „Nächstes Spiel“ ganz oben, vor allen Hinweisen
+                $('editor-start')?.insertAdjacentHTML('beforeend', '<div class="home-help"><button type="button" id="report-btn" onclick="reportProblem()">🐞 Problem melden</button><small>Öffnet eine E-Mail mit Version und Gerät – ohne Fotos oder Spielerdaten.</small></div>');
                 setupSegPicks();
                 renderOppChips();
                 moveClearButtons();
