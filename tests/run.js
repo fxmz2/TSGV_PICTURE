@@ -1398,7 +1398,8 @@ async function makePhotos(browser) {
             // Teilen-Fenster: Beitrag, Story, Videos, Text
             const calls = []; const orig = shareImage; shareImage = (id) => calls.push(id);
             openShareSheet(); o.sheet = !$('share-sheet').hidden && $('share-card').querySelectorAll('.share-opt').length >= 2 && !!$('share-card').querySelector('.sr-copy');
-            $('share-card').querySelector('.share-opt').click(); o.shared = calls[0] === 'capture-post-feed' && $('share-sheet').hidden;
+            o.both = !!$('share-card').querySelector('.share-opt.both');
+            $('share-card').querySelector('.share-opt:not(.both)').click(); o.shared = calls[0] === 'capture-post-feed' && $('share-sheet').hidden;
             shareImage = orig;
             // Großansicht und zurück
             toggleMobileView(); o.big = document.body.classList.contains('show-preview') && !document.querySelector('.preview-wrapper.split-on');
@@ -1407,7 +1408,7 @@ async function makePhotos(browser) {
             return o; });
         check('Handy: Vorschau oben immer sichtbar, Eingaben darunter, Beitrag/Story umschaltbar', r.split && r.fits && r.story, JSON.stringify(r));
         check('Heim/Auswärts als Knöpfe, Gegner als Wappen (zuletzt genutzte zuerst)', r.venue && r.opp && r.recent, JSON.stringify(r));
-        check('Teilen-Fenster mit Beitrag, Story, Video und Text; Großansicht hin und zurück', r.sheet && r.shared && r.big && r.back && r.startNoSplit, JSON.stringify(r));
+        check('Teilen-Fenster mit Beitrag, Story, Video und Text; Großansicht hin und zurück', r.sheet && r.both && r.shared && r.big && r.back && r.startNoSplit, JSON.stringify(r));
         // Trennlinie: ziehen ändert die Größe (gemerkt), Knopf blendet die Vorschau aus und ein
         await page.evaluate(() => switchTab('post')); await page.waitForTimeout(300);
         const hb = await page.locator('#split-handle').boundingBox();
@@ -1433,7 +1434,17 @@ async function makePhotos(browser) {
             setSec('post', 'content'); jumpToRole('post', 'primary'); o.jump = $('editor-post').dataset.sec === 'design';
             setSec('post', 'content');
             return o; });
-        check('Menü: Inhalt · Aussehen · Text · Mehr als Reiter, Sprung zur Einstellung wählt den Bereich', sec.bar === 4 && sec.c && sec.d && sec.t && sec.jump, JSON.stringify(sec));
+        check('Menü: Inhalt · Aussehen · Text · Mehr als Reiter, Sprung zur Einstellung wählt den Bereich', sec.bar === 5 && sec.c && sec.d && sec.t && sec.jump, JSON.stringify(sec));
+        const swipe = await page.evaluate(() => {
+            setSplitFmt('feed');
+            const area = document.querySelector('.preview-area'), r = area.getBoundingClientRect();
+            const mk = (type, x) => { const tch = new Touch({ identifier: 1, target: area, clientX: x, clientY: r.top + 60 }); area.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [tch], changedTouches: [tch] })); };
+            mk('touchstart', r.left + 300); mk('touchend', r.left + 120);
+            const toStory = !!document.querySelector('#capture-post-story').closest('.preview-wrapper.split-on');
+            mk('touchstart', r.left + 100); mk('touchend', r.left + 300);
+            const toFeed = !!document.querySelector('#capture-post-feed').closest('.preview-wrapper.split-on');
+            return { toStory, toFeed, big: document.body.classList.contains('show-preview') }; });
+        check('Mini-Vorschau: wischen wechselt Beitrag/Story (öffnet nicht die Großansicht)', swipe.toStory && swipe.toFeed && !swipe.big, JSON.stringify(swipe));
         check('Trennlinie: Vorschau größer ziehen (gemerkt), aus- und einblenden', sz.h1 > h0 + 80 && Math.abs(sz.saved - sz.h1) < 2 && sz.fits && sz.hidden && sz.shown, JSON.stringify({ h0, ...sz }));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();
@@ -1475,6 +1486,85 @@ async function makePhotos(browser) {
         check('Start: zuletzt bearbeitet, Vorlagen mit echter Mini-Vorschau (ohne doppelte IDs)', /Tor/.test(r.recent) && r.thumbs >= 10 && r.noDupIds, JSON.stringify(r));
         check('Start: „Problem melden“ öffnet E-Mail mit Version und Gerät', r.reportBtn && r.report.startsWith('mailto:info@match-shot.de') && r.report.includes(encodeURIComponent('Version: ')), r.report.slice(0, 120));
         check('PC: Vorlagen links, Eingaben in der Mitte, Beitrag und Story nebeneinander', r.desk, JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
+    await section('Komfort-Funktionen (27.5)', async () => {
+        const page = await newPage(browser, { viewport: { width: 1280, height: 900 } });
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {}, wait = ms => new Promise(x => setTimeout(x, ms));
+            await loadDemoData(false); renderAll();
+            // 1 · Spielminute aus der Anstoßzeit
+            const now = new Date(), k = new Date(now.getTime() - 30 * 60000);
+            setVal('in-post-time', `${pad(k.getHours())}:${pad(k.getMinutes())} Uhr`); setVal('in-post-date', `Samstag, ${pad(now.getDate())}.${pad(now.getMonth() + 1)}.`);
+            o.min = liveMinute(); switchTab('tor'); await wait(100); o.minBtn = !$('tor-min-now').hidden;
+            useLiveMinute(); o.minSet = val('in-tor-minute') === `${o.min}. Min`;
+            const k2 = new Date(now.getTime() - 75 * 60000); setVal('in-post-time', `${pad(k2.getHours())}:${pad(k2.getMinutes())}`); o.min2 = liveMinute();
+            setVal('in-post-date', 'Samstag, 01.01.'); o.noMin = liveMinute() === null;
+            // 2 · +1 (Heim: links; Auswärts: rechts)
+            setVal('in-post-venue', 'heim'); setScoreZero(); bumpScore(true); bumpScore(true); bumpScore(false); o.home = val('in-tor-score');
+            setVal('in-post-venue', 'auswaerts'); setScoreZero(); bumpScore(true); o.away = val('in-tor-score'); setVal('in-post-venue', 'heim');
+            // 3 · Aufstellung zuerst
+            switchTab('story'); await wait(100);
+            const st = [...document.querySelectorAll('#starter-controls select.lineup-select')].map(s => s.value).filter(v => v && v !== 'Keiner');
+            switchTab('tor'); await wait(100);
+            const grp = $('in-tor-player').querySelector('optgroup');
+            o.lineupFirst = !!grp && /Aufstellung/.test(grp.label) && grp.querySelectorAll('option').length === new Set(st).size + [...document.querySelectorAll('#bench-controls select.lineup-select')].filter(s => s.value && s.value !== 'Keiner' && !st.includes(s.value)).length;
+            o.noDup = [...$('in-tor-player').options].filter(x => x.value === st[0]).length === 1;
+            // 7 · Dateiname
+            setVal('in-post-opponent-select', stammdaten.opponents[0].name);
+            o.file = smartFileName($('capture-post-feed'));
+            o.fileStory = smartFileName($('capture-post-story'));
+            // 4 + 5 · Fortschritt und nächster Schritt
+            const d = new Date(Date.now() + 2 * 86400000); setVal('kal-date-1', `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); setVal('kal-opp-1', stammdaten.opponents[0].name);
+            localStorage.removeItem('matchshot-progress');
+            afterShared('post'); o.next = !$('action-bar').hidden && $('ab-go').textContent.includes('Kader');
+            $('ab-go').click(); o.went = activeTab === 'kader';
+            switchTab('start'); await wait(200); o.prog = $('home-next').querySelector('.hn-prog .done')?.textContent || '';
+            // 9 · Aufstellung merken und laden
+            switchTab('story'); await wait(100);
+            localStorage.removeItem(lineupKey());
+            const before = val('player-1'); saveLineup(true);
+            setVal('player-1', 'Keiner'); buildFormation(); loadLineup(0); await wait(50);
+            o.lineup = val('player-1') === before && lsGet(lineupKey(), []).length === 1 && !!$('lineup-hist-sel');
+            // 10 · Einstellung suchen
+            switchTab('post'); toggleSettingSearch('post'); runSettingSearch('post', 'Schrift'); o.hits = (window._setHits || []).length;
+            gotoSettingHit('post', 0); o.found = $('editor-post').dataset.sec === 'design';
+            // 11 · Meistgenutzte zuerst
+            for (let i = 0; i < 5; i++) countTabUse('frei');
+            setSortByUse(true); o.sorted = [...document.querySelectorAll('#tab-bar .tab-btn')].map(b => b.dataset.tab).slice(0, 3).join(',');
+            setSortByUse(false); o.unsorted = [...document.querySelectorAll('#tab-bar .tab-btn')].map(b => b.dataset.tab)[2];
+            // 13 · Speicher-Anzeige
+            scheduleSave(); o.busy = $('save-state').classList.contains('busy'); await saveSlotNow(); o.saved = !$('save-state').classList.contains('busy') && /Gespeichert/.test($('save-state').textContent);
+            // 14 · Rückgängig im Hinweis
+            switchTab('tor'); setVal('in-tor-score', '4 : 2'); await saveSlotNow();
+            clearTabContent('tor'); o.undoBar = !$('action-bar').hidden && /Rückgängig/.test($('ab-go').textContent);
+            $('ab-go').click(); await wait(300); o.undone = val('in-tor-score') === '4 : 2';
+            return o; });
+        check('Spielminute aus der Anstoßzeit (nur am Spieltag, Halbzeit beachtet)', r.min === '30' && r.minBtn && r.minSet && r.min2 === '60' && r.noMin, JSON.stringify(r));
+        check('Tor mit einem Tipp hochzählen (Heim/Auswärts richtig)', r.home === '2 : 1' && r.away === '0 : 1', JSON.stringify(r));
+        check('Torschützen: Spieler der Aufstellung zuerst, ohne doppelte Einträge', r.lineupFirst && r.noDup, JSON.stringify(r));
+        check('Dateiname mit Datum, Vorlage, Gegner und Format', /^\d{4}-\d\d-\d\d_Ankuendigung_.+_Beitrag\.png$/.test(r.file) && /_Story\.png$/.test(r.fileStory), r.file + ' ' + r.fileStory);
+        check('Nach dem Teilen „Als Nächstes“, Spieltags-Fortschritt auf der Startseite', r.next && r.went && /Ankündigung/.test(r.prog), JSON.stringify(r));
+        check('Aufstellung merken und „wie letztes Spiel“ laden', r.lineup, JSON.stringify(r));
+        check('Einstellung suchen springt zum richtigen Bereich', r.hits > 0 && r.found, JSON.stringify(r));
+        check('Meistgenutzte Vorlagen nach vorne (abschaltbar)', r.sorted.startsWith('start,stammdaten,frei') && r.unsorted !== 'frei', JSON.stringify(r));
+        check('Speicher-Anzeige und Rückgängig direkt im Hinweis', r.busy && r.saved && r.undoBar && r.undone, JSON.stringify(r));
+        // 15 · Tastenkürzel, 6 · Beitrag + Story zusammen
+        await page.evaluate(() => { switchTab('start'); document.activeElement?.blur(); });
+        await page.keyboard.press('2'); const k2 = await page.evaluate(() => activeTab);
+        await page.keyboard.press('t'); const sheet = await page.evaluate(() => !$('share-sheet').hidden && !!$('share-card').querySelector('.share-opt.both'));
+        await page.keyboard.press('Escape'); const closed = await page.evaluate(() => $('share-sheet').hidden);
+        check('Tastenkürzel: Zahl = Vorlage, T = Teilen, Esc = schließen', k2 !== 'start' && sheet && closed, JSON.stringify({ k2, sheet, closed }));
+        const both = await page.evaluate(async () => { switchTab('post'); const dl = []; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { dl.push(this.download); };
+            try { await shareBoth(['capture-post-feed', 'capture-post-story']); } finally { HTMLAnchorElement.prototype.click = orig; } return dl; });
+        check('Beitrag + Story zusammen (ohne Teilen-Menü: beide Dateien)', both.length === 2 && /_Beitrag\.png$/.test(both[0]) && /_Story\.png$/.test(both[1]), JSON.stringify(both));
+        const low = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 75; c.getContext('2d').fillRect(0, 0, 60, 75);
+            const img = document.createElement('img'); img.src = c.toDataURL(); img.style.cssText = 'width:200px;height:250px;position:absolute;'; await img.decode(); $('capture-post-feed').appendChild(img);
+            const n = lowResPhotos($('capture-post-feed')).length; img.remove(); return n; });
+        check('Warnung bei zu kleinem Foto', low === 1, String(low));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();
     });

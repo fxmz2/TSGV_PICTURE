@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.4</title>
+    <title>Match-Shot – Grafiken für Vereine 27.5</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1607,6 +1607,42 @@
         .editor-section.has-sec-tabs > .sec-content > summary, .editor-section.has-sec-tabs > .sec-caption > summary,
         .editor-section.has-sec-tabs > .sec-design > details.sect > summary, .editor-section.has-sec-tabs > details.sec-design > summary { display: none; }
         .editor-section.has-sec-tabs > .sec-content > .details-body, .editor-section.has-sec-tabs > .sec-caption > .details-body { padding-top: 14px; }
+
+        /* =========================================================
+           KOMFORT (ab 27.5)
+           ========================================================= */
+        .tor-live { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .tor-live button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .tor-live button.us { background: var(--ui-acc); border-color: var(--ui-acc); color: #fff; flex: 1; }
+        .tor-live button.them { flex: 1; }
+        .min-now { margin-top: 6px; width: 100%; border: 1px dashed var(--ui-acc); background: var(--ui-acc-soft); color: var(--ui-acc); border-radius: 10px; padding: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .min-now[hidden] { display: none; }
+        .hn-prog { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+        .hn-prog button { border: none; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.16); color: #fff; }
+        .hn-prog button.done { background: #34d399; color: #062b1c; }
+        .action-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 9550; display: flex; align-items: center; gap: 10px;
+            width: max-content; max-width: calc(100% - 24px); background: var(--ui-head); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px 8px 8px 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); font-size: 13px; font-weight: 700; }
+        .action-bar[hidden] { display: none; }
+        .action-bar #ab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .set-search input { width: 100%; }
+        .action-bar button { border: none; border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+        .action-bar .ab-go { background: var(--ui-acc2); color: #fff; }
+        .action-bar .ab-x { background: transparent; color: rgba(255,255,255,0.7); padding: 8px; }
+        .save-state { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.75); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .save-state.busy { color: #fbbf24; }
+        @media (max-width: 480px) { .save-state .ss-t { display: none; } }
+        .sec-tabs .sec-find { flex: 0 0 auto; padding: 9px 10px; }
+        .set-search { position: relative; margin: -4px 0 12px; }
+        .set-search[hidden] { display: none; }
+        .set-search-res { margin-top: 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; overflow: hidden; }
+        .set-search-res button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--ui-line); background: transparent; color: var(--ui-text); padding: 10px 12px; font-size: 14px; cursor: pointer; }
+        .set-search-res button small { color: var(--ui-muted); margin-left: 6px; }
+        .set-search-res button:last-child { border-bottom: none; }
+        .ctl-flash { outline: 3px solid var(--ui-acc2); outline-offset: 3px; border-radius: 10px; transition: outline-color 0.4s; }
+        .lineup-hist { display: flex; gap: 6px; margin-bottom: 12px; }
+        .lineup-hist select { flex: 1; }
+        .lineup-hist button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 10px; padding: 0 12px; font-weight: 700; cursor: pointer; }
+        .share-opt.both { grid-column: 1 / -1; background: var(--ui-acc-soft); border-color: var(--ui-acc); }
         /* Fenster */
         .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
         .modal-card p { color: var(--ui-muted); }
@@ -1842,6 +1878,7 @@
         <span class="brand-club" id="brand-club"><img id="brand-crest" class="brand-crest" alt="" hidden><span id="brand-club-name"></span></span>
         <button type="button" id="team-chip" class="team-chip" onclick="toggleTeamMenu(event)" aria-haspopup="true" title="Mannschaft wechseln"><span class="tc-dot"></span><span id="team-chip-name">Mannschaft 1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
         <div id="team-menu" class="team-menu" hidden></div>
+        <span id="save-state" class="save-state" title="Alles wird automatisch auf diesem Gerät gespeichert">✓ <span class="ss-t">Gespeichert</span></span>
         <div id="undo-bar" class="undo-bar">
             <button type="button" id="undo-btn" onclick="undoAction()" title="Rückgängig (Strg+Z)" disabled>↩️</button>
             <button type="button" id="redo-btn" onclick="redoAction()" title="Wiederholen (Strg+Y)" disabled>↪️</button>
@@ -2034,6 +2071,8 @@
                 <details class="sect" id="ui-settings">
                     <summary>👁️ Ansicht anpassen</summary>
                     <div class="details-body">
+                        <label><input type="checkbox" id="ui-sort-use" onchange="setSortByUse(this.checked)"> ⭐ Meistgenutzte Vorlagen nach vorne</label>
+                        <span class="hint" style="margin-bottom:10px;">Die Leiste ordnet sich nach euren meistgenutzten Vorlagen (Start und Daten bleiben vorne).</span>
                         <label>Sichtbare Reiter</label>
                         <div class="ui-tab-grid" id="ui-tabs"></div>
                         <label style="margin-top:10px;">Bereiche je Reiter</label>
@@ -2332,9 +2371,10 @@
                 <div class="design-sub">1 · Das Tor</div>
                 <div class="control-group"><label>Torschütze</label><select id="in-tor-player" class="player-select" onchange="updateTor();"></select></div>
                 <div class="control-group"><label>Spielstand nach dem Tor</label><input type="text" id="in-tor-score" class="score-src" value="1 : 0" oninput="updateTor();">
+                    <div class="tor-live"><button type="button" class="us" onclick="bumpScore(true)">⚽ +1 für uns</button><button type="button" class="them" onclick="bumpScore(false)">+1 Gegner</button><button type="button" onclick="setScoreZero()" title="Auf 0 : 0">↺</button></div>
                     <span class="hint" id="tor-score-teams"></span></div>
                 <div class="eck-grid2">
-                    <div class="control-group"><label>Minute</label><select id="in-tor-minute" class="keep-unknown" onchange="updateTor();"></select></div>
+                    <div class="control-group"><label>Minute</label><select id="in-tor-minute" class="keep-unknown" onchange="updateTor();"></select><button type="button" class="min-now" id="tor-min-now" hidden onclick="useLiveMinute()"></button></div>
                     <div class="control-group"><label>Art des Tores</label>
                         <select id="in-tor-kind" onchange="updateTor(); scheduleSave();">
                             <option value="">– keine Angabe –</option>
@@ -3632,6 +3672,7 @@ Alle sind herzlich eingeladen!</textarea></div>
     </div>
 
     <div id="toast" class="toast"></div>
+    <div id="action-bar" class="action-bar" hidden role="status"><span id="ab-text"></span><button type="button" class="ab-go" id="ab-go"></button><button type="button" class="ab-x" title="Schließen" onclick="hideActionBar()">✕</button></div>
     <div id="share-sheet" class="share-sheet" hidden onclick="if (event.target === this) closeShareSheet()"><div class="share-card" id="share-card"></div></div>
     <div id="update-bar" class="update-bar" hidden role="status">
         <span>🔄 <b>Neue Version verfügbar</b></span>
@@ -3643,7 +3684,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.4";
+        const APP_VERSION = "27.5";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -5228,13 +5269,13 @@ Alle sind herzlich eingeladen!</textarea></div>
             if ($('new-number-field')) $('new-number-field').hidden = !nz;
         }
 
-        function getPlayersOptionsHTML() {
+        function getPlayersOptionsHTML(exclude = null) {
             let options = '<option value="Keiner">Keiner</option>';
             if (hasTeamAssignments()) {
                 // Nach Mannschaft gruppiert (Reihenfolge wie in den Stammdaten sortiert)
                 const groups = [...(stammdaten.teams || []), ''];
                 groups.forEach(team => {
-                    const players = stammdaten.players.filter(p => (p.team && (stammdaten.teams || []).includes(p.team) ? p.team : '') === team);
+                    const players = stammdaten.players.filter(p => (p.team && (stammdaten.teams || []).includes(p.team) ? p.team : '') === team && !exclude?.has(p.name));
                     if (!players.length) return;
                     options += `<optgroup label="${esc(team || 'Ohne Mannschaft')}">`;
                     players.forEach(p => { options += `<option value="${esc(p.name)}">${esc(playerOptionLabel(p))}</option>`; });
@@ -5243,7 +5284,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 return options;
             }
             PLAYER_GROUPS.forEach(group => {
-                const players = stammdaten.players.filter(p => (PLAYER_GROUPS.includes(p.group) ? p.group : 'Spieler') === group);
+                const players = stammdaten.players.filter(p => (PLAYER_GROUPS.includes(p.group) ? p.group : 'Spieler') === group && !exclude?.has(p.name));
                 if (!players.length) return;
                 options += `<optgroup label="${esc(group)}">`;
                 players.forEach(p => { options += `<option value="${esc(p.name)}">${esc(playerOptionLabel(p))}</option>`; });
@@ -6392,7 +6433,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             updateCaption(tab);
             syncAllTimePicks();
             scheduleSave();
-            toast('🧹 Inhalte geleert – mit ↩️ rückgängig');
+            showActionBar('🧹 Inhalte geleert', '↩️ Rückgängig', () => undoAction());
         }
         const TAB_DESIGN_EXTRA = {
             story:    { keys: ['pitchMode', 'showNumbers2'], inputs: [] },
@@ -6487,7 +6528,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             await saveSlotNow();
             captionDirty[tab] = false;
             updateCaption(tab);
-            toast(`✅ Reiter aus „${versionLabel(from)}“ übernommen${what !== 'content' ? ' (inkl. Vereinsfarben)' : ''}`);
+            showActionBar(`✅ Reiter aus „${versionLabel(from)}“ übernommen${what !== 'content' ? ' (inkl. Vereinsfarben)' : ''}`, '↩️ Rückgängig', () => undoAction());
         }
 
         /* =========================================================
@@ -10888,6 +10929,9 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
 
             rememberTab(tab);
+            countTabUse(tab);
+            if (tab === 'tor' || tab === 'ergebnis') { refreshScorerOptions(); updateLiveMinute(); }
+            if (tab === 'story') renderLineupHistory();
             const targetBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
             if (targetBtn) {
                 targetBtn.classList.add('active');
@@ -10966,6 +11010,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     nh.innerHTML = `<div class="hn-k">Nächstes Spiel · ${esc(when)}</div>
                         <div class="hn-m"><img src="${a[0]}" alt=""><span class="hn-t">${esc(a[1])} <span class="hn-vs">vs</span> ${esc(b[1])}</span><img src="${b[0]}" alt=""></div>
                         <div class="hn-d">${esc(WEEKDAYS_LONG[d.getDay()])}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${next.time ? ' · ' + esc(next.time) + ' Uhr' : ''} · ${home ? '🏠 Heimspiel' : '🚌 Auswärts'}</div>
+                        <div class="hn-prog">${PROGRESS_TABS.filter(([t]) => t !== 'ergebnis').map(([t, l]) => `<button type="button" class="${gameProgress(next).includes(t) ? 'done' : ''}" onclick="${t === 'post' ? 'homeNextAnnounce()' : `homeGo('${t}')`}">${gameProgress(next).includes(t) ? '✓ ' : ''}${l}</button>`).join('')}</div>
                         <div class="hn-b"><button type="button" onclick="homeNextAnnounce()">📣 Ankündigung</button><button type="button" onclick="homeGo('story')">📋 Aufstellung</button><button type="button" onclick="homeGo('kader')">👥 Kader</button></div>`;
                 } else {
                     nh.className = 'home-next empty';
@@ -11162,8 +11207,315 @@ Alle sind herzlich eingeladen!</textarea></div>
             const key = ['content', 'design', 'caption', 'more'].find(k => g?.classList.contains('sec-' + k));
             if (key && ed.dataset.sec !== key) setSec(ed.id.replace(/^editor-/, ''), key, true);
         }
+
+        /* =========================================================
+           KOMFORT-FUNKTIONEN (ab 27.5)
+           ========================================================= */
+        /* Speicher-Anzeige oben */
+        function setSaveState(busy) {
+            const el = $('save-state');
+            if (!el) return;
+            el.classList.toggle('busy', !!busy);
+            el.innerHTML = busy ? '● <span class="ss-t">Speichert …</span>' : `✓ <span class="ss-t">Gespeichert${prefs.sync ? ' · Sync' : ''}</span>`;
+            el.title = busy ? 'Wird gerade gespeichert' : `Gespeichert um ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} – auf diesem Gerät${prefs.sync ? ' (Vereins-Sync eingerichtet: ⬆️ Hochladen teilt den Stand)' : ''}`;
+        }
+
+        /* Hinweis mit Knopf (Rückgängig, nächster Schritt) */
+        let abTimer = 0;
+        function showActionBar(text, label, fn, ms = 8000) {
+            const bar = $('action-bar');
+            if (!bar) return;
+            $('ab-text').textContent = text;
+            const go = $('ab-go');
+            go.textContent = label;
+            go.onclick = () => { hideActionBar(); fn(); };
+            bar.hidden = false;
+            clearTimeout(abTimer); abTimer = setTimeout(hideActionBar, ms);
+        }
+        function hideActionBar() { if ($('action-bar')) $('action-bar').hidden = true; clearTimeout(abTimer); }
+
+        /* 1 · Spielminute aus der Anstoßzeit (Ankündigung) vorschlagen */
+        function kickoffToday() {
+            const t = /(\d{1,2})[:.](\d{2})/.exec(val('in-post-time') || '');
+            if (!t) return null;
+            const dm = /(\d{1,2})\.(\d{1,2})\./.exec(val('in-post-date') || '');
+            const now = new Date();
+            if (dm && (+dm[1] !== now.getDate() || +dm[2] !== now.getMonth() + 1)) return null;   // nur am Spieltag
+            const k = new Date(now); k.setHours(+t[1], +t[2], 0, 0);
+            return k;
+        }
+        function liveMinute() {
+            const k = kickoffToday();
+            if (!k) return null;
+            const el = Math.floor((Date.now() - k) / 60000);
+            if (el < 0 || el > 125) return null;
+            if (el <= 45) return String(Math.max(1, el));
+            if (el <= 60) return el <= 50 ? `45+${Math.min(5, el - 45)}` : null;   // Halbzeitpause
+            const m = el - 15;
+            return m <= 90 ? String(m) : `90+${Math.min(8, m - 90)}`;
+        }
+        function updateLiveMinute() {
+            const b = $('tor-min-now');
+            if (!b) return;
+            const m = liveMinute();
+            b.hidden = !m;
+            if (m) b.textContent = `⏱️ Jetzt ca. ${m}. Minute übernehmen`;
+        }
+        function useLiveMinute() {
+            const m = liveMinute();
+            if (!m) return;
+            setVal('in-tor-minute', `${m}. Min`);
+            updateTor(); scheduleSave();
+        }
+        setInterval(() => { if (activeTab === 'tor') updateLiveMinute(); }, 30000);
+
+        /* 2 · Tor mit einem Tipp hochzählen (Heim links, Gast rechts – „für uns“ je nach Heim/Auswärts) */
+        function parseScore(v) { const m = /(\d+)\s*[:\-–]\s*(\d+)/.exec(v || ''); return m ? [+m[1], +m[2]] : [0, 0]; }
+        function bumpScore(us) {
+            const sc = parseScore(val('in-tor-score'));
+            const home = val('in-post-venue') !== 'auswaerts';
+            sc[(us === home) ? 0 : 1]++;
+            setVal('in-tor-score', `${sc[0]} : ${sc[1]}`);
+            if (liveMinute()) setVal('in-tor-minute', `${liveMinute()}. Min`);
+            updateTor(); scheduleSave();
+            toast(us ? `⚽ Tor! Spielstand ${sc[0]} : ${sc[1]} – jetzt Torschützen wählen` : `Gegentor – Spielstand ${sc[0]} : ${sc[1]}`);
+        }
+        function setScoreZero() { setVal('in-tor-score', '0 : 0'); updateTor(); scheduleSave(); }
+
+        /* 3 · Torschützen-Vorschläge: Spieler der Aufstellung zuerst, Stürmer ganz oben */
+        const POS_ORDER = [/sturm|stürm|angriff|st\b|mittelstürmer/i, /mittel|zm|om|dm|flügel/i, /abwehr|verteid|iv|lv|rv/i, /tor|tw/i];
+        function lineupNames() {
+            const list = [];
+            document.querySelectorAll('#starter-controls select.lineup-select, #bench-controls select.lineup-select').forEach(sel => {
+                const n = sel.value;
+                if (n && n !== 'Keiner' && findPlayer(n) && !list.includes(n)) list.push(n);
+            });
+            const rank = n => { const p = (findPlayer(n)?.position || ''); const i = POS_ORDER.findIndex(r => r.test(p)); return i < 0 ? 2.5 : i; };
+            return list.sort((a, b) => rank(a) - rank(b));
+        }
+        function refreshScorerOptions() {
+            const lineup = lineupNames();
+            const ex = new Set(lineup);
+            const group = lineup.length ? `<optgroup label="⚽ In der Aufstellung">${lineup.map(n => `<option value="${esc(n)}">${esc(playerOptionLabel(findPlayer(n)))}</option>`).join('')}</optgroup>` : '';
+            const rest = getPlayersOptionsHTML(ex).replace('<option value="Keiner">Keiner</option>', '');
+            const sels = ['in-tor-player', 'in-tor-assist'].map(id => $(id)).concat([...document.querySelectorAll('#editor-ergebnis select.scorer-select')]);
+            sels.forEach(sel => {
+                if (!sel) return;
+                const v = sel.value;
+                sel.innerHTML = '<option value="Keiner">Keiner</option>' + group + rest + (sel.classList.contains('scorer-select') ? `<option value="${OWN_GOAL}">Eigentor (Gegner)</option>` : '');
+                sel.value = v;
+                if (sel.value !== v) sel.value = 'Keiner';
+            });
+        }
+
+        /* 4 + 5 · Spieltags-Fortschritt und „Als Nächstes“ */
+        const PROGRESS_TABS = [['post', '📣 Ankündigung'], ['kader', '👥 Kader'], ['story', '📋 Aufstellung'], ['ergebnis', '🏁 Ergebnis']];
+        const NEXT_STEP = { post: 'kader', kader: 'story', story: 'tor', tor: 'ergebnis' };
+        function nextGame() { try { return allKnownGames().find(e => e.date >= todayISO()) || null; } catch (e) { return null; } }
+        function gameKey(g) { return g ? `${g.date}|${g.opp || ''}` : ''; }
+        function gameProgress(g) { return lsGet('matchshot-progress', {})[gameKey(g)] || []; }
+        function markProgress(tab) {
+            if (!PROGRESS_TABS.some(([t]) => t === tab)) return;
+            let g = nextGame();
+            if (tab === 'ergebnis') { try { g = allKnownGames().filter(e => e.date <= todayISO()).pop() || g; } catch (e) {} }
+            if (!g) return;
+            const all = lsGet('matchshot-progress', {}), k = gameKey(g);
+            all[k] = [...new Set([...(all[k] || []), tab])];
+            const keys = Object.keys(all).sort().slice(-20);   // nur die letzten Spiele merken
+            lsSet('matchshot-progress', Object.fromEntries(keys.map(x => [x, all[x]])));
+        }
+        function afterShared(tab) {
+            markProgress(tab);
+            const nxt = NEXT_STEP[tab];
+            if (nxt && tabList.includes(nxt) && !isTabLocked(nxt) && !uiPrefs().hiddenTabs.includes(nxt)) {
+                const n = tabName(nxt);
+                showActionBar(`✅ Geteilt! Als Nächstes:`, `${n.ico} ${n.name} ›`, () => homeGo(nxt));
+            }
+        }
+
+        /* 6 · Beitrag und Story mit einem Tipp teilen */
+        async function shareBoth(ids, btn) {
+            const files = [];
+            try {
+                if (btn) { btn.disabled = true; btn.textContent = '⏳ Erstelle beide Bilder …'; }
+                for (const id of ids) {
+                    const el = $(id);
+                    if (!el) continue;
+                    const canvas = await renderElementToCanvas(el);
+                    const blob = await withTimeout(new Promise(res => canvas.toBlob(res, 'image/png', 1.0)), 20000, null);
+                    freeCanvas(canvas);
+                    if (blob) files.push(new File([blob], smartFileName(el), { type: 'image/png' }));
+                }
+                if (!files.length) throw new Error('Grafiken konnten nicht erstellt werden.');
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    try { await navigator.share({ files, title: 'Social Media Grafiken' }); afterShared(activeTab); return; }
+                    catch (err) { if (err.name === 'AbortError') return; }
+                }
+                for (const f of files) {   // Ohne Teilen-Menü (z. B. PC): beide Dateien herunterladen
+                    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                }
+                afterShared(activeTab);
+            } catch (err) { alert('Teilen fehlgeschlagen: ' + err.message); }
+            finally { if (btn) { btn.disabled = false; btn.textContent = '🖼️📱 Beitrag + Story zusammen'; } }
+        }
+
+        /* 7 · Dateinamen zum Wiederfinden: 2026-12-05_Ankuendigung_FC-Musterstadt_Beitrag.png */
+        function fileSafe(t) {
+            return String(t || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+                .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+        }
+        function smartFileName(el) {
+            const tab = (el.closest('.template-container')?.id || '').replace(/^view-/, '') || activeTab;
+            const d = new Date(), date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            const opp = ['post', 'story', 'tor', 'ergebnis'].includes(tab) ? normName(val('in-post-opponent-select')) : '';
+            const fmt = el.classList.contains('story-template') ? 'Story' : el.id === 'capture-eckball' ? 'Taktik' : 'Beitrag';
+            return [date, fileSafe(tabName(tab).name || tab), fileSafe(opp), fmt].filter(Boolean).join('_') + '.png';
+        }
+
+        /* 8 · Warnung bei zu kleinen Fotos (wirken im HD-Bild unscharf) */
+        function lowResPhotos(el) {
+            const out = [];
+            el.querySelectorAll('img').forEach(img => {
+                const src = img.currentSrc || img.src || '';
+                if (!img.naturalWidth || /^data:image\/svg|\.svg(\?|$)/i.test(src) || img.offsetWidth < 60) return;
+                if (img.closest('.sponsor-banner, .team-logos, .lm-teams, .kal-row, .wk-row, .tor-board')) return;   // Wappen/Logos sind klein gedacht
+                const need = img.offsetWidth * EXPORT_SCALE * 0.6;
+                if (img.naturalWidth < need) out.push(img);
+            });
+            return out;
+        }
+
+        /* 9 · Aufstellung „wie letztes Spiel“: die letzten 5 Aufstellungen je Mannschaft */
+        function lineupKey() { return `matchshot-lineups:${club?.name || 'x'}:${currentVersion}`; }
+        function lineupSnapshot() {
+            const v = {};
+            $('editor-story')?.querySelectorAll('.sec-content [id]').forEach(e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && e.type !== 'file' && !e.id.startsWith('lineup-hist')) v[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+            return v;
+        }
+        function saveLineup(quiet) {
+            const snap = lineupSnapshot();
+            if (!Object.keys(snap).some(k => /^player-\d+$/.test(k) && snap[k] && snap[k] !== 'Keiner')) { if (!quiet) toast('Noch keine Spieler in der Aufstellung.'); return; }
+            const g = nextGame(), d = new Date();
+            const label = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${normName(val('in-post-opponent-select')) ? ' · ' + normName(val('in-post-opponent-select')) : g?.opp ? ' · ' + g.opp : ''} · ${val('formation-select') || ''}`;
+            const list = lsGet(lineupKey(), []).filter(x => JSON.stringify(x.v) !== JSON.stringify(snap));
+            lsSet(lineupKey(), [{ label, v: snap, at: Date.now() }, ...list].slice(0, 5));
+            renderLineupHistory();
+            if (!quiet) toast('💾 Aufstellung gemerkt');
+        }
+        function loadLineup(i) {
+            const e = lsGet(lineupKey(), [])[i];
+            if (!e) return;
+            const v = e.v;
+            if (v['in-team-size'] && v['in-team-size'] !== val('in-team-size')) { setVal('in-team-size', v['in-team-size']); setTeamSize(v['in-team-size']); }
+            if (v['formation-select']) { setVal('formation-select', v['formation-select']); buildFormation(); }
+            Object.entries(v).forEach(([id, x]) => { const el = $(id); if (!el || id === 'in-team-size' || id === 'formation-select') return; if (el.type === 'checkbox') el.checked = !!x; else el.value = x; });
+            buildFormation(); updateAllViews(); scheduleSave();
+            showActionBar(`📋 Aufstellung „${e.label}“ geladen`, '↩️ Rückgängig', () => undoAction());
+        }
+        function renderLineupHistory() {
+            const ed = $('editor-story');
+            const content = ed?.querySelector(':scope > .sec-content > .details-body') || ed?.querySelector('.sec-content');
+            if (!content) return;
+            let box = $('lineup-hist');
+            if (!box) { box = document.createElement('div'); box.id = 'lineup-hist'; box.className = 'lineup-hist'; content.prepend(box); }
+            const list = lsGet(lineupKey(), []);
+            box.innerHTML = `<select id="lineup-hist-sel" title="Frühere Aufstellung">${list.length ? '<option value="">↩️ Frühere Aufstellung laden …</option>' + list.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join('') : '<option value="">Noch keine früheren Aufstellungen</option>'}</select>`
+                + `<button type="button" onclick="saveLineup()" title="Aktuelle Aufstellung merken">💾 Merken</button>`;
+            $('lineup-hist-sel').addEventListener('change', e => { e.stopPropagation(); const i = e.target.value; e.target.value = ''; if (i !== '') loadLineup(+i); });
+        }
+
+        /* 10 · Einstellungen suchen (im aktuellen Reiter) */
+        function setupSettingSearch() {
+            editorTabs.forEach(tab => {
+                const bar = $(`sec-tabs-${tab}`);
+                if (!bar || bar.querySelector('.sec-find')) return;
+                bar.insertAdjacentHTML('beforeend', `<button type="button" class="sec-find" title="Einstellung suchen (/)" onclick="toggleSettingSearch('${tab}')">🔎</button>`);
+                bar.insertAdjacentHTML('afterend', `<div class="set-search" id="set-search-${tab}" hidden><input type="search" placeholder="Einstellung suchen, z. B. Farbe, Schrift, Sponsor …" oninput="runSettingSearch('${tab}', this.value)"><div class="set-search-res" id="set-search-res-${tab}"></div></div>`);
+            });
+        }
+        function toggleSettingSearch(tab) {
+            const box = $(`set-search-${tab}`);
+            if (!box) return;
+            box.hidden = !box.hidden;
+            if (!box.hidden) { const i = box.querySelector('input'); i.value = ''; $(`set-search-res-${tab}`).innerHTML = ''; i.focus(); }
+        }
+        function runSettingSearch(tab, q) {
+            const res = $(`set-search-res-${tab}`), ed = $(`editor-${tab}`);
+            q = normName(q).toLowerCase();
+            if (!res || !ed) return;
+            if (q.length < 2) { res.innerHTML = ''; return; }
+            const hits = [];
+            ed.querySelectorAll('label, .design-sub, details > summary, .sect-content .control-group > label').forEach(el => {
+                if (el.closest('.set-search, .sec-tabs')) return;
+                const t = normName(el.textContent);
+                if (t && t.toLowerCase().includes(q) && !hits.some(h => h.t === t)) hits.push({ el, t });
+            });
+            window._setHits = hits.slice(0, 8);
+            res.innerHTML = window._setHits.length ? window._setHits.map((h, i) => {
+                const grp = ['content', 'design', 'caption', 'more'].find(k => { let g = h.el; while (g && g.parentElement !== ed) g = g.parentElement; return g?.classList.contains('sec-' + k); });
+                return `<button type="button" onclick="gotoSettingHit('${tab}', ${i})">${esc(h.t.slice(0, 60))}<small>${grp ? SEC_LABELS[grp] : ''}</small></button>`;
+            }).join('') : '<button type="button" disabled>Nichts gefunden</button>';
+        }
+        function gotoSettingHit(tab, i) {
+            const h = (window._setHits || [])[i];
+            if (!h) return;
+            $(`set-search-${tab}`).hidden = true;
+            revealInEditor(h.el);
+            for (let d = h.el.closest('details'); d; d = d.parentElement?.closest('details')) { d.open = true; if (d.hidden) d.hidden = false; }
+            const target = h.el.closest('.control-group') || h.el;
+            setTimeout(() => { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); target.classList.add('ctl-flash'); setTimeout(() => target.classList.remove('ctl-flash'), 2200); }, 80);
+        }
+
+        /* 11 · Meistgenutzte Vorlagen nach vorne (Einstellung unter „Ansicht anpassen“) */
+        function countTabUse(t) { if (!editorTabs.includes(t) && t !== 'eckball') return; const c = lsGet('matchshot-tab-use', {}); c[t] = (c[t] || 0) + 1; lsSet('matchshot-tab-use', c); }
+        function applyTabOrder() {
+            const bar = $('tab-bar');
+            if (!bar) return;
+            const btns = [...bar.querySelectorAll('.tab-btn')];
+            if (!bar.dataset.orig) bar.dataset.orig = btns.map(b => b.dataset.tab).join(',');
+            const orig = bar.dataset.orig.split(',');
+            const use = lsGet('matchshot-tab-use', {});
+            const fixed = ['start', 'stammdaten'];
+            const order = uiPrefs().sortByUse
+                ? [...fixed, ...orig.filter(t => !fixed.includes(t)).sort((a, b) => (use[b] || 0) - (use[a] || 0) || orig.indexOf(a) - orig.indexOf(b))]
+                : orig;
+            order.forEach(t => { const b = btns.find(x => x.dataset.tab === t); if (b) bar.appendChild(b); });
+        }
+        function setSortByUse(on) { uiPrefs().sortByUse = !!on; savePrefs(); applyTabOrder(); renderCreateGrid(); }
+
+        /* 12 · In der Mini-Vorschau zwischen Beitrag und Story wischen */
+        (function setupSwipe() {
+            let x0 = null, y0 = 0;
+            document.addEventListener('touchstart', e => {
+                if (!document.body.classList.contains('split') || document.body.classList.contains('show-preview') || !e.target.closest('.preview-area') || e.target.closest('#split-bar')) { x0 = null; return; }
+                x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+            }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (x0 === null) return;
+                const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+                x0 = null;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { window._swiped = Date.now(); setSplitFmt(dx < 0 ? 'story' : 'feed'); }
+            }, { passive: true });
+        })();
+
+        /* 15 · Tastenkürzel am PC: T = Teilen, 1–9 = Vorlagen, / = Einstellung suchen, Esc = schließen */
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'Escape') { closeShareSheet(); hideActionBar(); closeTeamMenu(); return; }
+            if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            if (!appReady || !$('share-sheet').hidden && e.key !== 't' && e.key !== 'T' || document.querySelector('.modal-overlay[style*="flex"], .license-overlay:not([hidden])')) return;   // nicht hinter offenen Fenstern
+            if (e.key === 't' || e.key === 'T') { if (editorTabs.includes(activeTab)) { e.preventDefault(); openShareSheet(); } return; }
+            if (e.key === '/') { if (editorTabs.includes(activeTab)) { e.preventDefault(); setSec(activeTab, secChoice[activeTab] || 'content', true); toggleSettingSearch(activeTab); } return; }
+            if (/^[1-9]$/.test(e.key)) {
+                const btns = [...document.querySelectorAll('#tab-bar .tab-btn')].filter(b => !b.hidden && !['start', 'stammdaten'].includes(b.dataset.tab));
+                const b = btns[+e.key - 1];
+                if (b) { e.preventDefault(); switchTab(b.dataset.tab); }
+            }
+        });
         function setSplitFmt(f) { splitFmt = f; updateSplit(); }
         function splitAreaClick(e) {
+            if (Date.now() - (window._swiped || 0) < 500) return;
             if (!e.isTrusted || !document.body.classList.contains('split') || document.body.classList.contains('show-preview') || e.target.closest('#split-bar, button, a, input, select, textarea')) return;   // nur echtes Antippen der Vorschau
             toggleMobileView();
         }
@@ -11266,6 +11618,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                 if (share) opts.push({ btn: share, html: `${w.querySelector('.story-template') ? '📱' : '🖼️'} ${esc(label)}<small>Bild · HD</small>`, cls: '' });
                 if (video && !video.hidden && getComputedStyle(video).display !== 'none') opts.push({ btn: video, html: `🎬 ${esc(label)}<small>als Video (Reel)</small>`, cls: 'video' });
             });
+            const both = [...view.querySelectorAll('.preview-wrapper')].filter(w => w.style.display !== 'none' && !w.hidden).map(w => w.querySelector('.post-template, .story-template')).filter(Boolean);
+            const feed = both.find(t => t.classList.contains('post-template')), story = both.find(t => t.classList.contains('story-template'));
+            if (feed && story) opts.unshift({ both: [feed.id, story.id], html: '🖼️📱 Beitrag + Story zusammen<small>beide Bilder mit einem Tipp</small>', cls: 'both' });
             window._shareOpts = opts;
             const cap = $(`cap-text-${activeTab}`)?.value || '';
             $('share-card').innerHTML = `<div class="grab"></div><h3>Fertig! 🎉</h3><p>Was möchtest du teilen?</p>
@@ -11277,6 +11632,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         function pickShareOpt(i) {
             const o = (window._shareOpts || [])[i];
             closeShareSheet();
+            if (o?.both) { shareBoth(o.both); return; }
             o?.btn?.click();
         }
         function closeShareSheet() { $('share-sheet').hidden = true; }
@@ -11320,6 +11676,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         function scheduleSave() {
             if (!appReady) return;
             savePending = true;
+            setSaveState(true);
             clearTimeout(saveTimer);
             saveTimer = setTimeout(saveSlotNow, 400);
         }
@@ -11334,6 +11691,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 await localforage.setItem(STORE.slot(currentVersion), data);
                 otherTabSaved = false;
                 markSaved();
+                setSaveState(false);
             } catch (e) {
                 console.warn("Speichern fehlgeschlagen:", e);
             }
@@ -13724,6 +14082,9 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (tabOfEl && !confirmConsent([tabOfEl])) return;
             const originalText = btn ? btn.innerText : '';
             if (btn) { btn.innerText = '⏳ Generiere HQ...'; btn.disabled = true; }
+            filename = smartFileName(element);   // Datum_Vorlage_Gegner_Format.png
+            const small = lowResPhotos(element).length;
+            const done = () => { if (tabOfEl === 'story') saveLineup(true); afterShared(tabOfEl); if (small) setTimeout(() => toast(`⚠️ ${small} Foto${small > 1 ? 's sind' : ' ist'} recht klein und ${small > 1 ? 'wirken' : 'wirkt'} im HD-Bild evtl. unscharf – größeres Foto unter „Daten“ hochladen`), 2600); };
             try {
                 const canvas = await renderElementToCanvas(element);
                 const blob = await withTimeout(new Promise(res => canvas.toBlob(res, 'image/png', 1.0)), 20000, null);
@@ -13733,6 +14094,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         await navigator.share({ files: [file], title: 'Social Media Grafik' });
+                        done();
                         return;
                     } catch (err) {
                         if (err.name === 'AbortError') return;
@@ -13741,6 +14103,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 }
                 const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
                 showMobileImagePreview(dataUrl, filename);
+                done();
             } catch (err) {
                 alert("Teilen fehlgeschlagen: " + err.message);
             } finally {
@@ -14181,6 +14544,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
         function renderUiSettings() {
             const ui = uiPrefs();
+            if ($('ui-sort-use')) $('ui-sort-use').checked = !!ui.sortByUse;
             const host = $('ui-tabs');
             if (!host) return;
             host.innerHTML = uiTabs().map(t => `<label><input type="checkbox" data-ui-tab="${t}" ${ui.hiddenTabs.includes(t) ? '' : 'checked'}> ${esc(tabTitle(t))}${ADVANCED_TABS.includes(t) && !isAdvanced() ? ' 🔒' : ''}</label>`).join('');
@@ -15066,6 +15430,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                 renderOppChips();
                 moveClearButtons();
                 setupSecTabs();
+                setupSettingSearch();
+                applyTabOrder();
+                setSaveState(false);
                 switchTab(await localforage.getItem(STORE.tab) || 'start');
 
                 const sidebarEl = document.querySelector('.sidebar');
