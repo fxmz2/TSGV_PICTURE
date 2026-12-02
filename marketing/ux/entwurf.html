@@ -1,0 +1,147 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+/* UX-Entwurf „Match-Shot neu“ – nur Konzept, nicht Teil der App. Bilder: Beispielverein SC Lilaheim. */
+:root{--bg:#0b1220;--card:#121b2e;--card2:#17233b;--line:#ffffff14;--txt:#eef3ff;--mut:#8fa0c2;--acc:#3b7bff;--acc2:#f07a3e;--ok:#2fcf8e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9edf5;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,Arial,sans-serif;padding:40px;display:flex;gap:36px;align-items:flex-start;width:max-content}
+.lbl{font:800 22px/1.2 Inter,Arial;color:#0b1d3a;margin-bottom:14px}.lbl small{display:block;font-weight:500;font-size:15px;color:#5b6b8c;margin-top:4px}
+.phone{width:390px;height:844px;border-radius:52px;background:var(--bg);color:var(--txt);position:relative;overflow:hidden;box-shadow:0 0 0 10px #10151f,0 30px 70px #0b1d3a55}
+.sb{height:47px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 6px;font:600 15px/1 -apple-system,Inter}
+.top{display:flex;align-items:center;gap:10px;padding:10px 18px}
+.crest{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 4px #0008)}
+.club{font-weight:800;font-size:17px}.club small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
+.chip{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.ib{width:36px;height:36px;border-radius:12px;background:var(--card2);display:grid;place-items:center;border:1px solid var(--line)}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pad{padding:6px 18px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.5px;margin:8px 0 14px}
+/* Vorschlag „Nächstes Spiel“ */
+.next{border-radius:22px;padding:16px;background:linear-gradient(135deg,#1f5cf0,#6a3df0);box-shadow:0 14px 30px #1f5cf055}
+.next .k{font-size:12px;font-weight:800;letter-spacing:1.5px;opacity:.85;text-transform:uppercase}
+.next .m{display:flex;align-items:center;gap:10px;margin:10px 0 12px;font-weight:800;font-size:18px}
+.next .m img{width:38px;height:38px;object-fit:contain}
+.next .m span{opacity:.7;font-size:14px}
+.next .d{font-size:13px;opacity:.9;margin-top:-6px;margin-bottom:12px}
+.next .b{display:flex;gap:8px}.next .b div{flex:1;text-align:center;background:#ffffff26;border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px}
+.next .b div:first-child{background:#fff;color:#1f3bb3}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px;font-weight:800;font-size:17px}.sec span{font-size:13px;color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tpl{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.tpl img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.tpl div{font-size:12px;font-weight:700;padding:7px 8px}
+.tpl.adv div::after{content:"PRO";font-size:9px;background:var(--acc2);color:#fff;border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:1px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#0b1220ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mut)}
+.nav .on{color:var(--txt)}.nav .on svg{color:var(--acc)}
+.nav .plus{width:52px;height:52px;margin-top:-22px;border-radius:18px;background:var(--acc);display:grid;place-items:center;box-shadow:0 10px 24px #3b7bff88;color:#fff}
+.nav .plus svg{width:26px;height:26px}
+/* Editor */
+.etop{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.etop b{font-size:17px}.etop small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin-left:auto}
+.seg div{padding:6px 11px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mut)}.seg .on{background:#fff;color:#0b1220}
+.canvas{height:360px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#1c2a47,transparent 70%)}
+.canvas img{height:330px;border-radius:12px;box-shadow:0 18px 40px #000b}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:452px;padding-bottom:90px;background:var(--card);border-radius:26px 26px 0 0;border-top:1px solid var(--line);padding:8px 16px 0;box-shadow:0 -12px 30px #0006}
+.grab{width:40px;height:5px;border-radius:3px;background:#ffffff33;margin:0 auto 10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs div{flex:1;text-align:center;padding:9px 0;border-radius:12px;font-size:13px;font-weight:700;color:var(--mut);background:var(--card2)}
+.tabs .on{background:var(--acc);color:#fff}
+.f{font-size:12px;font-weight:700;color:var(--mut);margin:0 0 7px;text-transform:uppercase;letter-spacing:.8px}
+.tog{display:flex;gap:8px;margin-bottom:14px}.tog div{flex:1;text-align:center;padding:10px 0;border-radius:12px;border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.tog .on{border-color:var(--acc);background:#3b7bff22}
+.opps{display:flex;gap:8px;margin-bottom:14px}
+.opp{width:64px;text-align:center;font-size:10px;font-weight:700;color:var(--mut)}
+.opp img,.opp .add{width:52px;height:52px;border-radius:16px;background:var(--card2);padding:7px;object-fit:contain;display:block;margin:0 auto 4px;border:1.5px solid var(--line)}
+.opp.on img{border-color:var(--acc);background:#3b7bff22}.opp.on{color:var(--txt)}
+.opp .add{display:grid;place-items:center;color:var(--mut)}
+.when{display:flex;gap:8px}.when div{flex:1;background:var(--card2);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px}.when small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.fab{position:absolute;right:16px;bottom:24px;left:16px;display:flex;gap:10px}
+.fab div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:15px 0;font-weight:800;font-size:15px}
+.fab .p{background:var(--acc2);box-shadow:0 10px 24px #f07a3e66}.fab .s{background:var(--card2);flex:.55;border:1px solid var(--line)}
+/* Teilen */
+.share{position:absolute;inset:0;background:#0008}
+.ss{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px 30px}
+.ss h2{font-size:20px;margin:4px 0 4px}.ss p{color:var(--mut);font-size:13px;margin-bottom:14px}
+.row{display:flex;gap:10px;margin-bottom:12px}
+.opt{flex:1;background:var(--card2);border-radius:18px;padding:14px;border:1.5px solid var(--line)}
+.opt.on{border-color:var(--acc2);background:#f07a3e1c}
+.opt b{display:block;font-size:15px;margin-top:8px}.opt small{color:var(--mut);font-size:12px;font-weight:600}
+.cap{background:var(--card2);border-radius:16px;padding:12px;font-size:13px;line-height:1.4;color:#cfd8ec;margin-bottom:14px}
+.cap b{color:var(--txt)}
+.go{background:var(--acc2);border-radius:16px;padding:16px;text-align:center;font-weight:800;font-size:16px}
+/* Desktop */
+.desk{width:1180px;height:740px;border-radius:18px;background:var(--bg);color:var(--txt);overflow:hidden;display:grid;grid-template-columns:220px 380px 1fr;box-shadow:0 30px 70px #0b1d3a55}
+.side{background:#0e1628;border-right:1px solid var(--line);padding:16px 12px}
+.side .it{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut)}
+.side .it.on{background:var(--card2);color:var(--txt)}.side .h{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:1px;margin:16px 10px 6px}
+.form{padding:20px;border-right:1px solid var(--line)}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 45%,#1c2a47,transparent 70%)}
+.stage .pics{display:flex;gap:22px;align-items:center}.stage img{border-radius:12px;box-shadow:0 18px 40px #000b}
+</style></head><body>
+
+<div><div class="lbl">1 · Start<small>Nächstes Spiel als Vorschlag, Vorlagen mit echten Vorschaubildern</small></div>
+<div class="phone"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="top"><img class="crest" src="../../Wappen/SC_Lilaheim.png"><div class="club">SC Lilaheim<small>Match-Shot</small></div>
+  <div class="chip"><i></i>1. Mannschaft<svg style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg></div></div>
+ <div class="pad">
+  <h1>Servus Felix 👋</h1>
+  <div class="next"><div class="k">Nächstes Spiel · Sa 15:00</div>
+   <div class="m"><img src="../../Wappen/SC_Lilaheim.png">SC Lilaheim <span>vs</span> FC Blauhöhe</div>
+   <div class="b"><div>📣 Ankündigung</div><div>📋 Aufstellung</div><div>⚽ Tor</div></div></div>
+  <div class="sec">Vorlagen <span>Alle 14 ›</span></div>
+  <div class="grid">
+   <div class="tpl"><img src="../../landing/post-feed.webp"><div>Ankündigung</div></div>
+   <div class="tpl adv"><img src="../../landing/aufstellung.webp"><div>Aufstellung</div></div>
+   <div class="tpl"><img src="../instagram/img/tor-story.jpg"><div>Tor</div></div>
+   <div class="tpl"><img src="../../landing/ergebnis.webp"><div>Ergebnis</div></div>
+   <div class="tpl"><img src="../../landing/kader.webp"><div>Kader</div></div>
+   <div class="tpl"><img src="../../landing/potm.webp"><div>Spieler d. S.</div></div>
+  </div></div>
+ <div class="nav"><div class="on"><svg><path d="M3 11 12 4l9 7v9H3z"/></svg>Start</div><div><svg><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Vorlagen</div>
+  <div><div class="plus"><svg><path d="M12 5v14M5 12h14"/></svg></div></div>
+  <div><svg><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>Kader</div><div><svg><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Verein</div></div>
+</div></div>
+
+<div><div class="lbl">2 · Bearbeiten<small>Live-Vorschau immer sichtbar, Eingaben im Blatt darunter</small></div>
+<div class="phone"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="etop"><div class="ib"><svg><path d="m15 18-6-6 6-6"/></svg></div><div><b>Ankündigung</b><small>1. Mannschaft</small></div>
+  <div class="seg"><div class="on">Beitrag</div><div>Story</div><div>Reel</div></div></div>
+ <div class="canvas"><img src="../../landing/post-feed.webp"></div>
+ <div class="sheet"><div class="grab"></div>
+  <div class="tabs"><div class="on">Inhalt</div><div>Design</div><div>Layout</div></div>
+  <div class="f">Spielort</div><div class="tog"><div class="on">🏠 Heim</div><div>🚌 Auswärts</div></div>
+  <div class="f">Gegner</div>
+  <div class="opps"><div class="opp on"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L92%2015%20V47%20C92%2073%2074%2089%2050%2097%20C26%2089%208%2073%208%2047%20V15%20Z%22%20fill%3D%22%231f5cf0%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2230%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EFB%3C/text%3E%3C/svg%3E">Blauhöhe</div><div class="opp"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L92%2015%20V47%20C92%2073%2074%2089%2050%2097%20C26%2089%208%2073%208%2047%20V15%20Z%22%20fill%3D%22%232f9e5b%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2230%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ETG%3C/text%3E%3C/svg%3E">Grünau</div><div class="opp"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L92%2015%20V47%20C92%2073%2074%2089%2050%2097%20C26%2089%208%2073%208%2047%20V15%20Z%22%20fill%3D%22%23c0392b%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2230%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ESR%3C/text%3E%3C/svg%3E">Rotach</div><div class="opp"><div class="add"><svg><path d="M12 5v14M5 12h14"/></svg></div>Neu</div></div>
+  <div class="f">Wann</div><div class="when"><div><small>Datum</small>Sa, 05.12.</div><div><small>Anstoß</small>15:00</div></div>
+ </div>
+ <div class="fab"><div class="s">↩︎ ↪︎</div><div class="p"><svg><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>Teilen</div></div>
+</div></div>
+
+<div><div class="lbl">3 · Teilen<small>Bild, Story, Reel und Text in einem Schritt</small></div>
+<div class="phone"><div class="sb"><span>9:41</span><span>●●● 100%</span></div>
+ <div class="canvas" style="height:420px"><img src="../../landing/post-feed.webp" style="height:300px"></div>
+ <div class="share"></div>
+ <div class="ss"><div class="grab"></div><h2>Fertig! 🎉</h2><p>Was möchtest du teilen?</p>
+  <div class="row"><div class="opt on">🖼️<b>Beitrag</b><small>4:5 · HD</small></div><div class="opt on">📱<b>Story</b><small>9:16 · HD</small></div><div class="opt">🎬<b>Reel</b><small>Video · PRO</small></div></div>
+  <div class="cap"><b>Text für den Beitrag</b> · automatisch<br>HEIMSPIEL 🏠⚽ Am Samstag um 15:00 empfangen wir den FC Blauhöhe! Kommt vorbei … #sclilaheim</div>
+  <div class="go">In Fotos speichern & Text kopieren</div>
+ </div>
+</div></div>
+
+<div><div class="lbl">4 · PC / Tablet<small>Drei Spalten: Vorlagen · Eingaben · Beitrag und Story nebeneinander</small></div>
+<div class="desk">
+ <div class="side"><div style="display:flex;align-items:center;gap:10px;padding:4px 8px 10px"><img class="crest" src="../../Wappen/SC_Lilaheim.png"><div class="club">SC Lilaheim<small>1. Mannschaft ▾</small></div></div>
+  <div class="it">🏠 Start</div><div class="it">👥 Kader & Daten</div><div class="h">SPIELTAG</div>
+  <div class="it on">📣 Ankündigung</div><div class="it">📋 Aufstellung</div><div class="it">⚽ Tor</div><div class="it">🏁 Ergebnis</div><div class="it">📅 Kalender</div>
+  <div class="h">VEREIN</div><div class="it">⭐ Spieler des Spiels</div><div class="it">🎂 Geburtstag</div><div class="it">📸 Mannschaftsfoto</div><div class="it">🤝 Sponsoren</div></div>
+ <div class="form"><div style="font-size:22px;font-weight:800;margin-bottom:14px">Ankündigung</div>
+  <div class="tabs"><div class="on">Inhalt</div><div>Design</div><div>Layout</div></div>
+  <div class="f">Spielort</div><div class="tog"><div class="on">🏠 Heim</div><div>🚌 Auswärts</div></div>
+  <div class="f">Gegner</div><div class="opps"><div class="opp on"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L92%2015%20V47%20C92%2073%2074%2089%2050%2097%20C26%2089%208%2073%208%2047%20V15%20Z%22%20fill%3D%22%231f5cf0%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2230%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EFB%3C/text%3E%3C/svg%3E">Blauhöhe</div><div class="opp"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L92%2015%20V47%20C92%2073%2074%2089%2050%2097%20C26%2089%208%2073%208%2047%20V15%20Z%22%20fill%3D%22%232f9e5b%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2230%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ETG%3C/text%3E%3C/svg%3E">Grünau</div><div class="opp"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%204%20L92%2015%20V47%20C92%2073%2074%2089%2050%2097%20C26%2089%208%2073%208%2047%20V15%20Z%22%20fill%3D%22%23c0392b%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2260%22%20font-family%3D%22Arial%22%20font-weight%3D%22bold%22%20font-size%3D%2230%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ESR%3C/text%3E%3C/svg%3E">Rotach</div><div class="opp"><div class="add"><svg><path d="M12 5v14M5 12h14"/></svg></div>Neu</div></div>
+  <div class="f">Wann</div><div class="when"><div><small>Datum</small>Sa, 05.12.</div><div><small>Anstoß</small>15:00</div></div>
+ </div>
+ <div class="stage"><div class="seg" style="margin:0"><div class="on">Beitrag + Story</div><div>Reel</div></div>
+  <div class="pics"><img src="../../landing/post-feed.webp" style="height:380px"><img src="../../landing/aufstellung.webp" style="height:470px"></div>
+  <div class="fab" style="position:static;width:420px"><div class="s">↩︎ ↪︎</div><div class="p">Teilen</div></div></div>
+</div></div>
+</body></html>
