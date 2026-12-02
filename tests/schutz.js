@@ -53,8 +53,8 @@ function check(name, ok, detail = '') {
     else { failed++; console.log(`  ❌ ${name}${detail ? '  → ' + detail : ''}`); }
 }
 
-async function openApp(browser) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true });
+async function openApp(browser, colorScheme = 'light') {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', acceptDownloads: true, colorScheme });
     const page = await ctx.newPage();
     page.errors = [];
     page.on('pageerror', e => page.errors.push(e.message));
@@ -180,6 +180,19 @@ async function summary(page) {
                 }
             }
             check('Fertige Grafiken unverändert (Beitrag + Story aller Vorlagen)', !changed.length, changed.join('; ') + (changed.length ? `  – neue Bilder in tests/.tmp/` : ''));
+            // Dunkelmodus des Geräts darf die Grafiken nicht verändern
+            const dark = await openApp(browser, 'dark');
+            await dark.evaluate(async () => { await loadDemoData(false); renderAll(); await saveSlotNow(); });
+            await dark.waitForTimeout(800);
+            const dshots = await exportAll(dark), dchanged = [];
+            for (const id of Object.keys(meta).filter(id => dshots[id])) {
+                const ref = 'data:image/png;base64,' + fs.readFileSync(path.join(GOLD, id + '.png')).toString('base64');
+                const d = await compare(dark, dshots[id].thumb, ref);
+                if (d.ratio > MAX_DIFF) { dchanged.push(`${id} (${(d.ratio * 100).toFixed(1)} %)`); fs.writeFileSync(path.join(TMP, id + '-dunkel.png'), Buffer.from(dshots[id].thumb.split(',')[1], 'base64')); }
+            }
+            check('Grafiken im Dunkelmodus identisch', !dchanged.length && Object.keys(dshots).length === Object.keys(meta).length, dchanged.join('; '));
+            if (dark.errors.length) page.errors.push(...dark.errors);
+            await dark.context().close();
         }
 
         // 2. Funktions-Liste

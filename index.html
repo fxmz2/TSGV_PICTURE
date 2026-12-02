@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 26.8</title>
+    <title>Match-Shot – Grafiken für Vereine 27.0</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1270,6 +1270,147 @@
             .post-template.fmt-45 { margin-bottom: -135px; }
             .tab-btn { min-width: 68px; padding: 6px 8px; }
         }
+
+        /* =========================================================
+           NEUER LOOK (ab 27.0) – nur die Bedienoberfläche, nie die Vorlagen.
+           Farben als Tokens; hell/dunkel automatisch nach Geräte-Einstellung.
+           ========================================================= */
+        :root {
+            --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --ui-bg: #f2f4f8; --ui-surface: #ffffff; --ui-surface-2: #f4f6fa; --ui-line: #e2e7ef; --ui-line-2: #d3dae6;
+            --ui-text: #101828; --ui-muted: #5d6b82; --ui-acc: #1f5cf0; --ui-acc-ink: #ffffff; --ui-acc-soft: rgba(31, 92, 240, 0.09);
+            --ui-acc2: #f07a3e; --ui-danger: #d92d4b; --ui-danger-soft: #fdecef; --ui-ok: #12a26b;
+            --ui-radius: 14px; --ui-radius-sm: 10px;
+            --ui-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 2px 10px rgba(16, 24, 40, 0.05);
+            --ui-head: #0b1220;
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --ui-bg: #0b1220; --ui-surface: #121b2e; --ui-surface-2: #18233a; --ui-line: rgba(255,255,255,0.09); --ui-line-2: rgba(255,255,255,0.16);
+                --ui-text: #eaf0fb; --ui-muted: #93a2bf; --ui-acc: #4f8bff; --ui-acc-ink: #ffffff; --ui-acc-soft: rgba(79, 139, 255, 0.16);
+                --ui-danger: #ff6b81; --ui-danger-soft: rgba(255, 107, 129, 0.12); --ui-ok: #34d399;
+                --ui-shadow: 0 1px 2px rgba(0,0,0,0.3);
+                --ui-head: #070c16;
+                color-scheme: dark;
+            }
+        }
+        body { font-family: var(--ui-font); background-color: var(--ui-bg); color: var(--ui-text); }
+        button, input, select, textarea { font-family: var(--ui-font); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--ui-line-2); }
+
+        /* Kopfzeile: Logo · Wappen · Mannschaft · Rückgängig */
+        .app-header { background: var(--ui-head); min-height: 52px; padding: 6px 12px; gap: 10px; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .app-header .brand-name { font-size: 18px; }
+        .app-header .brand-club { margin-left: 0; }
+        .team-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; max-width: 46vw; height: 36px; padding: 0 12px 0 11px; border-radius: 999px;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .team-chip:active { transform: scale(0.97); }
+        .team-chip .tc-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex: none; }
+        .team-chip #team-chip-name { overflow: hidden; text-overflow: ellipsis; }
+        .team-chip svg { width: 14px; height: 14px; flex: none; opacity: 0.8; }
+        .team-menu { position: fixed; z-index: 9500; top: calc(56px + env(safe-area-inset-top)); right: 12px; min-width: 230px; background: var(--ui-surface); color: var(--ui-text);
+            border: 1px solid var(--ui-line); border-radius: 16px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+        .team-menu[hidden] { display: none; }
+        .team-menu small { display: block; padding: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ui-muted); }
+        .team-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; border: none; background: transparent; color: inherit;
+            font-size: 15px; font-weight: 600; padding: 12px; border-radius: 10px; cursor: pointer; text-align: left; }
+        .team-menu button.on { background: var(--ui-acc-soft); color: var(--ui-acc); font-weight: 800; }
+        .team-menu button.tm-edit { font-size: 13px; color: var(--ui-muted); border-top: 1px solid var(--ui-line); border-radius: 0 0 10px 10px; margin-top: 4px; }
+        .team-switch-container { display: none; }   /* ersetzt durch den Schalter in der Kopfzeile */
+        .undo-bar button { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; width: 36px; height: 36px; }
+        @media (max-width: 480px) { .app-header .brand-name { display: none; } }
+
+        /* Seitenleiste, Überschriften, Karten */
+        .sidebar { background: var(--ui-bg); box-shadow: none; border-right: 1px solid var(--ui-line); padding: 14px 14px 20px; }
+        .sidebar h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--ui-text); }
+        .help-btn { background: var(--ui-acc-soft); color: var(--ui-acc); width: 28px; height: 28px; font-size: 13px; }
+        .help-box { background: var(--ui-surface); border-color: var(--ui-line); color: var(--ui-text); border-radius: var(--ui-radius); }
+        .sect, .design-details, .sd-section { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+        .sect > summary { background: transparent; color: var(--ui-text); padding: 14px 16px; font-size: 16px; border-radius: var(--ui-radius); }
+        .sect[open] > summary { border-bottom-color: var(--ui-line); border-radius: var(--ui-radius) var(--ui-radius) 0 0; }
+        .sect > summary::after, .design-details > summary::after, .sd-section > summary::after { color: var(--ui-muted); }
+        .sect > summary small, .design-details > summary small { color: var(--ui-muted); }
+        .sect.sect-design > summary { background: transparent; color: var(--ui-text); }
+        .sect > .details-body { padding: 12px 14px 14px; }
+        .design-details > summary, .sd-section > summary { padding: 12px 14px; color: var(--ui-text); }
+        .sect-tools button { background: transparent; color: var(--ui-muted); border: 1px solid var(--ui-line); border-radius: 999px; padding: 6px 10px; font-size: 12px; }
+        label { color: var(--ui-text); font-size: 0.86rem; }
+        .hint { color: var(--ui-muted); font-size: 12px; }
+        .design-sub, .design-head { color: var(--ui-text); }
+
+        /* Eingabefelder */
+        input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="search"], input[type="email"], input[type="password"], select, textarea {
+            background-color: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-line-2); border-radius: var(--ui-radius-sm); min-height: 42px; padding: 8px 11px; font-size: 15px; }
+        textarea { min-height: 0; }
+        select { -webkit-appearance: none; appearance: none; padding-right: 32px; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8aa6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 11px center; background-size: 12px; }
+        /* Kompakte Auswahllisten in Zeilen mit mehreren Feldern: kleiner, damit der Text nicht abgeschnitten wird */
+        .row-2 select, .grid-2 select, [style*="grid-template-columns"] select, [style*="display:flex"] > select, [style*="display: flex"] > select,
+        .sd-meta select, .mass-sub select, .kal-edit-row select, .player-input-row select { font-size: 13.5px; padding-left: 9px; padding-right: 24px; background-position: right 8px center; }
+        select[id^="in-sponsor-cols-"] { font-size: 13.5px; padding-left: 9px; padding-right: 24px; background-position: right 8px center; min-width: 104px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ui-acc); box-shadow: 0 0 0 3px var(--ui-acc-soft); }
+        input[type="color"] { border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line-2); background: var(--ui-surface); height: 42px; }
+        input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--ui-acc); }
+        input:disabled, select:disabled { opacity: 0.6; }
+
+        /* Knöpfe */
+        .copy-action-btn { background: var(--ui-acc); color: var(--ui-acc-ink); border-radius: var(--ui-radius-sm); padding: 11px 12px; font-size: 13px; }
+        .sd-btn { background: var(--ui-surface-2); color: var(--ui-text); border-radius: 8px; padding: 7px 9px; }
+        .sd-btn.danger { background: var(--ui-danger-soft); }
+        .license-submit { background: var(--ui-acc); border-radius: 12px; }
+        .wz-nav .wz-back { background: var(--ui-surface-2); color: var(--ui-text); border-radius: 12px; }
+        .copy-action-btn.secondary-action { background: var(--ui-surface-2); color: var(--ui-text); border: 1px solid var(--ui-line-2); }
+        .copy-action-btn.clear-tab-btn { background: transparent !important; color: var(--ui-danger) !important; border: 1px dashed var(--ui-line-2) !important; border-radius: var(--ui-radius-sm); }
+        .copy-action-btn[style*="#2a9d8f"] { background: var(--ui-acc) !important; }   /* frühere türkise Aktions-Knöpfe → Markenfarbe */
+        .modal-actions button { border-radius: 12px; padding: 13px; }
+        .modal-actions .primary { background: var(--ui-acc); color: var(--ui-acc-ink); }
+        .modal-actions .secondary { background: var(--ui-surface-2); color: var(--ui-text); }
+        .download-btn { background-color: var(--ui-acc2); border-radius: 12px; padding: 13px 10px; font-size: 14px; font-weight: 800; }
+        .btn-action-group .video-btn { background: var(--ui-acc); }
+        .btn-action-group .refresh-btn { background: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-line-2); flex: 0 0 52px; }
+
+        /* Start: Karten und Kacheln */
+        .create-tile { background: var(--ui-surface); border: 1px solid var(--ui-line); color: var(--ui-text); border-radius: 16px; padding: 14px 4px 12px; gap: 6px; font-size: 12.5px; box-shadow: var(--ui-shadow); }
+        .create-tile:active { background: var(--ui-acc-soft); }
+        .club-card { background: var(--ui-surface); border-color: var(--ui-line); border-radius: var(--ui-radius); }
+        .club-card-code { color: var(--ui-muted); }
+        .club-card-btn { background: var(--ui-surface-2); color: var(--ui-text); border-color: var(--ui-line-2); border-radius: 999px; padding: 7px 11px; }
+        .notice-card { border-radius: var(--ui-radius); }
+
+        /* Untere Leiste */
+        .bottom-bar { background: var(--ui-surface); background: color-mix(in srgb, var(--ui-surface) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+            border-top: 1px solid var(--ui-line); box-shadow: none; }
+        .tab-btn { color: var(--ui-muted); border-radius: 12px; min-width: 72px; }
+        .tab-btn:hover { background: var(--ui-surface-2); }
+        .tab-btn.active { background: var(--ui-acc-soft); color: var(--ui-acc); box-shadow: none; }
+        .mobile-toggle-btn { background-color: var(--ui-acc); border-radius: 14px; padding: 14px; font-size: 15px; }
+
+        /* Vorschau-Bereich (die Vorlagen selbst bleiben unverändert) */
+        .preview-area { background: var(--ui-bg); }
+
+        /* Hinweise (Toast) unten über der Leiste – nie über Eingabefeldern */
+        .toast { bottom: calc(132px + env(safe-area-inset-bottom)); background: var(--ui-head); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 11px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+
+        /* Dunkelmodus: helle Kästen der Bedienelemente anpassen (Vorlagen, Startseite und Spielfeld-Werkzeuge bleiben unverändert) */
+        @media (prefers-color-scheme: dark) {
+            :root .scrollable-controls-box, :root .bg-thumb.add, :root .layout-chip, :root .ex-count, :root .sponsor-checkbox-list, :root .match-info, :root .match-info button, :root .kal-edit-row, :root .eck-toolbar button, :root .eck-pad button, :root .eck-var-chip, :root .sd-count, :root .sd-meta select, :root .sd-meta input, :root .sd-group-head, :root .tf-zone, :root .tf-chip, :root .tf-views button, :root .tf-list, :root .tf-ozone, :root .tf-oitem button, :root .erg-mode-btns button, :root .style-chip, :root .style-del, :root .wz-nav .wz-back, :root .wz-start-grid button, :root .reset-row .reset-show, :root .role-intro, :root .role-hint .rh-show, :root .el-edit, :root .ee-mini, :root .ee-actions button, :root .cr-modes button, :root .cr-new, :root .lock-all-btn, :root .score-pick button, :root .score-free-btn, :root .title-pick input:disabled, :root .sync-info, :root .sync-scope, :root .sync-conf, :root .vo-fmt button, :root .vo-item, :root .kader-chip, :root .kp-count, :root .kp-quick button, :root .kp-group, :root .pack-quick button, :root .pack-link, :root .mass-tools button, :root .mass-bulk button, :root .mass-bulk, :root .mass-sub select, :root .mass-sub input, :root .mass-card .modal-actions, :root .ct-item, :root .secondary-action { background-color: var(--ui-surface-2) !important; color: var(--ui-text) !important; border-color: var(--ui-line-2) !important; }
+            :root .layout-chip small, :root .tf-zone-head, :root .tf-chip.staff, :root .tf-fold, :root .design-head, :root .design-sub, :root .wz-count, :root .role-hint, :root .ee-row > label, :root .el-edit .hint, :root .sync-status, :root .vo-num, :root .pack-progress { color: var(--ui-muted) !important; }
+            :root .layout-chip.active, :root .sd-btn.active, :root .lock-all-btn.on, :root .ee-mini.on, :root .cr-modes button.on, :root .vo-join.on, :root .vo-qrow button.on, :root .kp-row.on, :root .style-chip.own, :root .tf-zone.over, :root .tf-zone[data-zone="pool"], :root .vo-item.dragging, :root .kp-count.full { background-color: var(--ui-acc-soft) !important; color: var(--ui-text) !important; border-color: var(--ui-acc) !important; }
+            :root .mass-name.bad, :root .mass-undel, :root .sd-btn.danger { background-color: var(--ui-danger-soft) !important; color: var(--ui-text) !important; }
+            :root .notice-card.info { background: rgba(79,139,255,0.1); border-color: rgba(79,139,255,0.35); color: var(--ui-text); }
+            :root .notice-card.warn { background: rgba(240,163,94,0.12); border-color: rgba(240,163,94,0.4); color: var(--ui-text); }
+            :root .pack-results a { color: var(--ui-acc); }
+            :root .license-card { background: var(--ui-surface); color: var(--ui-text); }
+            :root .license-card p, :root .license-card .hint { color: var(--ui-muted); }
+            :root .preview-area [style*="color: #333"] { color: var(--ui-text) !important; }
+        }
+        /* Fenster */
+        .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
+        .modal-card p { color: var(--ui-muted); }
     </style>
 </head>
 <body>
@@ -1500,6 +1641,8 @@
         <img class="brand-logo" src="matchshot.png" alt="Match-Shot" onerror="this.hidden = true">
         <span class="brand-name">Match-<span class="brand-accent">Shot</span></span>
         <span class="brand-club" id="brand-club"><img id="brand-crest" class="brand-crest" alt="" hidden><span id="brand-club-name"></span></span>
+        <button type="button" id="team-chip" class="team-chip" onclick="toggleTeamMenu(event)" aria-haspopup="true" title="Mannschaft wechseln"><span class="tc-dot"></span><span id="team-chip-name">Mannschaft 1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div id="team-menu" class="team-menu" hidden></div>
         <div id="undo-bar" class="undo-bar">
             <button type="button" id="undo-btn" onclick="undoAction()" title="Rückgängig (Strg+Z)" disabled>↩️</button>
             <button type="button" id="redo-btn" onclick="redoAction()" title="Wiederholen (Strg+Y)" disabled>↪️</button>
@@ -1510,9 +1653,9 @@
         <!-- SIDEBAR -->
         <div class="sidebar">
             <div class="team-switch-container">
-                <button class="team-tab-btn active" id="btn-v1" onclick="switchVersion('v1')">Version 1</button>
-                <button class="team-tab-btn" id="btn-v2" onclick="switchVersion('v2')">Version 2</button>
-                <button class="team-tab-btn" id="btn-v3" onclick="switchVersion('v3')">Version 3</button>
+                <button class="team-tab-btn active" id="btn-v1" onclick="switchVersion('v1')">Mannschaft 1</button>
+                <button class="team-tab-btn" id="btn-v2" onclick="switchVersion('v2')">Mannschaft 2</button>
+                <button class="team-tab-btn" id="btn-v3" onclick="switchVersion('v3')">Mannschaft 3</button>
             </div>
 
             <!-- DEMO-MODUS / LIZENZ-HINWEIS -->
@@ -1592,7 +1735,7 @@
                     <span class="hint">Entfernt einfarbige Ränder (z.B. weiße oder schwarze Ecken) um das Wappen. Das Original bleibt erhalten.</span>
                 </div>
 
-                <button type="button" class="copy-action-btn" style="background:#eef1f4; color:#222;" onclick="startWizard()">🧭 Einrichtungs-Assistent starten</button>
+                <button type="button" class="copy-action-btn secondary-action" onclick="startWizard()">🧭 Einrichtungs-Assistent starten</button>
 
                 <div class="control-group">
                     <label>Vereinsname auf den Grafiken</label>
@@ -1644,22 +1787,22 @@
                     </div>
                 </details>
 
-                <details class="sect">
-                    <summary>📋 Versionen / Mannschaften</summary>
+                <details class="sect" id="sect-teams">
+                    <summary>📋 Mannschaften</summary>
                     <div class="details-body">
 
                 <div class="control-group">
-                    <label>Namen der 3 Versionen / Mannschaften</label>
+                    <label>Namen der 3 Mannschaften</label>
                     <div class="version-name-grid">
-                        <input type="text" id="cfg-version-name-v1" maxlength="18" placeholder="Version 1" oninput="updateVersionNames()">
-                        <input type="text" id="cfg-version-name-v2" maxlength="18" placeholder="Version 2" oninput="updateVersionNames()">
-                        <input type="text" id="cfg-version-name-v3" maxlength="18" placeholder="Version 3" oninput="updateVersionNames()">
+                        <input type="text" id="cfg-version-name-v1" maxlength="18" placeholder="Mannschaft 1" oninput="updateVersionNames()">
+                        <input type="text" id="cfg-version-name-v2" maxlength="18" placeholder="Mannschaft 2" oninput="updateVersionNames()">
+                        <input type="text" id="cfg-version-name-v3" maxlength="18" placeholder="Mannschaft 3" oninput="updateVersionNames()">
                     </div>
                     <span class="hint">z.B. „1. Mannschaft“, „2. Mannschaft“, „A-Jugend“.</span>
                 </div>
 
                 <div class="control-group">
-                    <label>Zwischen Versionen kopieren</label>
+                    <label>Zwischen Mannschaften kopieren</label>
                     <div class="copy-grid">
                         <select id="copy-from"></select>
                         <span>➜</span>
@@ -1671,7 +1814,7 @@
                         <option value="content">Nur Inhalte (Aufstellung, Kader, Kalender, Texte, Eckbälle)</option>
                     </select>
                     <button type="button" class="copy-action-btn" style="margin-top:6px;" onclick="copyBetweenVersions()">📋 Kopieren</button>
-                    <span class="hint">Spieler, Gegner, Sponsoren und Hintergründe gelten sowieso für alle Versionen.</span>
+                    <span class="hint">Spieler, Gegner, Sponsoren und Hintergründe gelten sowieso für alle Mannschaften.</span>
                 </div>
                     </div>
                 </details>
@@ -2391,11 +2534,11 @@
                     <input type="hidden" id="in-wk-mode" value="ergebnis">
                     <span class="hint" id="wk-mode-hint"></span>
                 </div>
-                <button type="button" class="copy-action-btn" id="wk-import-btn" style="background:#2a9d8f;" onclick="importWeekendFromVersions()">📥 Spiele aus den Ankündigungen aller Versionen übernehmen</button>
+                <button type="button" class="copy-action-btn" id="wk-import-btn" style="background:#2a9d8f;" onclick="importWeekendFromVersions()">📥 Spiele aus den Ankündigungen aller Mannschaften übernehmen</button>
                 <div class="control-group"><label>Titel</label><input type="text" id="in-wk-title" value="ERGEBNISSE" oninput="updateWochenende();"></div>
                 <div class="control-group"><label>Untertitel</label><input type="text" id="in-wk-sub" value="VOM WOCHENENDE" placeholder="z.B. 27./28.09." oninput="updateWochenende();"></div>
                 <div class="control-group"><label><input type="checkbox" id="in-wk-own-logo" checked onchange="updateWochenende(); scheduleSave();"> Eigenes Wappen bei jedem Spiel anzeigen</label></div>
-                <button type="button" class="copy-action-btn" style="background:#2a9d8f;" onclick="fillWeekendTeams()">👥 Mannschaften aus den Versionsnamen übernehmen</button>
+                <button type="button" class="copy-action-btn" style="background:#2a9d8f;" onclick="fillWeekendTeams()">👥 Mannschaften aus den Namen übernehmen</button>
 
                 <label>Spiele (max. 6)</label>
                 <div id="wk-controls"></div>
@@ -2435,7 +2578,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <select id="in-tf-photo" onchange="updateTeamfoto(); scheduleSave();"></select>
                     <input type="file" id="tf-upload" accept="image/*" style="margin-top:6px;" onchange="uploadTeamPhoto(event)">
                     <button type="button" class="copy-action-btn" id="tf-delete-btn" style="background:#c1121f; margin-top:6px;" onclick="deleteTeamPhoto()">🗑️ Ausgewähltes Foto löschen</button>
-                    <span class="hint">Am besten ein Foto im Querformat. Es bleibt auf diesem Gerät (und im Backup) gespeichert und steht in allen Versionen zur Auswahl.</span></div>
+                    <span class="hint">Am besten ein Foto im Querformat. Es bleibt auf diesem Gerät (und im Backup) gespeichert und steht in allen Mannschaften zur Auswahl.</span></div>
                 <div class="control-group"><label>Titel</label><input type="text" id="in-tf-title" value="1. MANNSCHAFT" oninput="updateTeamfoto();"></div>
                 <div class="control-group"><label>Untertitel</label><input type="text" id="in-tf-sub" value="SAISON 2026/27" oninput="updateTeamfoto();"></div>
                 <div class="control-group"><label>Spieler auf die Reihen verteilen</label>
@@ -2482,7 +2625,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 <div class="preview-wrapper" style="text-align:center; padding: 40px; color: #333; max-width: 400px;">
                     <h1 style="color: var(--primary);">Stammdaten</h1>
                     <p style="line-height:1.5;">Hier legst du Spieler (mit Foto & Torjubel-Foto), Gegner, Sponsoren und eigene Hintergründe an oder löschst sie wieder.</p>
-                    <p style="line-height:1.5;">Alles wird lokal auf diesem Gerät gespeichert (IndexedDB) und steht sofort in allen Reitern und allen 3 Versionen zur Auswahl.</p>
+                    <p style="line-height:1.5;">Alles wird lokal auf diesem Gerät gespeichert (IndexedDB) und steht sofort in allen Reitern und für alle 3 Mannschaften zur Auswahl.</p>
                 </div>
             </div>
 
@@ -3294,7 +3437,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "26.8";
+        const APP_VERSION = "27.0";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -6055,7 +6198,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         function tabCopyHTML(tab, withWhat = true) {
             return `
                 <details class="design-details" style="margin-top:12px;" data-section="tabcopy">
-                    <summary>📋 Aus anderer Version übernehmen</summary>
+                    <summary>📋 Aus anderer Mannschaft übernehmen</summary>
                     <div class="details-body">
                         <div style="display:grid; grid-template-columns: ${withWhat ? '1fr 1fr' : '1fr'}; gap:6px;">
                             <select id="tabcopy-from-${tab}" class="tabcopy-from"></select>
@@ -6066,7 +6209,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                             </select>` : ''}
                         </div>
                         <button type="button" class="copy-action-btn" style="margin-top:6px;" onclick="copyTabFromVersion('${tab}')">📋 Diesen Reiter übernehmen</button>
-                        <span class="hint">Übernimmt nur diesen Reiter in die aktuell geöffnete Version. Mit ↩️ lässt es sich rückgängig machen.</span>
+                        <span class="hint">Übernimmt nur diesen Reiter in die aktuell geöffnete Mannschaft. Mit ↩️ lässt es sich rückgängig machen.</span>
                     </div>
                 </details>`;
         }
@@ -6899,7 +7042,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 <span class="hint" id="cr-hint">Rahmen verschieben, an den Ecken größer/kleiner ziehen – oder ins Foto tippen, um den Rahmen dorthin zu setzen. Der helle Bereich ist im Bild zu sehen.</span>
                 <label class="cr-zl">Zoom <small id="cr-zv"></small></label><input type="range" id="cr-z" min="1" max="4" step="0.05">
                 <div class="ee-actions"><button type="button" onclick="setCrop(null, true); if (curCrop().fit === 'contain') setCropFit('cover')">↩️ Standard (Mitte, ohne Zoom)</button></div>
-                <span class="hint">Gilt für das ${label} von <b>${esc(o.p.name)}</b> – in allen Vorlagen und Versionen (passend zur Form des jeweiligen Rahmens).</span>`;
+                <span class="hint">Gilt für das ${label} von <b>${esc(o.p.name)}</b> – in allen Vorlagen und Mannschaften (passend zur Form des jeweiligen Rahmens).</span>`;
             ce.hidden = false;
             const im = $('cr-img');
             const ready = () => { drawCropRect(); };
@@ -7286,7 +7429,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         async function deleteTeamPhoto() {
             const id = val('in-tf-photo');
             const t = (stammdaten.teamPhotos || []).find(x => x.id === id);
-            if (!t || !confirm(`Foto „${t.name}“ löschen? Es verschwindet dann aus allen Versionen.`)) return;
+            if (!t || !confirm(`Foto „${t.name}“ löschen? Es verschwindet dann bei allen Mannschaften.`)) return;
             stammdaten.teamPhotos = stammdaten.teamPhotos.filter(x => x.id !== id);
             await saveStammdaten();
             setVal('in-tf-photo', '');
@@ -9288,7 +9431,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 found.push({ team: versionLabel(v), opp: d.opponentSelect, venue: d.venue === 'auswaerts' ? 'auswaerts' : 'heim',
                     date: parseDateText(d.postDate).iso, time: t.h ? `${t.h.padStart(2, '0')}:${(t.m || '0').padStart(2, '0')}` : '' });
             }
-            if (!found.length) { alert('In den Ankündigungen ist noch kein Gegner eingetragen. Bitte zuerst in jeder Version unter „Ankündigung“ den Gegner wählen.'); return; }
+            if (!found.length) { alert('In den Ankündigungen ist noch kein Gegner eingetragen. Bitte zuerst bei jeder Mannschaft unter „Ankündigung“ den Gegner wählen.'); return; }
             found.forEach((f, idx) => {
                 const i = idx + 1;
                 setVal(`wk-team-${i}`, f.team); setVal(`wk-opp-${i}`, f.opp); setVal(`wk-venue-${i}`, f.venue);
@@ -10589,6 +10732,7 @@ Alle sind herzlich eingeladen!</textarea></div>
 
             document.querySelectorAll('.team-tab-btn').forEach(b => b.classList.remove('active'));
             $(`btn-${vKey}`)?.classList.add('active');
+            updateTeamChip();
 
             const data = await localforage.getItem(STORE.slot(currentVersion));
             applySlotData(data || emptyVersionData());
@@ -10596,7 +10740,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             refreshTabCopySelects();
             Object.keys(captionDirty).forEach(k => captionDirty[k] = false);
             resetEckHistory();
-            scheduleSave();
+            if (!data) scheduleSave();   // nur eine neue (leere) Mannschaft sofort anlegen – sonst würde der gerade geladene Stand ein Speichern aus einem anderen Tab überschreiben
         }
 
         /* =========================================================
@@ -11036,7 +11180,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     ${row('teamphotos', `📸 Mannschaftsfotos: ${(sd.teamPhotos || []).length}`, (sd.teamPhotos || []).length)}
                     ${row('lists', '🏷️ Mannschaften & Positionen (Auswahllisten)', 1)}
                 </div>
-                ${vRows ? `<div class="pack-group"><b>Grafiken (ersetzt die jeweilige Version)</b>${vRows}</div>` : ''}`;
+                ${vRows ? `<div class="pack-group"><b>Grafiken (ersetzt die jeweilige Mannschaft)</b>${vRows}</div>` : ''}`;
             const when = data.exportedAt ? new Date(data.exportedAt).toLocaleDateString('de-DE') : '';
             setText('import-info', `Backup${data.appVersion ? ' aus Version ' + data.appVersion : ''}${when ? ' vom ' + when : ''}. Wähle aus, was übernommen werden soll.`);
             document.querySelector('input[name="imp-mode"][value="merge"]').checked = true;
@@ -11379,8 +11523,8 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
         const SYNC_LABELS = { players: '👥 Spieler & Trainer', opponents: '🛡️ Gegner', sponsors: '🤝 Sponsoren', templates: '🖼️ Hintergründe', designStyles: '✨ Design-Stile', fonts: '🔤 Schriften', teamPhotos: '📸 Mannschaftsfotos' };
         function syncKeyLabel(k) {
-            if (k.startsWith('slot.')) { const v = k.slice(5, 7); return '📋 ' + (prefs.versionNames?.[v] || 'Version ' + v.slice(1)); }
-            if (k === 'vn') return '📋 Namen der Versionen';
+            if (k.startsWith('slot.')) { const v = k.slice(5, 7); return '📋 ' + (prefs.versionNames?.[v] || 'Mannschaft ' + v.slice(1)); }
+            if (k === 'vn') return '📋 Namen der Mannschaften';
             const m = k.match(/^sd\.([^#]+)#?/);
             return SYNC_LABELS[m?.[1]] || '🏷️ Vereins-Einstellungen';
         }
@@ -11413,7 +11557,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 e[kind].push(syncItemName(k, local, remote));
             });
             return Object.entries(groups).map(([g, e]) => {
-                if (g.startsWith('📋 ') && g !== '📋 Namen der Versionen') {   // Version: nur die betroffenen Bereiche nennen
+                if (g.startsWith('📋 ') && g !== '📋 Namen der Mannschaften') {   // Version: nur die betroffenen Bereiche nennen
                     const names = [...new Set([...e.neu, ...e['geändert'], ...e.entfernt].filter(Boolean))];
                     return `<li><b>${esc(g)}:</b> ${esc(names.slice(0, 6).join(', '))}${names.length > 6 ? ' …' : ''}</li>`;
                 }
@@ -11712,7 +11856,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
             if (!cfg?.key) {
                 host.innerHTML = `
-                    <p class="sync-intro">Mehrere Leute im Verein, <b>gleiche Daten</b>: Spieler, Fotos, Gegner, Sponsoren, Hintergründe und alle Versionen. Alles wird <b>auf diesem Gerät verschlüsselt</b> – lesen kann es nur, wer das Vereins-Passwort kennt. Auch Match-Shot nicht.</p>
+                    <p class="sync-intro">Mehrere Leute im Verein, <b>gleiche Daten</b>: Spieler, Fotos, Gegner, Sponsoren, Hintergründe und alle Mannschaften. Alles wird <b>auf diesem Gerät verschlüsselt</b> – lesen kann es nur, wer das Vereins-Passwort kennt. Auch Match-Shot nicht.</p>
                     <div class="control-group"><label>Dein Name <small>(erscheint als „Stand von …“)</small></label><input type="text" id="sync-name" maxlength="30" value="${esc(prefs.syncName || '')}" placeholder="z.B. Felix"></div>
                     <div class="control-group"><label>Vereins-Passwort</label>
                         <div class="sync-pwrow"><input type="text" id="sync-pw" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="mind. 10 Zeichen">
@@ -11734,9 +11878,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                 <p class="sync-status" id="sync-status"></p>
                 <span class="hint">Es wird <b>Eintrag für Eintrag zusammengeführt</b>: Was nur ein Kollege geändert hat, kommt dazu – deine eigenen Änderungen bleiben. Nur wenn ihr genau dasselbe geändert habt, fragt die App nach.</span>
                 <div class="sync-scope"><b>Was wird abgeglichen?</b>
-                    ${[['data', '🗃️ Daten <small>(Spieler, Fotos, Gegner, Sponsoren, Hintergründe …)</small>'], ...SYNC_VERSIONS.map(v => [v, '📋 ' + esc(prefs.versionNames?.[v] || 'Version ' + v.slice(1))])]
+                    ${[['data', '🗃️ Daten <small>(Spieler, Fotos, Gegner, Sponsoren, Hintergründe …)</small>'], ...SYNC_VERSIONS.map(v => [v, '📋 ' + esc(versionLabel(v))])]
                         .map(([k, l]) => `<label><input type="checkbox" data-sync-scope="${k}" ${cfg.scope?.[k] === false ? '' : 'checked'} onchange="syncSetScope('${k}', this.checked)"> <span>${l}</span></label>`).join('')}
-                    <span class="hint">Nicht angehakt = bleibt nur auf diesem Gerät. Im Sync bleibt dafür der Stand der Kollegen erhalten. Tipp: Jede Mannschaft arbeitet in ihrer eigenen Version.</span>
+                    <span class="hint">Nicht angehakt = bleibt nur auf diesem Gerät. Im Sync bleibt dafür der Stand der Kollegen erhalten. Tipp: Jede Mannschaft hat ihre eigenen Grafiken.</span>
                 </div>
                 <div class="sync-small">
                     <button type="button" class="sd-btn" onclick="syncSharePw()">📤 Passwort an Kollegen</button>
@@ -13062,7 +13206,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
         async function loadDemoData(ask) {
-            if (ask && !confirm('Beispieldaten laden?\n\nEs werden erfundene Spieler, Gegner und Sponsoren ergänzt und die aktuelle Version mit Beispielinhalten gefüllt. Deine eigenen Einträge bleiben erhalten.')) return;
+            if (ask && !confirm('Beispieldaten laden?\n\nEs werden erfundene Spieler, Gegner und Sponsoren ergänzt und die aktuelle Mannschaft mit Beispielinhalten gefüllt. Deine eigenen Einträge bleiben erhalten.')) return;
             const demo = buildDemoStammdaten();
             stammdaten.teams = stammdaten.teams || [];
             ['1. Mannschaft', '2. Mannschaft'].forEach(t => { if (!stammdaten.teams.includes(t)) stammdaten.teams.push(t); });
@@ -13385,7 +13529,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         const UI_SECTIONS = [
             ['layout', '🧩 Layout'], ['styles', '✨ Design-Stile'], ['pitch', '⚽ Spielfeld & Spieler-Look'], ['colors', '🎨 Farben & Schrift'], ['boxes', '🔲 Kästen & Rahmen'], ['design', '🖼️ Hintergrund'], ['photos', '👥 Spielerfotos & Zusatzspieler'],
             ['logo', '🏷️ Wappen & Vereinslogo'], ['sponsors', '🤝 Sponsoren'], ['ctexts', '✍️ Eigene Texte'], ['video', '🎬 Video (Reel)'], ['extras', '✨ Extras'], ['labels', '🔤 Feste Texte ändern'],
-            ['caption', '💬 Text für den Beitrag'], ['tabcopy', '📋 Aus anderer Version übernehmen'], ['pack', '📦 Mehrere Grafiken teilen']
+            ['caption', '💬 Text für den Beitrag'], ['tabcopy', '📋 Aus anderer Mannschaft übernehmen'], ['pack', '📦 Mehrere Grafiken teilen']
         ];
         const UI_SIMPLE_HIDDEN = ['ctexts', 'labels', 'tabcopy', 'pack', 'extras', 'video'];
         function uiPrefs() {
@@ -13947,16 +14091,43 @@ Alle sind herzlich eingeladen!</textarea></div>
             ['v1', 'v2', 'v3'].forEach((v, i) => {
                 const name = normName(prefs.versionNames?.[v]);
                 const btn = $(`btn-${v}`);
-                if (btn) btn.textContent = name || `Version ${i + 1}`;
+                if (btn) btn.textContent = name || `Mannschaft ${i + 1}`;
                 const input = $(`cfg-version-name-${v}`);
                 if (input && document.activeElement !== input) input.value = name;
             });
             refreshCopySelects();
             refreshTabCopySelects();
+            updateTeamChip();
         }
 
+        /* Mannschafts-Schalter in der Kopfzeile (ersetzt die Knöpfe „Version 1/2/3“) */
+        function updateTeamChip() {
+            const n = $('team-chip-name');
+            if (n) n.textContent = versionLabel(currentVersion);
+            if ($('team-menu') && !$('team-menu').hidden) renderTeamMenu();
+        }
+        function renderTeamMenu() {
+            $('team-menu').innerHTML = '<small>Mannschaft</small>' + ['v1', 'v2', 'v3'].map(v =>
+                `<button type="button" class="${v === currentVersion ? 'on' : ''}" onclick="pickTeam('${v}')"><span>${esc(versionLabel(v))}</span>${v === currentVersion ? '✓' : ''}</button>`).join('')
+                + '<button type="button" class="tm-edit" onclick="editTeamNames()">✏️ Namen ändern</button>';
+        }
+        function toggleTeamMenu(e) {
+            e?.stopPropagation();
+            const m = $('team-menu');
+            if (m.hidden) { renderTeamMenu(); m.hidden = false; } else m.hidden = true;
+        }
+        function closeTeamMenu() { if ($('team-menu')) $('team-menu').hidden = true; }
+        async function pickTeam(v) { closeTeamMenu(); if (v !== currentVersion) await switchVersion(v); }
+        function editTeamNames() {
+            closeTeamMenu();
+            switchTab('start');
+            const d = $('sect-teams');
+            if (d) { d.open = true; setTimeout(() => { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); $(`cfg-version-name-${currentVersion}`)?.focus({ preventScroll: true }); }, 50); }
+        }
+        document.addEventListener('click', e => { if (!e.target.closest('#team-menu, #team-chip')) closeTeamMenu(); });
+
         function versionLabel(v) {
-            return normName(prefs.versionNames?.[v]) || `Version ${v.slice(1)}`;
+            return normName(prefs.versionNames?.[v]) || `Mannschaft ${v.slice(1)}`;
         }
 
         function refreshCopySelects() {
@@ -13975,7 +14146,7 @@ Alle sind herzlich eingeladen!</textarea></div>
 
         async function copyBetweenVersions() {
             const from = val('copy-from'), to = val('copy-to'), what = val('copy-what') || 'all';
-            if (!from || !to || from === to) { alert('Bitte zwei verschiedene Versionen auswählen.'); return; }
+            if (!from || !to || from === to) { alert('Bitte zwei verschiedene Mannschaften auswählen.'); return; }
             const whatLabel = { all: 'Alles', design: 'Das Design', content: 'Die Inhalte' }[what];
             if (!confirm(`${whatLabel} von „${versionLabel(from)}“ nach „${versionLabel(to)}“ kopieren?\n\nDie entsprechenden Einstellungen in „${versionLabel(to)}“ werden dabei überschrieben.`)) return;
 
@@ -14222,6 +14393,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 if (!['v1', 'v2', 'v3'].includes(currentVersion)) currentVersion = 'v1';
                 document.querySelectorAll('.team-tab-btn').forEach(b => b.classList.remove('active'));
                 $(`btn-${currentVersion}`)?.classList.add('active');
+                updateTeamChip();
 
                 buildDesignControls();
                 registerCustomFonts();
