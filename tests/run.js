@@ -1408,6 +1408,62 @@ async function makePhotos(browser) {
         check('Handy: Vorschau oben immer sichtbar, Eingaben darunter, Beitrag/Story umschaltbar', r.split && r.fits && r.story, JSON.stringify(r));
         check('Heim/Auswärts als Knöpfe, Gegner als Wappen (zuletzt genutzte zuerst)', r.venue && r.opp && r.recent, JSON.stringify(r));
         check('Teilen-Fenster mit Beitrag, Story, Video und Text; Großansicht hin und zurück', r.sheet && r.shared && r.big && r.back && r.startNoSplit, JSON.stringify(r));
+        // Trennlinie: ziehen ändert die Größe (gemerkt), Knopf blendet die Vorschau aus und ein
+        await page.evaluate(() => switchTab('post')); await page.waitForTimeout(300);
+        const hb = await page.locator('#split-handle').boundingBox();
+        const h0 = await page.evaluate(() => document.querySelector('.preview-area').getBoundingClientRect().height);
+        await page.mouse.move(hb.x + 40, hb.y + hb.height / 2); await page.mouse.down(); await page.mouse.move(hb.x + 40, hb.y + 120, { steps: 6 }); await page.mouse.up();
+        await page.waitForTimeout(200);
+        const sz = await page.evaluate(() => {
+            const o = { h1: document.querySelector('.preview-area').getBoundingClientRect().height, saved: JSON.parse(localStorage.getItem('matchshot-split') || '{}').h };
+            const tpl = $('capture-post-feed').getBoundingClientRect(), area = document.querySelector('.preview-area').getBoundingClientRect();
+            o.fits = tpl.bottom <= area.bottom + 1;
+            document.querySelector('#split-handle .sh-toggle').click();
+            o.hidden = getComputedStyle(document.querySelector('.preview-area')).display === 'none' && document.querySelector('.sidebar').getBoundingClientRect().top < 120;
+            document.querySelector('#split-handle .sh-toggle').click();
+            o.shown = document.querySelector('.preview-area').getBoundingClientRect().height > 100;
+            return o; });
+        check('Trennlinie: Vorschau größer ziehen (gemerkt), aus- und einblenden', sz.h1 > h0 + 80 && Math.abs(sz.saved - sz.h1) < 2 && sz.fits && sz.hidden && sz.shown, JSON.stringify({ h0, ...sz }));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
+    await section('Startseite und PC-Ansicht (Schritt 3)', async () => {
+        const page = await newPage(browser, { viewport: { width: 1440, height: 900 } });
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            await loadDemoData(false);
+            season.length = 0;
+            for (let i = 1; i <= KAL_MAX; i++) setVal(`kal-date-${i}`, '');
+            switchTab('start'); await new Promise(x => setTimeout(x, 200));
+            o.empty = $('home-next').classList.contains('empty');
+            const opp = stammdaten.opponents[1].name;
+            const d = new Date(Date.now() + 3 * 86400000), iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            setVal('kal-date-1', iso); setVal('kal-opp-1', opp); setVal('kal-time-1', '15:30'); setVal('kal-venue-1', 'auswaerts');
+            setVal('in-post-opponent-select', '');
+            switchTab('start'); await new Promise(x => setTimeout(x, 300));
+            o.next = !$('home-next').classList.contains('empty') && $('home-next').textContent.includes(opp) && $('home-next').textContent.includes('15:30');
+            homeNextAnnounce(); await new Promise(x => setTimeout(x, 200));
+            o.applied = activeTab === 'post' && val('in-post-opponent-select') === opp && val('in-post-venue') === 'auswaerts';
+            switchTab('tor'); switchTab('start'); await new Promise(x => setTimeout(x, 300));
+            o.recent = [...$('home-recent').querySelectorAll('button')].map(b => b.textContent).join('|');
+            const thumbs = [...document.querySelectorAll('#create-grid .ct-thumb')];
+            o.thumbs = thumbs.filter(x => x.shadowRoot?.querySelector('.post-template, .story-template')).length;
+            o.noDupIds = document.querySelectorAll('[id="capture-post-feed"]').length === 1;
+            o.setup = $('home-setup').textContent;
+            o.report = problemReportUrl();
+            o.reportBtn = !!$('report-btn');
+            // PC: Vorlagen links, Eingaben Mitte, Beitrag und Story nebeneinander
+            switchTab('post'); await new Promise(x => setTimeout(x, 300));
+            const bar = document.querySelector('.bottom-bar').getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect();
+            const f = $('capture-post-feed').getBoundingClientRect(), s = $('capture-post-story').getBoundingClientRect();
+            o.desk = bar.left === 0 && bar.width > 150 && bar.height > 600 && side.left >= bar.right - 1 && Math.abs(f.top - s.top) < 2 && s.left > f.right;
+            return o; });
+        check('Start: „Nächstes Spiel“ aus dem Kalender, ein Tipp füllt die Ankündigung', r.empty && r.next && r.applied, JSON.stringify(r));
+        check('Start: zuletzt bearbeitet, Vorlagen mit echter Mini-Vorschau (ohne doppelte IDs)', /Tor/.test(r.recent) && r.thumbs >= 10 && r.noDupIds, JSON.stringify(r));
+        check('Start: „Problem melden“ öffnet E-Mail mit Version und Gerät', r.reportBtn && r.report.startsWith('mailto:info@match-shot.de') && r.report.includes(encodeURIComponent('Version: ')), r.report.slice(0, 120));
+        check('PC: Vorlagen links, Eingaben in der Mitte, Beitrag und Story nebeneinander', r.desk, JSON.stringify(r));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();
     });
