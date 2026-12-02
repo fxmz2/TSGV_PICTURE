@@ -1107,10 +1107,26 @@ async function makePhotos(browser) {
         check('Wappen: Standard „Freigestellt mit Schatten“, auch in der Anzeigetafel; Form einstellbar; alte Stände behalten ihre Form',
             crest.def.sel === 'free' && crest.def.photo === 'circle' && crest.def.board && /^0(px|%)$/.test(crest.def.board.r) && crest.def.board.bg === 'rgba(0, 0, 0, 0)' && /drop-shadow/.test(crest.def.board.f)
             && /drop-shadow/.test(crest.def.corner.f) && crest.circ.r === '50%' && crest.wk && /drop-shadow/.test(crest.wk.f) && crest.old === 'rounded', JSON.stringify(crest));
+        // Mannschafts-Schalter in der Kopfzeile (ersetzt „Version 1/2/3“)
+        const chip = await page.evaluate(async () => {
+            const r = {};
+            await switchVersion('v1'); r.n1 = $('team-chip-name').textContent;
+            $('team-chip').click(); r.open = !$('team-menu').hidden; r.items = $('team-menu').querySelectorAll('button').length;
+            await pickTeam('v2'); await new Promise(x => setTimeout(x, 200));
+            r.v = currentVersion; r.n2 = $('team-chip-name').textContent; r.closed = $('team-menu').hidden;
+            setVal('cfg-version-name-v2', 'Zweite'); updateVersionNames(); r.renamed = $('team-chip-name').textContent;
+            setVal('cfg-version-name-v2', ''); updateVersionNames();
+            await switchVersion('v1');
+            r.hiddenOld = getComputedStyle(document.querySelector('.team-switch-container')).display === 'none';
+            await new Promise(x => setTimeout(x, 700)); await saveSlotNow(); await savePrefs();   // offene Speichervorgänge abschließen
+            return r; });
+        check('Mannschafts-Schalter oben: zeigt Namen, wechselt, Umbenennen wirkt sofort', chip.n1 === 'Mannschaft 1' && chip.open && chip.items === 4 && chip.v === 'v2' && chip.n2 === 'Mannschaft 2'
+            && chip.closed && chip.renamed === 'Zweite' && chip.hiddenOld, JSON.stringify(chip));
         // Zwei Browser-Tabs (PC): Tab B überschreibt beim Wegklicken nicht, was Tab A gespeichert hat, und lädt beim Zurückkommen neu
         const pageB = await page.context().newPage(); pageB.errors = []; pageB.on('pageerror', e => pageB.errors.push(e.message)); pageB.on('dialog', d => d.accept());
         await pageB.goto(BASE); await waitReady(pageB);
         await pageB.evaluate(() => switchVersion('v2'));
+        await pageB.waitForTimeout(700);   // Tab B hat seinen Wechsel fertig gespeichert, danach arbeitet nur Tab A
         await page.evaluate(async () => { await switchVersion('v2'); setVal('in-frei-title', 'Aus Tab A'); updateAllViews(); await saveSlotNow(); });
         await pageB.waitForTimeout(300);
         const tabs = await pageB.evaluate(async () => { const r = { flag: otherTabSaved, stale: val('in-frei-title') !== 'Aus Tab A' };
@@ -1325,6 +1341,25 @@ async function makePhotos(browser) {
         check('Neue App-Version: Hinweis „Jetzt aktualisieren“ erscheint und lädt neu', noBar && shown && after, JSON.stringify({ noBar, shown, after }));
         check('Impressum, Datenschutz & AGB öffnen sich auch mit Service Worker (online und offline)', ctrl && res.every(r => r.ok) && /Impressum/.test(off) && cached.every(c => /:200$/.test(c)), JSON.stringify({ ctrl, res, off, cached }));
         await page.context().close();
+    });
+
+    await section('Neuer Look: hell und dunkel nach Geräte-Einstellung', async () => {
+        for (const scheme of ['light', 'dark']) {
+            const page = await newPage(browser, { colorScheme: scheme });
+            await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+            const r = await page.evaluate(() => {
+                const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+                switchTab('post');
+                const body = lum(getComputedStyle(document.body).backgroundColor);
+                const sect = document.querySelector('#view-post') ? lum(getComputedStyle(document.querySelector('.sidebar .sect')).backgroundColor) : 0;
+                const label = lum(getComputedStyle(document.querySelector('.sidebar label')).color);
+                return { body, sect, label, contrast: Math.abs(sect - label) };
+            });
+            const ok = scheme === 'dark' ? r.body < 0.2 && r.sect < 0.25 && r.label > 0.7 : r.body > 0.85 && r.sect > 0.9 && r.label < 0.2;
+            check(`Oberfläche ${scheme === 'dark' ? 'dunkel' : 'hell'} und gut lesbar`, ok && r.contrast > 0.6, JSON.stringify(r));
+            check(`Keine JavaScript-Fehler (${scheme})`, page.errors.length === 0, page.errors.join(' | '));
+            await page.context().close();
+        }
     });
 
     await section('Handy (Touch, Samsung-Galaxy-Größe)', async () => {
