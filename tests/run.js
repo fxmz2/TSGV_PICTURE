@@ -1585,6 +1585,16 @@ async function makePhotos(browser) {
             selectElement($('out-potm-img-feed')); toggleCutSelected(); o.back = !collectSlotData().cutOverride?.potm;
             selectElement(null); delete p.cutImg; updateAllViews();
             return o; });
+        const poll = await page.evaluate(async () => {
+            switchTab('potm'); const pl = stammdaten.players.filter(x => !x.group || x.group === 'Spieler').slice(0, 3).map(x => x.name);
+            setVal('in-potm-mode', 'poll'); pl.forEach((n, i) => setVal(`in-potm-poll-${i + 1}`, n)); setVal('in-potm-poll-4', 'Keiner'); updateAllViews();
+            const o = { cards: document.querySelectorAll('#out-potm-poll .potm-poll-card').length, feedCards: document.querySelectorAll('#out-potm-poll-feed .potm-poll-card').length,
+                single: getComputedStyle($('out-potm-img')).display === 'none' && getComputedStyle($('out-potm-text').parentElement).display === 'none', hint: !!document.querySelector('#capture-potm .poll-sticker-hint'), cap: $('cap-text-potm').value };
+            const { holder, clone } = await prepareExportClone($('capture-potm')); o.hintInExport = !!clone.querySelector('.poll-sticker-hint'); holder.remove();
+            o.saved = collectSlotData().inputs?.['in-potm-mode'] === 'poll';
+            setVal('in-potm-mode', 'single'); updateAllViews(); o.back = getComputedStyle($('out-potm-img')).display !== 'none' && getComputedStyle($('potm-poll-box')).display === 'none';
+            return o; });
+        check('Spieler des Spiels als Umfrage: 2–4 Spieler, Sticker-Fläche nur in der Vorschau, Beitragstext', poll.cards === 3 && poll.feedCards === 3 && poll.single && poll.hint && !poll.hintInExport && /🗳️/.test(poll.cap) && poll.saved && poll.back, JSON.stringify(poll));
         check('Aussehen: Unterbereiche als zweite Reiterzeile, Sprung zur Einstellung wählt den Unterbereich', sub.chips >= 8 && sub.only === 'colors' && sub.jump === 'colors', JSON.stringify(sub));
         check('Spieler im Bild antippen: nur dieses Foto freigestellt / mit Hintergrund (gespeichert)', sub.before && sub.btn && sub.after && sub.otherTab && sub.saved && sub.back, JSON.stringify(sub));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));

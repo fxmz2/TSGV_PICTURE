@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.6</title>
+    <title>Match-Shot – Grafiken für Vereine 27.7</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1653,6 +1653,31 @@
         .has-sub-tabs > details.design-details.sub-on > summary { display: none; }
         .has-sub-tabs > details.design-details.sub-on { border: none; box-shadow: none; background: transparent; }
         .has-sub-tabs > details.design-details.sub-on > .details-body { padding: 0; }
+
+        /* Spieler des Spiels: Umfrage-Modus (Instagram-Umfrage-Sticker in der Story) */
+        .potm-poll-wrap { display: none; width: 100%; text-align: center; }
+        .potm-poll-mode .potm-poll-wrap { display: block; }
+        .potm-poll-mode .potm-badge, .potm-poll-mode .potm-player-img, .potm-poll-mode .potm-player-name, .potm-poll-mode .potm-info { display: none !important; }
+        .potm-poll-q { margin: 0 auto 14px; max-width: 88%; line-height: 1.1; }
+        .potm-poll-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; padding: 0 14px; }
+        .potm-poll-card { width: calc(50% - 16px); max-width: 150px; display: flex; flex-direction: column; align-items: center; }
+        .potm-poll-grid.n3 .potm-poll-card { width: calc(33% - 10px); }
+        .potm-poll-img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background-color: var(--avatar-bg, #fff); border-radius: var(--avatar-radius, 50%);
+            border: var(--avatar-border, 3px solid var(--frame-color)); clip-path: var(--avatar-clip, none); box-shadow: var(--avatar-shadow, 0 2px 5px rgba(0,0,0,0.5)); box-sizing: border-box; }
+        .shape-free .potm-poll-img { object-fit: contain; object-position: center bottom; }
+        .potm-poll-name { margin-top: 6px; font-size: 12px; font-weight: bold; background: var(--box-bg, rgba(0,0,0,0.72)); color: var(--box-fg, #fff); padding: 3px 8px; border-radius: 5px; text-shadow: none; max-width: 100%; box-sizing: border-box; }
+        .potm-poll-name b { display: inline-block; min-width: 18px; margin-right: 4px; color: var(--jersey-color); }
+        .post-template .potm-poll-card { max-width: 108px; }
+        .post-template .potm-poll-grid.n4 { max-width: 260px; margin: 0 auto; }
+        .story-template .potm-poll-grid.n4 { max-width: 270px; margin: 0 auto; }
+        .story-template .potm-poll-grid.n4 .potm-poll-card { max-width: 116px; }
+        .post-template .potm-poll-q { font-size: 1.35rem !important; margin-bottom: 10px; }
+        .potm-poll-foot { margin-top: 12px; font-size: 13px; font-weight: bold; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+        .story-template .potm-poll-foot { display: none; }
+        .poll-sticker-hint { margin: 16px auto 0; width: 70%; padding: 14px 10px; border: 2px dashed rgba(255,255,255,0.75); border-radius: 18px; font-size: 13px; font-weight: bold; background: rgba(0,0,0,0.25); }
+        .potm-poll-controls { display: none; }
+        #editor-potm.poll-on .potm-poll-controls { display: block; }
+        #editor-potm.poll-on .potm-single-only { display: none; }
         /* Fenster */
         .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
         .modal-card p { color: var(--ui-muted); }
@@ -2624,8 +2649,19 @@
                 <h2>POTM Einstellungen</h2>
                 <div id="design-controls-potm"></div>
 
-                <div class="control-group"><label>Spieler</label><select id="in-potm-player" class="player-select" onchange="updatePotm();"></select></div>
-                <div class="control-group"><label>Match Info</label><input type="text" id="in-potm-text" value="3 Tore" oninput="updatePotm();"></div>
+                <div class="control-group"><label>Art</label>
+                    <select id="in-potm-mode" onchange="updatePotm(); scheduleSave();"><option value="single">⭐ Spieler des Spiels</option><option value="poll">🗳️ Umfrage: Wer war's?</option></select></div>
+                <div id="potm-poll-controls" class="potm-poll-controls">
+                    <div class="control-group"><label>Frage</label><input type="text" id="in-potm-poll-q" value="WER WAR EUER SPIELER DES SPIELS?" oninput="updatePotm();"></div>
+                    <div class="control-group"><label>Spieler zur Auswahl (2–4)</label>
+                        <select id="in-potm-poll-1" class="player-select" onchange="updatePotm();"></select>
+                        <select id="in-potm-poll-2" class="player-select" onchange="updatePotm();" style="margin-top:6px;"></select>
+                        <select id="in-potm-poll-3" class="player-select" onchange="updatePotm();" style="margin-top:6px;"></select>
+                        <select id="in-potm-poll-4" class="player-select" onchange="updatePotm();" style="margin-top:6px;"></select>
+                        <span class="hint">Story teilen und in Instagram den <b>Umfrage-Sticker</b> auf die markierte Fläche legen (die Markierung ist im fertigen Bild nicht zu sehen). Im Beitrag wird in den Kommentaren abgestimmt.</span></div>
+                </div>
+                <div class="control-group potm-single-only"><label>Spieler</label><select id="in-potm-player" class="player-select" onchange="updatePotm();"></select></div>
+                <div class="control-group potm-single-only"><label>Match Info</label><input type="text" id="in-potm-text" value="3 Tore" oninput="updatePotm();"></div>
                 <div class="control-group"><label>Name anzeigen als</label><select id="in-potm-namefmt" class="namefmt-select" onchange="updatePotm(); scheduleSave();"><option value="full">Vor- und Nachname</option><option value="stack">Vor- und Nachname untereinander</option><option value="last">Nur Nachname</option><option value="first">Nur Vorname</option><option value="nick">Spitzname (sonst Nachname)</option></select></div>
 
                 <button type="button" class="copy-action-btn" onclick="resetTabDefaults('potm')">🔄 Zurücksetzen (Positionen & Design) …</button>
@@ -3159,9 +3195,10 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div class="preview-label-tag">📷 POTM Feed (1:1)</div>
                     <div id="capture-potm-feed" class="post-template">
                         <div class="draggable-text" data-default-top="20px" data-default-left="0px" style="top:20px; left:0px;"><div class="potm-badge" style="font-size:1.3rem;" data-label="potm:title">PLAYER OF THE MATCH</div></div>
+                        <div class="draggable-text potm-poll-wrap" id="potm-poll-box-feed" data-fixed-id data-default-top="22px" data-default-left="0px" style="top:22px; left:0px;"><h2 class="title-dyn potm-poll-q" id="out-potm-poll-q-feed"></h2><div class="potm-poll-grid" id="out-potm-poll-feed"></div><div class="potm-poll-foot">👇 Stimmt in den Kommentaren ab</div></div>
                         <img id="out-potm-img-feed" class="potm-player-img movable" alt="" style="width:160px; height:180px; margin-top:60px;">
                         <div id="out-potm-name-feed" class="potm-player-name movable" style="font-size:1.2rem; margin-top:5px;">-</div>
-                        <div class="draggable-text" data-default-top="340px" data-default-left="0px" style="top:340px; left:0px;"><p class="info-dyn" id="out-potm-text-feed">3 Tore</p></div>
+                        <div class="draggable-text potm-info" data-default-top="340px" data-default-left="0px" style="top:340px; left:0px;"><p class="info-dyn" id="out-potm-text-feed">3 Tore</p></div>
                         <div class="sponsor-banner" style="display:none;"></div>
                     </div>
                     <div class="btn-action-group">
@@ -3173,9 +3210,10 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div class="preview-label-tag">⭐ POTM Story (9:16)</div>
                     <div id="capture-potm" class="story-template">
                         <div class="draggable-text" data-default-top="30px" data-default-left="0px" style="top:30px; left:0px;"><div class="potm-badge" data-label="potm:title">PLAYER OF THE MATCH</div></div>
+                        <div class="draggable-text potm-poll-wrap" id="potm-poll-box" data-fixed-id data-default-top="96px" data-default-left="0px" style="top:96px; left:0px;"><h2 class="title-dyn potm-poll-q" id="out-potm-poll-q"></h2><div class="potm-poll-grid" id="out-potm-poll"></div><div class="poll-sticker-hint export-hide">📊 Hier den Instagram-Umfrage-Sticker einfügen</div></div>
                         <img id="out-potm-img" class="potm-player-img movable" alt="" style="margin-top:70px;">
                         <div id="out-potm-name" class="potm-player-name movable">-</div>
-                        <div class="draggable-text" data-default-top="620px" data-default-left="0px" style="top:620px; left:0px;"><p class="info-dyn" id="out-potm-text">3 Tore</p></div>
+                        <div class="draggable-text potm-info" data-default-top="620px" data-default-left="0px" style="top:620px; left:0px;"><p class="info-dyn" id="out-potm-text">3 Tore</p></div>
                         <div class="sponsor-banner" style="display:none;"></div>
                     </div>
                     <div class="btn-action-group">
@@ -3695,7 +3733,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.6";
+        const APP_VERSION = "27.7";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -6292,6 +6330,14 @@ Alle sind herzlich eingeladen!</textarea></div>
                     break;
                 }
                 case 'potm': {
+                    if (val('in-potm-mode') === 'poll') {
+                        const names = [1, 2, 3, 4].map(i => playerLabel(val(`in-potm-poll-${i}`))).filter(Boolean);
+                        const q = normName(val('in-potm-poll-q')) || 'Wer war euer Spieler des Spiels?';
+                        lines.push(`🗳️ ${q === 'WER WAR EUER SPIELER DES SPIELS?' ? 'Wer war euer Spieler des Spiels?' : q === q.toUpperCase() ? q.charAt(0) + q.slice(1).toLowerCase() : q}`);
+                        names.forEach((n, i) => lines.push(`${['A', 'B', 'C', 'D'][i]}: ${n}`));
+                        lines.push('', 'Stimmt in unserer Story ab – oder schreibt es in die Kommentare! 👇');
+                        break;
+                    }
                     const n = playerLabel(val('in-potm-player'));
                     lines.push(`⭐ Player of the Match: ${n || '…'}!`);
                     if (normName(val('in-potm-text'))) lines.push(normName(val('in-potm-text')));
@@ -6395,7 +6441,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             tor:        { keys: ['torPlayer', 'torAssist', 'torScore', 'torMinute', 'torKind', 'torOppMode', 'torAssistMode', 'torNameFmt'], inputs: [] },
             ergebnis:   { keys: ['ergTitle', 'ergScore', 'ergText', 'ergShowScorers', 'ergNameFmt', 'ergMode'], inputs: [/^erg-/] },
             kader:      { keys: ['kaderMeeting', 'kaderJersey', 'kaderDuty1', 'kaderDuty2', 'kaderFreetext', 'kaderNameFmt'], inputs: [/^kader-player-/] },
-            potm:       { keys: ['potmPlayer', 'potmText', 'potmNameFmt'], inputs: [] },
+            potm:       { keys: ['potmPlayer', 'potmText', 'potmNameFmt'], inputs: [/^in-potm-poll-\d$/] },
             kalender:   { keys: ['season'], inputs: [/^in-kal-(mode|title)$/, /^kal-/] },
             geburtstag: { keys: ['bdayConfetti', 'bdayNameFmt'], inputs: [/^in-bday-/] },
             neuzugang:  { keys: [], inputs: [/^in-new-/] },
@@ -9940,6 +9986,20 @@ Alle sind herzlich eingeladen!</textarea></div>
 
             const src = getPlayerImageSrc(name, 'potm');
             ['out-potm-img', 'out-potm-img-feed'].forEach(id => { const img = $(id); if (img) img.src = src; });
+            // Umfrage: 2–4 Spieler zur Auswahl
+            const poll = val('in-potm-mode') === 'poll';
+            $('view-potm')?.classList.toggle('potm-poll-mode', poll);
+            $('editor-potm')?.classList.toggle('poll-on', poll);
+            if (!poll) return;
+            const names = [1, 2, 3, 4].map(i => val(`in-potm-poll-${i}`)).filter(n => n && n !== 'Keiner');
+            const q = normName(val('in-potm-poll-q')) || 'WER WAR EUER SPIELER DES SPIELS?';
+            const letters = ['A', 'B', 'C', 'D'];
+            const cards = (names.length ? names : ['', '']).map((n, i) => `<div class="potm-poll-card"><img class="potm-poll-img" src="${n ? getPlayerImageSrc(n, 'potm') : PLAYER_FALLBACK}" alt=""><div class="potm-poll-name"><b>${letters[i]}</b>${n ? playerNameHtml(n, val('in-potm-namefmt')) : '…'}</div></div>`).join('');
+            ['', '-feed'].forEach(sfx => {
+                setText(`out-potm-poll-q${sfx}`, q);
+                const g = $(`out-potm-poll${sfx}`);
+                if (g) { g.innerHTML = cards; g.className = 'potm-poll-grid n' + Math.max(2, names.length); }
+            });
         }
 
         function updateMatchup() {
@@ -11606,7 +11666,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         window.addEventListener('resize', debounce(updateSplit, 120));
 
         /* Auswahllisten mit wenigen Möglichkeiten als Knöpfe (die Liste bleibt im Hintergrund erhalten) */
-        const SEG_PICKS = { 'in-post-venue': { heim: '🏠 Heimspiel', auswaerts: '🚌 Auswärtsspiel' } };
+        const SEG_PICKS = { 'in-post-venue': { heim: '🏠 Heimspiel', auswaerts: '🚌 Auswärtsspiel' }, 'in-potm-mode': { single: '⭐ Spieler des Spiels', poll: '🗳️ Umfrage' } };
         function setupSegPicks() {
             Object.entries(SEG_PICKS).forEach(([id, labels]) => {
                 const sel = $(id);
@@ -11864,7 +11924,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 'in-bday-player', 'in-bday-title', 'in-bday-text',
                 'in-new-mode', 'in-new-player', 'in-new-title', 'in-new-position', 'in-new-number', 'in-new-from-select', 'in-new-from-text', 'in-new-text',
                 'in-spon-select', 'in-spon-title', 'in-spon-text', 'in-spon-extra', 'in-spon-shape', 'in-spon-boxcolor', 'in-spon-border', 'in-spon-showname', 'in-wk-title', 'in-wk-sub'];
-            inputIds.push('in-wk-mode');
+            inputIds.push('in-wk-mode', 'in-potm-mode', 'in-potm-poll-q', 'in-potm-poll-1', 'in-potm-poll-2', 'in-potm-poll-3', 'in-potm-poll-4');
             for (let i = 1; i <= WK_MAX; i++) inputIds.push(`wk-team-${i}`, `wk-score-${i}`, `wk-opp-${i}`, `wk-venue-${i}`, `wk-date-${i}`, `wk-time-${i}`);
             for (let i = 1; i <= SCORER_MAX; i++) inputIds.push(`erg-scorer-${i}`, `erg-minute-${i}`);
             inputIds.push('erg-cd-date', 'in-frei-title', 'in-frei-icon-mode', 'in-frei-icon', 'in-frei-sub', 'in-frei-text',
@@ -13625,7 +13685,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             const clone = element.cloneNode(true);
             clone.removeAttribute('id');
             Object.assign(clone.style, { transform: 'none', margin: '0', position: 'relative', top: '0', left: '0' });
-            clone.querySelectorAll('.tactics-arrow-handle, .eck-edit-only, .safe-zone, .snap-guide').forEach(n => n.remove());
+            clone.querySelectorAll('.tactics-arrow-handle, .eck-edit-only, .safe-zone, .snap-guide, .export-hide').forEach(n => n.remove());
             clone.classList.remove('el-selected', 'eck-editing');
             clone.querySelectorAll('.el-selected').forEach(n => n.classList.remove('el-selected'));
             holder.appendChild(clone);
