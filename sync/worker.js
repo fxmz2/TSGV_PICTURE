@@ -23,6 +23,14 @@
      GET    /v1/s/<space>/b/<id>           → Bytes
      DELETE /v1/s/<space>                  → { deleted }
 
+   Erinnerungen aufs Handy (Web-Push, ohne Inhalt – den Text wählt die App selbst nach Wochentag/Uhrzeit):
+     GET    /v1/push/key                   → { key } öffentlicher VAPID-Schlüssel (wird beim ersten Aufruf erzeugt, liegt in R2)
+     POST   /v1/push/subscribe             Body: { sub: { endpoint }, slots: ['ank','aufst','erg','woche'], days: ['sa','so'] } → { ok }
+     POST   /v1/push/unsubscribe           Body: { endpoint } → { ok }
+   Beide brauchen den Header X-MS-Club (Basis oder Advanced, nicht abgelaufen).
+   Ablage: push/vapid.json (Schlüsselpaar), push/subs/<club>/<sha256(endpoint)> (Adresse + Auswahl, keine Namen).
+   Versand stündlich per Cron (Uhrzeiten deutsche Zeit, siehe PUSH_SLOTS).
+
    Einstellungen (wrangler.toml / Dashboard → Variablen):
      LICENSE_URL      Adresse der Vereinsliste (Standard https://match-shot.de/vereine.txt)
      ALLOWED_ORIGINS  erlaubte App-Adressen, durch Komma getrennt
@@ -30,7 +38,7 @@
      MAX_SPACES       Sync-Bereiche je Verein (Standard 3)
      DELETE_AFTER_DAYS  Stand eines Vereins ohne gültige Lizenz wird so viele Tage nach dem letzten Hochladen gelöscht (Standard 180)
 
-   Aufräumen (wöchentlich per Cron, siehe wrangler.toml):
+   Aufräumen (wöchentlich per Cron „17 3 * * 1“, siehe wrangler.toml; der stündliche Cron verschickt Erinnerungen):
    - Vereine, die nicht mehr freigeschaltet sind: Stand löschen, wenn das letzte Hochladen älter als DELETE_AFTER_DAYS ist
    - abgebrochene Uploads (Fotos ohne Stand) nach 7 Tagen löschen
 */
@@ -80,8 +88,9 @@ function parseDate(s) {
     if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     return '';
 }
-async function clubAllowed(env, hash) {
-    if (!HEX64.test(hash)) return false;
+/* Paket eines gültigen Vereins ('advanced' | 'basis') oder '' (unbekannt/abgelaufen) */
+async function clubTier(env, hash) {
+    if (!HEX64.test(hash)) return '';
     const text = await licenseText(env);
     const today = new Date().toISOString().slice(0, 10);
     for (const line of text.split(/\r?\n/)) {
@@ -90,11 +99,12 @@ async function clubAllowed(env, hash) {
         const parts = t.split('=').map(s => s.trim());
         if ((parts[0] || '').toLowerCase() !== hash) continue;
         const until = parseDate(parts[3]);
-        const tier = /^basis$/i.test(parts[4] || '') ? 'basis' : 'advanced';
-        return tier === 'advanced' && (!until || until >= today);
+        if (until && until < today) return '';
+        return /^basis$/i.test(parts[4] || '') ? 'basis' : 'advanced';
     }
-    return false;
+    return '';
 }
+async function clubAllowed(env, hash) { return (await clubTier(env, hash)) === 'advanced'; }
 
 async function listAll(bucket, prefix, delimiter) {
     const objects = [], prefixes = [];
@@ -128,6 +138,7 @@ async function handle(req, env) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '');
     if (path === '/v1/ping') return json({ ok: true }, 200, cors);
+    if (path.startsWith('/v1/push/')) return handlePush(req, env, path, cors);
 
     const m = path.match(/^\/v1\/s\/([0-9a-f]{64})(?:\/(ver|m|commit|have|b\/([0-9a-f]{64})))?$/);
     if (!m) return json({ error: 'not found' }, 404, cors);
@@ -208,6 +219,105 @@ async function handle(req, env) {
     return json({ error: 'method not allowed' }, 405, cors);
 }
 
+/* ================= Erinnerungen (Web-Push) ================= */
+// Wann wird erinnert (deutsche Zeit)? day: 0 = Sonntag … 6 = Samstag. 'spieltag' = die in der App gewählten Spieltage.
+const PUSH_SLOTS = {
+    ank:   { days: [5], hour: 18 },          // Freitag 18 Uhr: Spieltag ankündigen
+    aufst: { days: 'spieltag', hour: 11 },   // Spieltag 11 Uhr: Aufstellung
+    erg:   { days: 'spieltag', hour: 18 },   // Spieltag 18 Uhr: Ergebnis
+    woche: { days: [1], hour: 18 }           // Montag 18 Uhr: Wochenend-Rückblick
+};
+const PUSH_DAYS = { sa: 6, so: 0 };
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
+const MAX_SUBS_PER_CLUB = 60;
+const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const textBytes = t => new TextEncoder().encode(t);
+async function sha256hex(t) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', textBytes(t))), b => b.toString(16).padStart(2, '0')).join(''); }
+
+function validEndpoint(ep) {
+    try { const u = new URL(ep); return u.protocol === 'https:' && PUSH_HOSTS.test(u.hostname) && ep.length < 1000; } catch (e) { return false; }
+}
+async function vapidKeys(env) {
+    const o = await env.BUCKET.get('push/vapid.json');
+    if (o) return JSON.parse(new TextDecoder().decode(await o.arrayBuffer()));
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const keys = { pub: b64url(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk: await crypto.subtle.exportKey('jwk', kp.privateKey) };
+    await env.BUCKET.put('push/vapid.json', textBytes(JSON.stringify(keys)));
+    const again = await env.BUCKET.get('push/vapid.json');   // falls zwei Aufrufe gleichzeitig erzeugt haben: alle nehmen den gespeicherten
+    return again ? JSON.parse(new TextDecoder().decode(await again.arrayBuffer())) : keys;
+}
+async function vapidAuth(env, keys, endpoint, now = Date.now()) {
+    const aud = new URL(endpoint).origin;
+    const head = b64url(textBytes(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+    const body = b64url(textBytes(JSON.stringify({ aud, exp: Math.floor(now / 1000) + 12 * 3600, sub: env.PUSH_CONTACT || 'https://match-shot.de' })));
+    const key = await crypto.subtle.importKey('jwk', keys.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, textBytes(head + '.' + body));
+    return `vapid t=${head}.${body}.${b64url(sig)}, k=${keys.pub}`;
+}
+
+async function handlePush(req, env, path, cors) {
+    if (path === '/v1/push/key' && req.method === 'GET') return json({ key: (await vapidKeys(env)).pub }, 200, cors);
+    if (req.method !== 'POST' || !['/v1/push/subscribe', '/v1/push/unsubscribe'].includes(path)) return json({ error: 'not found' }, 404, cors);
+    const club = String(req.headers.get('X-MS-Club') || '').toLowerCase();
+    if (!HEX64.test(club)) return json({ error: 'club not allowed' }, 403, cors);
+    const body = await req.json().catch(() => null);
+    const endpoint = String(body?.sub?.endpoint || body?.endpoint || '');
+    if (!validEndpoint(endpoint)) return json({ error: 'bad endpoint' }, 400, cors);
+    const key = `push/subs/${club}/${await sha256hex(endpoint)}`;
+    if (path === '/v1/push/unsubscribe') { await env.BUCKET.delete(key); return json({ ok: true }, 200, cors); }
+    let tier = '';
+    try { tier = await clubTier(env, club); } catch (e) { return json({ error: 'license list unavailable' }, 503, cors); }
+    if (!tier) return json({ error: 'club not allowed' }, 403, cors);
+    const slots = (Array.isArray(body.slots) ? body.slots : []).filter(x => PUSH_SLOTS[x]);
+    const days = (Array.isArray(body.days) ? body.days : []).filter(x => x in PUSH_DAYS);
+    if (!slots.length) { await env.BUCKET.delete(key); return json({ ok: true, off: true }, 200, cors); }
+    if (!(await env.BUCKET.head(key))) {
+        const { objects } = await listAll(env.BUCKET, `push/subs/${club}/`);
+        if (objects.length >= MAX_SUBS_PER_CLUB) return json({ error: 'too many devices' }, 403, cors);
+    }
+    await env.BUCKET.put(key, textBytes(JSON.stringify({ endpoint, slots: [...new Set(slots)], days: days.length ? [...new Set(days)] : ['sa', 'so'], at: Date.now() })));
+    return json({ ok: true }, 200, cors);
+}
+
+/* Deutsche Zeit (Wochentag 0–6, Stunde) – Sommer-/Winterzeit macht Intl */
+function berlinTime(now) {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(now));
+    const wd = f.find(p => p.type === 'weekday').value, hour = parseInt(f.find(p => p.type === 'hour').value, 10);
+    return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd), hour };
+}
+function dueSlots(sub, t) {
+    return (sub.slots || []).filter(k => {
+        const s = PUSH_SLOTS[k];
+        if (!s || s.hour !== t.hour) return false;
+        const days = s.days === 'spieltag' ? (sub.days || ['sa', 'so']).map(d => PUSH_DAYS[d]) : s.days;
+        return days.includes(t.day);
+    });
+}
+async function sendReminders(env, now = Date.now(), send = fetch) {
+    const t = berlinTime(now);
+    const any = Object.values(PUSH_SLOTS).some(s => s.hour === t.hour);
+    if (!any) return { sent: 0, removed: 0 };
+    const { objects } = await listAll(env.BUCKET, 'push/subs/');
+    if (!objects.length) return { sent: 0, removed: 0 };
+    const keys = await vapidKeys(env), tiers = new Map();
+    let sent = 0, removed = 0;
+    for (const o of objects) {
+        const club = o.key.split('/')[2];
+        if (!tiers.has(club)) { try { tiers.set(club, await clubTier(env, club)); } catch (e) { return { sent, removed, error: 'license list' }; } }
+        if (!tiers.get(club)) continue;   // Lizenz abgelaufen: keine Erinnerungen (Eintrag bleibt, falls verlängert wird)
+        const obj = await env.BUCKET.get(o.key);
+        if (!obj) continue;
+        let sub; try { sub = JSON.parse(new TextDecoder().decode(await obj.arrayBuffer())); } catch (e) { continue; }
+        if (!dueSlots(sub, t).length || !validEndpoint(sub.endpoint)) continue;
+        try {
+            const res = await send(sub.endpoint, { method: 'POST', headers: { TTL: '10800', Urgency: 'normal', Authorization: await vapidAuth(env, keys, sub.endpoint, now), 'Content-Length': '0' } });
+            if (res.status === 404 || res.status === 410) { await env.BUCKET.delete(o.key); removed++; }   // Handy hat die Erinnerungen abbestellt
+            else if (res.ok) sent++;
+        } catch (e) { /* nächstes Mal wieder */ }
+    }
+    return { sent, removed };
+}
+
 async function deletePrefix(bucket, prefix) {
     const { objects } = await listAll(bucket, prefix);
     const keys = objects.map(o => o.key);
@@ -216,7 +326,7 @@ async function deletePrefix(bucket, prefix) {
 }
 async function cleanup(env, now = Date.now()) {
     const bucket = env.BUCKET, days = parseInt(env.DELETE_AFTER_DAYS, 10) || 180;
-    const { prefixes: clubs } = await listAll(bucket, 'v1/', '/');
+    const { prefixes: clubs } = await listAll(bucket, 'v1/', '/');   // nur Sync-Daten (Erinnerungen liegen unter push/)
     let deleted = 0;
     for (const cp of clubs) {
         const allowed = await clubAllowed(env, cp.slice(3, -1));   // Fehler beim Laden der Liste → Abbruch, nichts wird gelöscht
@@ -241,7 +351,8 @@ export default {
         catch (e) { return json({ error: 'server error' }, 500, corsHeaders(req, env)); }
     },
     async scheduled(event, env, ctx) {
-        ctx.waitUntil(cleanup(env));
+        if (event.cron === '17 3 * * 1') ctx.waitUntil(cleanup(env));
+        else ctx.waitUntil(sendReminders(env, event.scheduledTime || Date.now()));
     },
-    cleanup   // für Tests
+    cleanup, sendReminders, berlinTime   // für Tests
 };

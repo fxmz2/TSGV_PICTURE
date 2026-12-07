@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.8</title>
+    <title>Match-Shot – Grafiken für Vereine 27.9</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1525,6 +1525,19 @@
         .share-row button { flex: 1; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
         .share-row .sr-copy { background: var(--ui-acc); color: #fff; }
         .share-row .sr-close { background: var(--ui-surface-2); color: var(--ui-text); flex: 0 0 auto; }
+        .push-list { display: grid; gap: 6px; margin: 4px 0 10px; }
+        .push-list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--ui-line-2); border-radius: 12px; background: var(--ui-surface-2); font-weight: 700; font-size: 14px; cursor: pointer; }
+        .push-list label input { width: 20px; height: 20px; margin: 0; accent-color: var(--ui-acc); flex: 0 0 20px; }
+        .push-list label small { display: block; color: var(--ui-muted); font-weight: 600; font-size: 12px; }
+        .push-days { display: flex; gap: 6px; align-items: center; margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+        .push-days label { margin: 0; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--ui-line-2); cursor: pointer; }
+        .push-days label:has(input:checked) { border-color: var(--ui-acc); background: var(--ui-acc-soft); color: var(--ui-acc); }
+        .push-days input { margin: 0; accent-color: var(--ui-acc); }
+        .push-state { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 10px; background: var(--ui-surface-2); }
+        .push-state.on { background: rgba(34,197,94,0.14); color: #15803d; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .push-state.on { color: #4ade80; } }
+        .push-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .push-btns button { margin: 0 !important; }
         .share-grid-btn { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 11px 12px; border: 1.5px solid var(--ui-line-2); border-radius: 14px; background: transparent; color: var(--ui-text); font-size: 14px; font-weight: 800; cursor: pointer; text-align: left; }
         .share-grid-btn b { margin-left: auto; color: var(--ui-muted); font-size: 18px; }
         .share-grid-btn .sg-ico { width: 20px; height: 20px; flex: 0 0 20px; color: var(--ui-acc); }
@@ -2135,6 +2148,11 @@
                         </div>
                         <span class="hint">Ausgeblendete Reiter und Bereiche bleiben erhalten und lassen sich hier jederzeit wieder einblenden. Gilt für diesen Verein auf diesem Gerät.</span>
                     </div>
+                </details>
+
+                <details class="sect" id="sect-push" ontoggle="if (this.open) renderPushSettings()">
+                    <summary>🔔 Erinnerungen aufs Handy</summary>
+                    <div class="details-body" id="push-body"></div>
                 </details>
 
                 <details class="sect adv-only" id="sect-sync">
@@ -3748,7 +3766,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.8";
+        const APP_VERSION = "27.9";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -11849,6 +11867,93 @@ Alle sind herzlich eingeladen!</textarea></div>
             $('share-sheet').hidden = false;
             if (feed) requestAnimationFrame(() => mountTemplateThumb($('ig-live'), feed, view, true));
         }
+        /* 🔔 Erinnerungen aufs Handy (Web-Push über den Vereins-Server sync/worker.js, Zeiten dort in PUSH_SLOTS).
+           Auswahl nur auf diesem Gerät (localStorage), am Server nur Empfangsadresse + Auswahl + Lizenz-Hash. */
+        const PUSH_KEY = 'matchshot-push';
+        const PUSH_SLOT_INFO = [['ank', '📣 Spieltag ankündigen', 'Freitag, 18 Uhr'], ['aufst', '📋 Aufstellung posten', 'am Spieltag, 11 Uhr'], ['erg', '🏆 Ergebnis posten', 'am Spieltag, 18 Uhr'], ['woche', '📊 Wochenend-Rückblick', 'Montag, 18 Uhr']];
+        function pushPrefs() {
+            const p = lsGet(PUSH_KEY, {}) || {};
+            return { on: !!p.on, slots: Array.isArray(p.slots) ? p.slots : ['ank', 'aufst', 'erg'], days: Array.isArray(p.days) && p.days.length ? p.days : ['so'] };
+        }
+        const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        const isIOSDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandaloneApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        function renderPushSettings() {
+            const box = $('push-body');
+            if (!box) return;
+            if (!pushSupported()) {
+                box.innerHTML = isIOSDevice() && !isStandaloneApp()
+                    ? '<p class="hint" style="font-size:13px;">Auf dem iPhone gehen Erinnerungen nur, wenn Match-Shot auf dem <b>Home-Bildschirm</b> liegt:<br>In Safari unten auf <b>Teilen ⬆️</b> tippen → <b>„Zum Home-Bildschirm“</b>. Dann Match-Shot von dort öffnen und hier einschalten.</p>'
+                    : '<p class="hint" style="font-size:13px;">Dieser Browser kann leider keine Erinnerungen anzeigen. Am Handy klappt es mit Chrome (Android) oder mit Match-Shot auf dem Home-Bildschirm (iPhone).</p>';
+                return;
+            }
+            if (!club || club.demo) { box.innerHTML = '<p class="hint" style="font-size:13px;">Erinnerungen gibt es, sobald euer Vereinscode eingegeben ist.</p>'; return; }
+            const p = pushPrefs(), denied = Notification.permission === 'denied';
+            box.innerHTML = `<div class="push-state ${p.on ? 'on' : ''}">${p.on ? '✅ Eingeschaltet auf diesem Gerät' : denied ? '🚫 Mitteilungen sind im Browser blockiert – in den Einstellungen des Browsers für diese Seite erlauben' : '🔕 Aus – Match-Shot erinnert dich zur richtigen Zeit ans Posten'}</div>
+                <div class="push-list">${PUSH_SLOT_INFO.map(([k, t, w]) => `<label><input type="checkbox" data-push-slot="${k}" ${p.slots.includes(k) ? 'checked' : ''}><span>${t}<small>${w}</small></span></label>`).join('')}</div>
+                <div class="push-days">Spieltag: ${[['sa', 'Samstag'], ['so', 'Sonntag']].map(([k, t]) => `<label><input type="checkbox" data-push-day="${k}" ${p.days.includes(k) ? 'checked' : ''}>${t}</label>`).join('')}</div>
+                <div class="push-btns"><button type="button" class="copy-action-btn" id="push-save-btn" onclick="pushEnable(this)">${p.on ? '💾 Auswahl speichern' : '🔔 Erinnerungen einschalten'}</button>${p.on ? '<button type="button" class="copy-action-btn" style="background:#6c757d;" onclick="pushDisable(this)">Ausschalten</button>' : ''}</div>
+                ${p.on ? '<button type="button" class="opp-more" style="margin-top:8px;" onclick="pushTest()">🔔 Probe-Mitteilung anzeigen</button>' : ''}
+                <span class="hint">Gilt für dieses Gerät. Es werden keine Namen oder Fotos übertragen – nur die Empfangsadresse und deine Auswahl.${isIOSDevice() ? ' iPhone: nur mit Match-Shot auf dem Home-Bildschirm.' : ''}</span>`;
+        }
+        function pushChoice() {
+            return { slots: [...document.querySelectorAll('#push-body [data-push-slot]:checked')].map(i => i.dataset.pushSlot), days: [...document.querySelectorAll('#push-body [data-push-day]:checked')].map(i => i.dataset.pushDay) };
+        }
+        function b64urlBytes(s) {
+            const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+            return Uint8Array.from(b, c => c.charCodeAt(0));
+        }
+        async function pushRegistration() { return swReg || await withTimeout(navigator.serviceWorker.ready, 8000, null); }
+        async function pushEnable(btn) {
+            const ch = pushChoice();
+            if (!ch.slots.length) { toast('Bitte mindestens eine Erinnerung auswählen'); return; }
+            if (!ch.days.length) ch.days = ['so'];
+            const old = btn?.textContent;
+            try {
+                if (btn) { btn.disabled = true; btn.textContent = '⏳ Einen Moment …'; }
+                if (await Notification.requestPermission() !== 'granted') { toast('Mitteilungen wurden nicht erlaubt'); renderPushSettings(); return; }
+                const reg = await pushRegistration();
+                if (!reg?.pushManager) throw new Error('Die App ist noch nicht fertig geladen. Bitte gleich nochmal versuchen.');
+                const kr = await fetchWithTimeout(SYNC_URL + '/v1/push/key', { timeout: 10000, cache: 'no-store' });
+                if (!kr.ok) throw new Error('Server nicht erreichbar (' + kr.status + ')');
+                const key = b64urlBytes((await kr.json()).key);
+                let sub = await reg.pushManager.getSubscription();
+                const curKey = sub?.options?.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+                if (sub && curKey && curKey.join() !== key.join()) { await sub.unsubscribe(); sub = null; }
+                if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+                const r = await fetchWithTimeout(SYNC_URL + '/v1/push/subscribe', { method: 'POST', timeout: 10000, headers: { 'Content-Type': 'application/json', 'X-MS-Club': await hashLicenseCode(club.code) },
+                    body: JSON.stringify({ sub: { endpoint: sub.endpoint }, slots: ch.slots, days: ch.days }) });
+                if (!r.ok) throw new Error(r.status === 403 ? 'Der Vereinscode ist abgelaufen oder es sind zu viele Geräte angemeldet.' : 'Server-Fehler ' + r.status);
+                lsSet(PUSH_KEY, { on: true, ...ch });
+                toast('🔔 Erinnerungen eingeschaltet');
+            } catch (e) {
+                alert('Erinnerungen konnten nicht eingeschaltet werden: ' + (e.name === 'AbortError' ? 'keine Verbindung zum Server' : e.message));
+            } finally { if (btn) { btn.disabled = false; btn.textContent = old; } renderPushSettings(); }
+        }
+        async function pushDisable(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const reg = await pushRegistration(), sub = await reg?.pushManager?.getSubscription();
+                if (sub) {
+                    try { await fetchWithTimeout(SYNC_URL + '/v1/push/unsubscribe', { method: 'POST', timeout: 8000, headers: { 'Content-Type': 'application/json', 'X-MS-Club': await hashLicenseCode(club.code) }, body: JSON.stringify({ endpoint: sub.endpoint }) }); } catch (e) { /* Server löscht beim nächsten Versand */ }
+                    await sub.unsubscribe();
+                }
+            } catch (e) {}
+            lsSet(PUSH_KEY, { ...pushPrefs(), on: false });
+            toast('🔕 Erinnerungen ausgeschaltet');
+            renderPushSettings();
+        }
+        async function pushTest() {
+            try {
+                const reg = await pushRegistration();
+                await reg.showNotification('📣 Spieltag am Wochenende?', { body: 'So sieht eine Erinnerung aus. Antippen öffnet die passende Vorlage.', icon: './icons/icon-192.png', tag: 'matchshot-reminder', data: { tab: 'post' } });
+            } catch (e) { alert('Probe-Mitteilung ging nicht: ' + e.message); }
+        }
+        /* Antippen einer Erinnerung: ?tab=… beim Start bzw. Nachricht vom Service Worker */
+        function openTabFromLink(t) {
+            if (t && tabList.includes(t)) homeGo(t);
+        }
+
         function clearGridHistory() {
             if (!confirm('Die gemerkten Vorschaubilder deiner geteilten Beiträge löschen?')) return;
             try { localStorage.removeItem(GRID_KEY); } catch (e) {}
@@ -15702,6 +15807,11 @@ Alle sind herzlich eingeladen!</textarea></div>
 
                 setupLandingLinks();
                 if (club) markUnlocked(true);
+                try {
+                    const qt = new URLSearchParams(location.search).get('tab');
+                    if (qt) { history.replaceState(null, '', location.pathname); if (club) openTabFromLink(qt); }
+                    navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'open-tab' && club) openTabFromLink(e.data.tab); });
+                } catch (e) {}
                 syncCheckOnStart();
                 if (!club && LICENSE_REQUIRED) showLicenseOverlay(false);
                 else {

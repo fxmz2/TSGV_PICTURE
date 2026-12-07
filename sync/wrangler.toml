@@ -10,9 +10,9 @@ binding = "BUCKET"
 bucket_name = "matchshot-sync"
 jurisdiction = "eu"
 
-# Wöchentliches Aufräumen (Montag 03:17 Uhr UTC)
+# Wöchentliches Aufräumen (Montag 03:17 Uhr UTC) und stündlich Erinnerungen verschicken (Minute 2)
 [triggers]
-crons = ["17 3 * * 1"]
+crons = ["17 3 * * 1", "2 * * * *"]
 
 [vars]
 LICENSE_URL = "https://match-shot.de/vereine.txt"

@@ -3,7 +3,7 @@
    - Bibliotheken, Schriften, Icons: aus dem Zwischenspeicher
    - vereine.txt und Wappen: immer aus dem Netz (werden nie zwischengespeichert)
    Bei jeder neuen App-Version CACHE_VERSION erhöhen. */
-const CACHE_VERSION = 'matchshot-v27.8';
+const CACHE_VERSION = 'matchshot-v27.9';
 
 const CORE_FILES = [
     './',
@@ -114,4 +114,34 @@ self.addEventListener('fetch', event => {
         })());
     }
     // Alles andere (vereine.txt, Wappen, …) geht direkt ans Netz
+});
+
+/* Erinnerungen aufs Handy (Web-Push vom Vereins-Server, ohne Inhalt).
+   Der Text ergibt sich aus Wochentag und Uhrzeit – passend zu den Zeiten in sync/worker.js (PUSH_SLOTS). */
+function reminderFor(d) {
+    const day = d.getDay(), h = d.getHours();
+    if (day === 5) return { title: '📣 Spieltag am Wochenende?', body: 'Jetzt die Ankündigung posten – in 1 Minute fertig.', tab: 'post' };
+    if (day === 1) return { title: '📊 Wochenend-Rückblick', body: 'Alle Ergebnisse vom Wochenende in einer Grafik.', tab: 'wochenende' };
+    if ((day === 6 || day === 0) && h < 15) return { title: '📋 Aufstellung steht?', body: 'Jetzt die Startelf posten.', tab: 'story' };
+    if (day === 6 || day === 0) return { title: '🏆 Wie lief das Spiel?', body: 'Jetzt das Ergebnis posten.', tab: 'ergebnis' };
+    return { title: 'Match-Shot', body: 'Zeit für einen neuen Beitrag?', tab: 'start' };
+}
+self.addEventListener('push', event => {
+    let m = null;
+    try { m = event.data ? event.data.json() : null; } catch (e) { m = null; }
+    if (!m || !m.title) m = reminderFor(new Date());
+    event.waitUntil(self.registration.showNotification(m.title, {
+        body: m.body || '', icon: './icons/icon-192.png', badge: './icons/favicon-32.png', tag: 'matchshot-reminder', renotify: true, data: { tab: m.tab || 'start' }
+    }));
+});
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const tab = String(event.notification.data?.tab || 'start').replace(/[^a-z]/g, '');
+    event.waitUntil((async () => {
+        const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const c of wins) {
+            if ('focus' in c) { c.postMessage({ type: 'open-tab', tab }); return c.focus(); }
+        }
+        return self.clients.openWindow(new URL('./index.html?tab=' + tab, self.registration.scope).href);
+    })());
 });
