@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.9</title>
+    <title>Match-Shot – Grafiken für Vereine 28.0</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1525,6 +1525,17 @@
         .share-row button { flex: 1; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
         .share-row .sr-copy { background: var(--ui-acc); color: #fff; }
         .share-row .sr-close { background: var(--ui-surface-2); color: var(--ui-text); flex: 0 0 auto; }
+        .intro-card { text-align: center; max-width: 440px; margin: 48px auto 0; padding: 34px 30px 30px !important; background: var(--ui-surface, #fff); color: var(--ui-text, #222); border: 1px solid var(--ui-line, #e5e7eb); border-radius: 24px; box-shadow: 0 12px 40px rgba(15,23,42,0.08); }
+        .intro-card .ic-ico { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+        .intro-card h1 { margin: 0 0 8px; font-size: 26px; color: var(--ui-text, #222); }
+        .intro-card p { line-height: 1.5; color: var(--ui-muted, #555); margin: 0 0 14px; font-size: 14.5px; }
+        .intro-card .ic-note { font-size: 13px; background: var(--ui-surface-2, #f3f4f6); border-radius: 12px; padding: 10px 12px; margin: 0; }
+        .ic-steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; text-align: left; }
+        .ic-steps li { display: flex; gap: 10px; align-items: center; background: var(--ui-surface-2, #f3f4f6); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+        .ic-steps li > b { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ui-acc, #2563eb); color: #fff; font-size: 13px; }
+        .ic-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .ic-go button { border: 1.5px solid var(--ui-line-2, #d1d5db); background: var(--ui-surface, #fff); color: var(--ui-text, #222); border-radius: 14px; padding: 11px 8px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .ic-go button:hover { border-color: var(--ui-acc, #2563eb); color: var(--ui-acc, #2563eb); }
         .push-list { display: grid; gap: 6px; margin: 4px 0 10px; }
         .push-list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--ui-line-2); border-radius: 12px; background: var(--ui-surface-2); font-weight: 700; font-size: 14px; cursor: pointer; }
         .push-list label input { width: 20px; height: 20px; margin: 0; accent-color: var(--ui-acc); flex: 0 0 20px; }
@@ -1675,6 +1686,8 @@
         /* Unterbereiche (Layout, Stile, Farben …) als wischbare zweite Reiterzeile */
         .sub-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .sub-tabs::-webkit-scrollbar { display: none; }
+        .sub-tabs.can-scroll { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 36px), transparent); }
+        .sub-tabs.can-scroll.at-end { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px); mask-image: linear-gradient(90deg, transparent 0, #000 12px); }
         .sub-tabs button { flex: none; border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .sub-tabs button.on { background: var(--ui-text); color: var(--ui-bg); border-color: var(--ui-text); }
         .has-sub-tabs > details.design-details.sub-off { display: none !important; }
@@ -2321,7 +2334,7 @@
 
             <!-- EDITOR: ANKÜNDIGUNG -->
             <div id="editor-post" class="editor-section">
-                <h2>Ankündigung Einstellungen</h2>
+                <h2>📣 Ankündigung</h2>
                 <div id="design-controls-post"></div>
 
                 <button type="button" class="copy-action-btn" style="background:#2a9d8f; font-size:13px; padding:10px;" onclick="applyNextKalenderToPost()">📅 Nächsten Termin aus Kalender übernehmen</button>
@@ -2352,7 +2365,7 @@
 
             <!-- EDITOR: AUFSTELLUNG -->
             <div id="editor-story" class="editor-section">
-                <h2>Aufstellung & Coaches</h2>
+                <h2>📋 Aufstellung & Coaches</h2>
                 <div id="design-controls-story"></div>
 
                 <div class="control-group">
@@ -2431,7 +2444,7 @@
 
             <!-- EDITOR: TOR -->
             <div id="editor-tor" class="editor-section">
-                <h2>Tor-Update Einstellungen</h2>
+                <h2>⚽ Tor-Update</h2>
                 <div id="design-controls-tor"></div>
 
                 <div class="match-info" id="tor-match-info"></div>
@@ -2486,7 +2499,7 @@
 
             <!-- EDITOR: ERGEBNIS -->
             <div id="editor-ergebnis" class="editor-section">
-                <h2>Ergebnis Einstellungen</h2>
+                <h2>🏆 Ergebnis</h2>
                 <div id="design-controls-ergebnis"></div>
 
                 <div class="control-group">
@@ -2520,7 +2533,7 @@
 
             <!-- EDITOR: KADER -->
             <div id="editor-kader" class="editor-section">
-                <h2>Kader Einstellungen</h2>
+                <h2>👥 Kader</h2>
                 <div id="design-controls-kader"></div>
 
                 <div class="control-group"><label>Treffpunkt</label><input type="hidden" id="in-kader-meeting" class="time-src" data-extra="z.B. am Sportplatz (optional)" value="13:45 Uhr"></div>
@@ -2547,7 +2560,7 @@
 
             <!-- EDITOR: ECKBALL TAKTIK -->
             <div id="editor-eckball" class="editor-section">
-                <h2>Eckball Taktik Board</h2>
+                <h2>📐 Eckball-Taktikboard</h2>
 
                 <div style="display:flex; gap:6px; margin-bottom:8px;">
                     <button type="button" id="eck-undo-btn" class="copy-action-btn" onclick="undoEckball()" style="margin-bottom:0; background:#2a9d8f;">↩️ Rückgängig</button>
@@ -2679,7 +2692,7 @@
 
             <!-- EDITOR: POTM -->
             <div id="editor-potm" class="editor-section">
-                <h2>POTM Einstellungen</h2>
+                <h2>⭐ Spieler des Spiels</h2>
                 <div id="design-controls-potm"></div>
 
                 <div class="control-group"><label>Art</label>
@@ -2936,19 +2949,31 @@ Alle sind herzlich eingeladen!</textarea></div>
 
             <!-- STARTSEITE VIEW -->
             <div id="view-start" class="template-container active">
-                <div class="preview-wrapper" style="text-align:center; padding: 40px; color: #333; max-width: 400px;">
-                    <h1 style="color: var(--primary);">Willkommen!</h1>
-                    <p style="line-height:1.5;">Hier auf der Startseite siehst du deinen freigeschalteten Verein und stellst Vereinsfarben und Anzeigenamen ein.</p>
-                    <p style="line-height:1.5;">Unter <b>🗃️ Daten</b> legst du Spieler, Gegner, Sponsoren und eigene Hintergründe an. Danach wählst du unten den gewünschten Bereich (z.B. Ankündigung oder Aufstellung), um deine Social-Media Grafiken zu erstellen.</p>
+                <div class="preview-wrapper intro-card">
+                    <div class="ic-ico">👋</div>
+                    <h1>Willkommen!</h1>
+                    <p>Links stellst du euren Verein, die Vereinsfarben und die Mannschaften ein.</p>
+                    <ol class="ic-steps">
+                        <li><b>1</b><span>Unter <b>🗃️ Daten</b> Spieler, Gegner und Sponsoren anlegen</span></li>
+                        <li><b>2</b><span>Vorlage wählen – z. B. Ankündigung oder Aufstellung</span></li>
+                        <li><b>3</b><span>Fertig: teilen oder herunterladen</span></li>
+                    </ol>
+                    <div class="ic-go">
+                        <button type="button" onclick="homeGo('post')">📣 Ankündigung</button>
+                        <button type="button" onclick="homeGo('story')">📋 Aufstellung</button>
+                        <button type="button" onclick="homeGo('tor')">⚽ Tor</button>
+                        <button type="button" onclick="homeGo('ergebnis')">🏆 Ergebnis</button>
+                    </div>
                 </div>
             </div>
 
             <!-- STAMMDATEN VIEW -->
             <div id="view-stammdaten" class="template-container">
-                <div class="preview-wrapper" style="text-align:center; padding: 40px; color: #333; max-width: 400px;">
-                    <h1 style="color: var(--primary);">Stammdaten</h1>
-                    <p style="line-height:1.5;">Hier legst du Spieler (mit Foto & Torjubel-Foto), Gegner, Sponsoren und eigene Hintergründe an oder löschst sie wieder.</p>
-                    <p style="line-height:1.5;">Alles wird lokal auf diesem Gerät gespeichert (IndexedDB) und steht sofort in allen Reitern und für alle 3 Mannschaften zur Auswahl.</p>
+                <div class="preview-wrapper intro-card">
+                    <div class="ic-ico">🗃️</div>
+                    <h1>Daten</h1>
+                    <p>Hier legst du Spieler (mit Foto &amp; Torjubel-Foto), Gegner, Sponsoren und eigene Hintergründe an oder löschst sie wieder.</p>
+                    <p class="ic-note">🔒 Alles bleibt auf diesem Gerät gespeichert und steht sofort in allen Vorlagen und für alle Mannschaften zur Auswahl.</p>
                 </div>
             </div>
 
@@ -3766,7 +3791,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.9";
+        const APP_VERSION = "28.0";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -4181,6 +4206,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 src.before(box);
                 const [d, f] = [box.querySelector('.dp-d'), box.querySelector('.dp-f')];
                 const write = () => {
+                    relabelDateFormats(box);
                     if (f.value === 'custom') { src.hidden = false; return; }
                     src.value = formatDateText(d.value, f.value);
                     src.hidden = true;
@@ -4190,11 +4216,20 @@ Alle sind herzlich eingeladen!</textarea></div>
                 syncDatePick(src);
             });
         }
+        /* Format-Auswahl zeigt das gewählte Datum (statt eines festen Beispiels, das wie ein falsches Datum wirkt) */
+        function relabelDateFormats(box) {
+            const iso = box.querySelector('.dp-d')?.value;
+            box.querySelectorAll('.dp-f option').forEach(o => {
+                const ex = DATE_FORMATS.find(x => x[0] === o.value);
+                if (o.value !== 'custom' && ex) o.textContent = (iso && formatDateText(iso, o.value)) || ex[1];
+            });
+        }
         function syncDatePick(src) {
             const box = src.previousElementSibling;
             if (!box?.classList.contains('date-pick')) return;
             const p = parseDateText(src.value), f = box.querySelector('.dp-f');
             if (p.iso) box.querySelector('.dp-d').value = p.iso;
+            relabelDateFormats(box);
             if (!(f.value === 'custom' && !p.iso)) f.value = p.fmt;
             src.hidden = f.value !== 'custom';
         }
@@ -6250,6 +6285,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 $(`editor-${tab}`)?.insertAdjacentHTML('beforeend', captionHTML(tab) + tabCopyHTML(tab) + packButtonHTML(tab));
             });
             $('tabcopy-host-eckball').innerHTML = labelEditorHTML('eckball') + tabCopyHTML('eckball', false) + packButtonHTML('eckball');
+            refreshTabCopySelects();   // Auswahl „aus Mannschaft …“ gleich füllen (sonst bis zum ersten Mannschaftswechsel leer)
             document.querySelectorAll('[data-lbl]').forEach(inp => inp.addEventListener('input', onLabelInput));
         }
 
@@ -11366,6 +11402,10 @@ Alle sind herzlich eingeladen!</textarea></div>
             bar.innerHTML = subs.map(d => `<button type="button" data-sub="${d.dataset.section}" onclick="setSub('${tab}', '${d.dataset.section}')">${esc(title(d))}</button>`).join('');
             const cur = subs.some(d => d.dataset.section === subChoice[tab]) ? subChoice[tab] : subs[0].dataset.section;
             setSub(tab, cur, true);
+            // Weich ausgeblendeter Rand zeigt: hier geht's noch weiter (nur wenn die Reihe wirklich überläuft)
+            const edge = () => { bar.classList.toggle('can-scroll', bar.scrollWidth > bar.clientWidth + 4); bar.classList.toggle('at-end', bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4); };
+            if (!bar.dataset.edge) { bar.dataset.edge = '1'; bar.addEventListener('scroll', edge, { passive: true }); window.addEventListener('resize', edge); }
+            requestAnimationFrame(edge);
         }
         function setSub(tab, key, quiet) {
             const body = subTabsBody(tab);
@@ -11606,7 +11646,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             let box = $('lineup-hist');
             if (!box) { box = document.createElement('div'); box.id = 'lineup-hist'; box.className = 'lineup-hist'; content.prepend(box); }
             const list = lsGet(lineupKey(), []);
-            box.innerHTML = `<select id="lineup-hist-sel" title="Frühere Aufstellung">${list.length ? '<option value="">↩️ Frühere Aufstellung laden …</option>' + list.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join('') : '<option value="">Noch keine früheren Aufstellungen</option>'}</select>`
+            box.innerHTML = `<select id="lineup-hist-sel" title="Frühere Aufstellung">${list.length ? '<option value="">↩️ Frühere laden …</option>' + list.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join('') : '<option value="">Noch nichts gemerkt</option>'}</select>`
                 + `<button type="button" onclick="saveLineup()" title="Aktuelle Aufstellung merken">💾 Merken</button>`;
             $('lineup-hist-sel').addEventListener('change', e => { e.stopPropagation(); const i = e.target.value; e.target.value = ''; if (i !== '') loadLineup(+i); });
         }
