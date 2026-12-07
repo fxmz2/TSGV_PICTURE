@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.5</title>
+    <title>Match-Shot – Grafiken für Vereine 27.6</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1643,6 +1643,16 @@
         .lineup-hist select { flex: 1; }
         .lineup-hist button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 10px; padding: 0 12px; font-weight: 700; cursor: pointer; }
         .share-opt.both { grid-column: 1 / -1; background: var(--ui-acc-soft); border-color: var(--ui-acc); }
+
+        /* Unterbereiche (Layout, Stile, Farben …) als wischbare zweite Reiterzeile */
+        .sub-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .sub-tabs::-webkit-scrollbar { display: none; }
+        .sub-tabs button { flex: none; border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .sub-tabs button.on { background: var(--ui-text); color: var(--ui-bg); border-color: var(--ui-text); }
+        .has-sub-tabs > details.design-details.sub-off { display: none !important; }
+        .has-sub-tabs > details.design-details.sub-on > summary { display: none; }
+        .has-sub-tabs > details.design-details.sub-on { border: none; box-shadow: none; background: transparent; }
+        .has-sub-tabs > details.design-details.sub-on > .details-body { padding: 0; }
         /* Fenster */
         .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
         .modal-card p { color: var(--ui-muted); }
@@ -3617,6 +3627,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         <button type="button" id="el-align-btn" onclick="cycleAlignSelected()" title="Text: mittig / links / rechts" hidden>⇔</button>
         <button type="button" id="el-edit-btn" class="tb-edit" onclick="openElEdit()" title="Dieses Textfeld bearbeiten: Text, Schrift, Farbe, Effekte" hidden>✏️ Bearbeiten</button>
         <button type="button" id="el-crop-btn" class="tb-edit" onclick="openCropEdit()" title="Bildausschnitt: Fokus und Zoom des Fotos" hidden>🔍 Ausschnitt</button>
+        <button type="button" id="el-cut-btn" class="tb-edit" onclick="toggleCutSelected()" title="Nur dieses Spielerfoto: freigestellt oder mit Hintergrund" hidden>✂️ Freigestellt</button>
         <button type="button" id="el-lock-btn" onclick="toggleLockSelected()" title="Element sperren / entsperren">🔓</button>
         <button type="button" id="el-style-btn" onclick="showElementRoles()" title="Welche Farbe/Schrift steuert das?">🎨</button>
         <button type="button" id="el-delete-btn" class="danger" onclick="deleteSelectedCustomText()" title="Text löschen" hidden>🗑️</button>
@@ -3684,7 +3695,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.5";
+        const APP_VERSION = "27.6";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -4474,6 +4485,12 @@ Alle sind herzlich eingeladen!</textarea></div>
         function findTemplate(id) { return stammdaten.templates.find(t => t.id === id); }
 
         function useCutout(tab) { return isAdvanced() && !!(tab && $(`in-cutout-${tab}`)?.checked); }
+        /* Je Spieler und Vorlage abweichend: im Bild antippen → „✂️ Freigestellt“ / „🖼️ Mit Hintergrund“ */
+        let cutOverride = {};
+        function useCutoutFor(tab, name) {
+            const o = tab && name ? cutOverride[tab]?.[name] : undefined;
+            return isAdvanced() && (o === undefined ? useCutout(tab) : !!o);
+        }
 
         /* tab (optional): in Reitern mit „Freigestellte Spielerfotos“ wird die freigestellte Version genutzt */
         function photoTypeOf(tab) { return tab ? (val(`in-photo-type-${tab}`) || (tab === 'tor' ? 'tor' : 'normal')) : 'normal'; }
@@ -4483,14 +4500,14 @@ Alle sind herzlich eingeladen!</textarea></div>
             const p = findPlayer(name);
             if (!p) return PLAYER_FALLBACK;
             // Spezial-Foto (falls vorhanden), sonst normales Foto
-            if (photoTypeOf(tab) === 'special' && p.specialImg) return (useCutout(tab) && p.specialCutImg) || p.specialImg;
-            if (useCutout(tab) && p.cutImg) return p.cutImg;
+            if (photoTypeOf(tab) === 'special' && p.specialImg) return (useCutoutFor(tab, name) && p.specialCutImg) || p.specialImg;
+            if (useCutoutFor(tab, name) && p.cutImg) return p.cutImg;
             return p.img || PLAYER_FALLBACK;
         }
         function getPlayerTorImageSrc(name, tab) {
             const p = findPlayer(name);
             if (!p) return PLAYER_FALLBACK;
-            if (useCutout(tab)) {
+            if (useCutoutFor(tab, name)) {
                 const cut = p.torCutImg || (!p.torImg && p.cutImg);
                 if (cut) return cut;
             }
@@ -7260,6 +7277,38 @@ Alle sind herzlich eingeladen!</textarea></div>
             const img = selectedEl.matches('img') ? selectedEl : selectedEl.querySelector('img');
             return img && img.matches(PHOTO_FX_SEL) ? img : null;
         }
+
+        /* Freistellen je Spieler: angetipptes Foto → Spieler und Vorlage ermitteln */
+        function selectedCutInfo() {
+            const img = selectedPhotoImg();
+            if (!img || !isAdvanced()) return null;
+            const o = photoOwner(img.dataset.fxSrc || img.getAttribute('src'));
+            if (!o) return null;
+            const tab = tabOfImg(img), p = o.p;
+            const hasCut = !!(p.cutImg || p.torCutImg || p.specialCutImg);
+            if (!tab || !hasCut) return null;
+            return { tab, name: p.name, on: useCutoutFor(tab, p.name) };
+        }
+        function updateCutButton() {
+            const b = $('el-cut-btn');
+            if (!b) return;
+            const info = selectedCutInfo();
+            b.hidden = !info;
+            if (info) { b.textContent = info.on ? '🖼️ Mit Hintergrund' : '✂️ Freistellen'; b.title = `Nur ${info.name} in dieser Vorlage: ${info.on ? 'Foto mit Hintergrund zeigen' : 'freigestelltes Foto zeigen'}`; }
+        }
+        function toggleCutSelected() {
+            const info = selectedCutInfo();
+            if (!info) return;
+            const want = !info.on;
+            cutOverride[info.tab] = cutOverride[info.tab] || {};
+            if (want === useCutout(info.tab)) delete cutOverride[info.tab][info.name];   // entspricht wieder der Einstellung der Vorlage
+            else cutOverride[info.tab][info.name] = want;
+            if (!Object.keys(cutOverride[info.tab]).length) delete cutOverride[info.tab];
+            const keepId = selectedEl?.id;
+            updateAllViews(); scheduleSave();
+            if (keepId && $(keepId)) selectElement($(keepId));
+            toast(`${want ? '✂️ Freigestellt' : '🖼️ Mit Hintergrund'}: ${playerDisplayName(info.name, 'last')} – nur in dieser Vorlage`);
+        }
         function openCropEdit() {
             const img = selectedPhotoImg();
             const orig = img && (img.dataset.fxSrc || img.getAttribute('src'));
@@ -8435,6 +8484,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (editBtn) editBtn.hidden = !isTextElement(selectedEl);
             const cropBtn = $('el-crop-btn');
             if (cropBtn) { const im = selectedPhotoImg(); cropBtn.hidden = !(im && photoOwner(im.dataset.fxSrc || im.getAttribute('src'))); }
+            updateCutButton();
             const lockBtn = $('el-lock-btn');
             if (lockBtn) { const lk = !!selectedEl.dataset.lock; lockBtn.textContent = lk ? '🔒' : '🔓'; lockBtn.classList.toggle('tb-on', lk); lockBtn.title = lk ? 'Gesperrt – tippen zum Entsperren' : 'Element sperren (nicht mehr verschiebbar)'; }
             const alignBtn = $('el-align-btn');
@@ -8560,6 +8610,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             renderRoleHints(tab);
             const grp = host?.querySelector(`[data-role-ctl="${key}"]`);
             if (!grp) return;
+            revealInEditor(grp);
             const sec = grp.closest('details[data-section]');
             if (sec) { sec.hidden = false; sec.open = true; }
             setTimeout(() => {
@@ -11196,8 +11247,38 @@ Alle sind herzlich eingeladen!</textarea></div>
             ed.querySelectorAll(':scope > .sec-tabs button').forEach(b => b.classList.toggle('on', b.dataset.sec === key));
             const grp = ed.querySelector(`:scope > .sec-${key}`);
             if (grp?.matches('details') && !grp.open) grp.open = true;   // gewählter Bereich ist immer aufgeklappt
-            if (key === 'design') { if (grp?.matches('details')) grp.open = true; grp?.querySelectorAll(':scope > details.sect, :scope .sect-design').forEach(d => d.setAttribute('open', '')); }
+            if (key === 'design') { if (grp?.matches('details')) grp.open = true; grp?.querySelectorAll(':scope > details.sect, :scope .sect-design').forEach(d => d.setAttribute('open', '')); renderSubTabs(tab); }
             if (!quiet) { const bar = $(`sec-tabs-${tab}`), sb = document.querySelector('.sidebar'); if (bar && sb && bar.getBoundingClientRect().top < sb.getBoundingClientRect().top) bar.scrollIntoView({ block: 'start' }); }
+        }
+
+        /* Unterbereiche unter „🎨 Aussehen“ (Layout, Design-Stile, Farben & Schrift …) als zweite Reiterzeile */
+        const subChoice = {};
+        function subTabsBody(tab) { const d = $(`editor-${tab}`)?.querySelector(':scope > .sec-design'); return d?.matches('details') ? d.querySelector(':scope > .details-body') : d?.querySelector(':scope > details.sect > .details-body, :scope > details > .details-body'); }
+        function renderSubTabs(tab) {
+            const body = subTabsBody(tab);
+            if (!body) return;
+            const subs = [...body.querySelectorAll(':scope > details.design-details[data-section]')].filter(d => !d.hidden && getComputedStyle(d).display !== 'none' || d.classList.contains('sub-off'))
+                .filter(d => !d.hidden && !(d.classList.contains('adv-only') && !isAdvanced()));
+            if (subs.length < 2) return;
+            body.classList.add('has-sub-tabs');
+            let bar = body.querySelector(':scope > .sub-tabs');
+            if (!bar) { bar = document.createElement('div'); bar.className = 'sub-tabs'; bar.id = `sub-tabs-${tab}`; body.prepend(bar); }
+            const title = d => (d.querySelector(':scope > summary')?.childNodes[0]?.textContent || d.dataset.section).replace(/\s*–.*$/, '').trim();
+            bar.innerHTML = subs.map(d => `<button type="button" data-sub="${d.dataset.section}" onclick="setSub('${tab}', '${d.dataset.section}')">${esc(title(d))}</button>`).join('');
+            const cur = subs.some(d => d.dataset.section === subChoice[tab]) ? subChoice[tab] : subs[0].dataset.section;
+            setSub(tab, cur, true);
+        }
+        function setSub(tab, key, quiet) {
+            const body = subTabsBody(tab);
+            if (!body) return;
+            subChoice[tab] = key;
+            body.querySelectorAll(':scope > details.design-details[data-section]').forEach(d => {
+                const on = d.dataset.section === key;
+                d.classList.toggle('sub-on', on); d.classList.toggle('sub-off', !on);
+                if (on && !d.open) d.open = true;
+            });
+            body.querySelectorAll(':scope > .sub-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.sub === key); if (b.dataset.sub === key && !quiet) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+            if (key === 'colors' || key === 'boxes') scheduleRoleHints?.(tab);
         }
         /* Ein Element im Menü sichtbar machen (passenden Bereich wählen) – z. B. beim Sprung von der Vorschau zur Einstellung */
         function revealInEditor(el) {
@@ -11205,7 +11286,10 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (!ed) return;
             let g = el; while (g && g.parentElement !== ed) g = g.parentElement;
             const key = ['content', 'design', 'caption', 'more'].find(k => g?.classList.contains('sec-' + k));
-            if (key && ed.dataset.sec !== key) setSec(ed.id.replace(/^editor-/, ''), key, true);
+            const tab = ed.id.replace(/^editor-/, '');
+            if (key && ed.dataset.sec !== key) setSec(tab, key, true);
+            const sub = el.closest('.has-sub-tabs > details.design-details[data-section]');
+            if (sub && !sub.classList.contains('sub-on')) setSub(tab, sub.dataset.section, true);
         }
 
         /* =========================================================
@@ -11705,6 +11789,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 frameColor: val('cfg-color-frame') || '#ffffff',
                 selectedSponsors: selectedSponsors,
                 showNumbers2: !!$('cfg-show-numbers')?.checked,
+                cutOverride: cutOverride,
                 newShowNumber: !!$('in-new-show-number')?.checked,
                 newShowPosition: $('in-new-show-position')?.checked ?? true,
                 newShowTeam: $('in-new-show-team')?.checked ?? true,
@@ -11919,6 +12004,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
 
             selectedSponsors = data.selectedSponsors || {};
+            cutOverride = (data.cutOverride && typeof data.cutOverride === 'object') ? data.cutOverride : {};   // ältere Stände: keine Abweichungen
 
             editorTabs.forEach(t => {
                 const s = data.tabSettings && data.tabSettings[t];
@@ -15129,7 +15215,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
 
         /* Einstellungen einer Version in eine andere kopieren (alles, nur Design oder nur Inhalte) */
-        const DESIGN_KEYS = ['primary', 'jerseyColor', 'frameColor', 'tabSettings', 'positions', 'customTexts', 'selectedSponsors', 'torImgSize', 'pitchMode', 'showNumbers2', 'newShowNumber', 'feedFormat', 'labels'];
+        const DESIGN_KEYS = ['cutOverride', 'primary', 'jerseyColor', 'frameColor', 'tabSettings', 'positions', 'customTexts', 'selectedSponsors', 'torImgSize', 'pitchMode', 'showNumbers2', 'newShowNumber', 'feedFormat', 'labels'];
         const DESIGN_INPUTS = [/^in-kal-color-/];
 
         async function copyBetweenVersions() {
