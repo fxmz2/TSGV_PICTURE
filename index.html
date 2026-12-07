@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 27.7</title>
+    <title>Match-Shot – Grafiken für Vereine 27.8</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1525,6 +1525,21 @@
         .share-row button { flex: 1; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
         .share-row .sr-copy { background: var(--ui-acc); color: #fff; }
         .share-row .sr-close { background: var(--ui-surface-2); color: var(--ui-text); flex: 0 0 auto; }
+        .share-grid-btn { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 11px 12px; border: 1.5px solid var(--ui-line-2); border-radius: 14px; background: transparent; color: var(--ui-text); font-size: 14px; font-weight: 800; cursor: pointer; text-align: left; }
+        .share-grid-btn b { margin-left: auto; color: var(--ui-muted); font-size: 18px; }
+        .share-grid-btn .sg-ico { width: 20px; height: 20px; flex: 0 0 20px; color: var(--ui-acc); }
+        .ig-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+        .ig-head img, .ig-head .ig-ph { width: 54px; height: 54px; border-radius: 50%; object-fit: contain; background: var(--ui-surface-2); box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px #e1306c; display: grid; place-items: center; font-size: 24px; flex: 0 0 54px; }
+        .ig-head b { display: block; font-size: 15px; }
+        .ig-head small { color: var(--ui-muted); font-size: 12px; font-weight: 600; }
+        .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -16px 12px; background: var(--ui-surface); }
+        .ig-tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--ui-surface-2); }
+        .ig-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ig-tile.ig-empty { background: repeating-linear-gradient(135deg, var(--ui-surface-2) 0 8px, transparent 8px 16px); opacity: 0.6; }
+        .ig-shadow { position: absolute; inset: 0; }
+        .ig-tile.ig-live::after { content: ""; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 3px var(--ui-acc); pointer-events: none; }
+        .ig-badge { position: absolute; z-index: 2; top: 6px; left: 6px; background: var(--ui-acc); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.5px; }
+        .ig-note { margin: 0 0 12px; font-size: 12.5px; color: var(--ui-muted); line-height: 1.45; }
 
         /* Inhalte leeren: unauffällig am Ende des Inhalts statt ganz oben */
         .clear-tab-btn.at-end { margin: 6px 0 0 !important; }
@@ -3733,7 +3748,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "27.7";
+        const APP_VERSION = "27.8";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -11075,28 +11090,34 @@ Alle sind herzlich eingeladen!</textarea></div>
             try { thumbSheet = new CSSStyleSheet(); thumbSheet.replaceSync(css); } catch (e) { thumbSheet = css; }
             return thumbSheet;
         }
+        /* Verkleinerte Kopie einer Vorlage in einem Shadow DOM (der restliche Code findet sie nicht).
+           cover = true: füllt die Box ganz aus und schneidet mittig zu (wie Instagram im Profil-Raster). */
+        function mountTemplateThumb(box, tpl, view, cover) {
+            if (!document.body.attachShadow || !box || !tpl || !box.clientWidth) return false;
+            const c = tpl.cloneNode(true);
+            c.removeAttribute('id');
+            c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+            c.querySelectorAll('.safe-zone, .snap-guide, .tactics-arrow-handle, .export-hide').forEach(e => e.remove());
+            c.classList.remove('el-selected');
+            const tw = tpl.offsetWidth || 400, th = tpl.offsetHeight || tw * (tpl.classList.contains('story-template') ? 16 / 9 : 1.25);   // Vorlagen sind 400 px breit (versteckte Reiter haben keine Maße)
+            let sc = box.clientWidth / tw, x = 0, y = 0;
+            if (cover) { sc = Math.max(box.clientWidth / tw, box.clientHeight / th); x = (box.clientWidth - tw * sc) / 2; y = (box.clientHeight - th * sc) / 2; }
+            Object.assign(c.style, { position: 'absolute', left: x + 'px', top: y + 'px', margin: '0', transformOrigin: 'top left', pointerEvents: 'none', transform: `scale(${sc})` });
+            const root = box.shadowRoot || box.attachShadow({ mode: 'open' });
+            const sheet = thumbStyleSheet();
+            root.innerHTML = typeof sheet === 'string' ? `<style>${sheet}</style>` : '';
+            if (typeof sheet !== 'string') root.adoptedStyleSheets = [sheet];
+            const wrap = document.createElement('div');
+            wrap.className = view.className;   // z. B. „shape-free“, „crest-free“ – wie in der echten Vorschau
+            wrap.style.cssText = view.style.cssText + ';display:block;position:absolute;inset:0;width:auto;overflow:hidden;';
+            wrap.appendChild(c);
+            root.appendChild(wrap);
+            return true;
+        }
         function fillCreateThumbs() {
-            if (!document.body.attachShadow) return;
             document.querySelectorAll('#create-grid .ct-thumb[data-tab]').forEach(box => {
-                const t = box.dataset.tab;
-                const view = $(`view-${t}`);
-                const tpl = view?.querySelector('.post-template') || view?.querySelector('.story-template');
-                if (!tpl || !box.clientWidth) return;
-                const c = tpl.cloneNode(true);
-                c.removeAttribute('id');
-                c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-                c.querySelectorAll('.safe-zone, .snap-guide, .tactics-arrow-handle').forEach(e => e.remove());
-                c.classList.remove('el-selected');
-                Object.assign(c.style, { position: 'absolute', left: '0', top: '0', margin: '0', transformOrigin: 'top left', pointerEvents: 'none', transform: `scale(${box.clientWidth / (tpl.offsetWidth || 400)})` });   // Vorlagen sind 400 px breit (versteckte Reiter haben keine Maße)
-                const root = box.shadowRoot || box.attachShadow({ mode: 'open' });
-                const sheet = thumbStyleSheet();
-                root.innerHTML = typeof sheet === 'string' ? `<style>${sheet}</style>` : '';
-                if (typeof sheet !== 'string') root.adoptedStyleSheets = [sheet];
-                const wrap = document.createElement('div');
-                wrap.className = view.className;   // z. B. „shape-free“, „crest-free“ – wie in der echten Vorschau
-                wrap.style.cssText = view.style.cssText + ';display:block;position:absolute;inset:0;width:auto;';
-                wrap.appendChild(c);
-                root.appendChild(wrap);
+                const view = $(`view-${box.dataset.tab}`);
+                mountTemplateThumb(box, view?.querySelector('.post-template') || view?.querySelector('.story-template'), view, false);
             });
         }
 
@@ -11480,6 +11501,8 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* 6 · Beitrag und Story mit einem Tipp teilen */
         async function shareBoth(ids, btn) {
             const files = [];
+            let thumb = null;
+            const done = () => { if (thumb) rememberFeedShot(thumb, activeTab); afterShared(activeTab); };
             try {
                 if (btn) { btn.disabled = true; btn.textContent = '⏳ Erstelle beide Bilder …'; }
                 for (const id of ids) {
@@ -11487,19 +11510,20 @@ Alle sind herzlich eingeladen!</textarea></div>
                     if (!el) continue;
                     const canvas = await renderElementToCanvas(el);
                     const blob = await withTimeout(new Promise(res => canvas.toBlob(res, 'image/png', 1.0)), 20000, null);
+                    if (el.classList.contains('post-template')) thumb = feedThumb(canvas);
                     freeCanvas(canvas);
                     if (blob) files.push(new File([blob], smartFileName(el), { type: 'image/png' }));
                 }
                 if (!files.length) throw new Error('Grafiken konnten nicht erstellt werden.');
                 if (navigator.canShare && navigator.canShare({ files })) {
-                    try { await navigator.share({ files, title: 'Social Media Grafiken' }); afterShared(activeTab); return; }
+                    try { await navigator.share({ files, title: 'Social Media Grafiken' }); done(); return; }
                     catch (err) { if (err.name === 'AbortError') return; }
                 }
                 for (const f of files) {   // Ohne Teilen-Menü (z. B. PC): beide Dateien herunterladen
                     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                 }
-                afterShared(activeTab);
+                done();
             } catch (err) { alert('Teilen fehlgeschlagen: ' + err.message); }
             finally { if (btn) { btn.disabled = false; btn.textContent = '🖼️📱 Beitrag + Story zusammen'; } }
         }
@@ -11769,6 +11793,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             const cap = $(`cap-text-${activeTab}`)?.value || '';
             $('share-card').innerHTML = `<div class="grab"></div><h3>Fertig! 🎉</h3><p>Was möchtest du teilen?</p>
                 <div class="share-opts">${opts.map((o, i) => `<button type="button" class="share-opt ${o.cls}" onclick="pickShareOpt(${i})">${o.html}</button>`).join('')}</div>
+                ${feed ? '<button type="button" class="share-grid-btn" onclick="openGridPreview()"><svg class="sg-ico" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="6" height="6" rx="1.2"/><rect x="9" y="2" width="6" height="6" rx="1.2"/><rect x="16" y="2" width="6" height="6" rx="1.2"/><rect x="2" y="9" width="6" height="6" rx="1.2"/><rect x="9" y="9" width="6" height="6" rx="1.2"/><rect x="16" y="9" width="6" height="6" rx="1.2"/><rect x="2" y="16" width="6" height="6" rx="1.2"/><rect x="9" y="16" width="6" height="6" rx="1.2"/><rect x="16" y="16" width="6" height="6" rx="1.2"/></svg>So sieht\'s in eurem Profil aus<b>›</b></button>' : ''}
                 ${cap ? `<div class="share-cap"><b>💬 Text für den Beitrag</b>\n${esc(cap.slice(0, 220))}${cap.length > 220 ? ' …' : ''}</div>` : ''}
                 <div class="share-row">${cap ? `<button type="button" class="sr-copy" onclick="copyCaption('${activeTab}')">📋 Text kopieren</button>` : ''}<button type="button" class="sr-close" onclick="closeShareSheet()">Schließen</button></div>`;
             $('share-sheet').hidden = false;
@@ -11780,6 +11805,55 @@ Alle sind herzlich eingeladen!</textarea></div>
             o?.btn?.click();
         }
         function closeShareSheet() { $('share-sheet').hidden = true; }
+
+        /* Instagram-Profil-Vorschau: aktueller Beitrag + die zuletzt geteilten Beiträge im 3×3-Raster (Kacheln 3:4).
+           Geteilte Beiträge werden als kleine Vorschaubilder nur auf diesem Gerät gemerkt (localStorage). */
+        const GRID_KEY = 'matchshot-grid', GRID_MAX = 12;
+        function feedThumb(canvas) {
+            try {
+                if (!canvas?.width) return null;
+                const c = document.createElement('canvas');
+                c.width = 240; c.height = Math.round(canvas.height * 240 / canvas.width);
+                c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+                const d = c.toDataURL('image/jpeg', 0.72);
+                c.width = c.height = 0;
+                return d.startsWith('data:image/jpeg') ? d : null;
+            } catch (e) { return null; }
+        }
+        function gridHistory() { return lsGet(GRID_KEY, []).filter(x => x && typeof x.img === 'string' && x.img.startsWith('data:image/')); }
+        function rememberFeedShot(img, tab) {
+            if (!img) return;
+            let list = gridHistory();
+            if (list[0] && list[0].tab === tab && Date.now() - (list[0].t || 0) < 30 * 60 * 1000) list.shift();   // verbesserte Fassung ersetzt die gerade geteilte
+            list = [{ img, tab, t: Date.now() }, ...list].slice(0, GRID_MAX);
+            while (list.length) { try { localStorage.setItem(GRID_KEY, JSON.stringify(list)); break; } catch (e) { list.pop(); } }   // Speicher voll → älteste weglassen
+        }
+        function currentFeedTemplate(tab = activeTab) {
+            const view = $(`view-${tab}`);
+            return [...(view?.querySelectorAll('.preview-wrapper') || [])].filter(w => w.style.display !== 'none' && !w.hidden).map(w => w.querySelector('.post-template')).find(Boolean) || null;
+        }
+        function openGridPreview() {
+            const view = $(`view-${activeTab}`), feed = currentFeedTemplate(), list = gridHistory();
+            const crest = (club && typeof getClubLogoSrc === 'function' && getClubLogoSrc()) || '';
+            const name = (club && !club.demo && club.name) || 'Euer Verein';
+            const tiles = [];
+            if (feed) tiles.push('<div class="ig-tile ig-live"><div class="ig-shadow" id="ig-live"></div><span class="ig-badge">NEU</span></div>');
+            list.slice(0, feed ? 8 : 9).forEach(x => tiles.push(`<div class="ig-tile"><img src="${x.img}" alt=""></div>`));
+            while (tiles.length < 9) tiles.push('<div class="ig-tile ig-empty"></div>');
+            $('share-card').innerHTML = `<div class="grab"></div><h3>So sieht's im Profil aus</h3>
+                <p>Instagram zeigt Beiträge im Profil im Format 3:4 – links und rechts wird etwas abgeschnitten.</p>
+                <div class="ig-head">${crest ? `<img src="${esc(crest)}" alt="">` : '<span class="ig-ph">⚽</span>'}<div><b>${esc(name)}</b><small>${list.length + (feed ? 1 : 0)} Beiträge</small></div></div>
+                <div class="ig-grid">${tiles.join('')}</div>
+                ${list.length ? '' : '<p class="ig-note">Ab jetzt merkt sich Match-Shot jeden geteilten Beitrag als kleines Vorschaubild (nur auf diesem Gerät). So siehst du hier, ob die Grafiken im Profil zusammenpassen.</p>'}
+                <div class="share-row"><button type="button" class="sr-copy" onclick="openShareSheet()">‹ Zurück zum Teilen</button>${list.length ? '<button type="button" class="sr-close" onclick="clearGridHistory()" title="Gemerkte Vorschaubilder löschen">🗑️</button>' : ''}</div>`;
+            $('share-sheet').hidden = false;
+            if (feed) requestAnimationFrame(() => mountTemplateThumb($('ig-live'), feed, view, true));
+        }
+        function clearGridHistory() {
+            if (!confirm('Die gemerkten Vorschaubilder deiner geteilten Beiträge löschen?')) return;
+            try { localStorage.removeItem(GRID_KEY); } catch (e) {}
+            openGridPreview();
+        }
 
 
         async function switchVersion(vKey) {
@@ -14230,10 +14304,12 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (btn) { btn.innerText = '⏳ Generiere HQ...'; btn.disabled = true; }
             filename = smartFileName(element);   // Datum_Vorlage_Gegner_Format.png
             const small = lowResPhotos(element).length;
-            const done = () => { if (tabOfEl === 'story') saveLineup(true); afterShared(tabOfEl); if (small) setTimeout(() => toast(`⚠️ ${small} Foto${small > 1 ? 's sind' : ' ist'} recht klein und ${small > 1 ? 'wirken' : 'wirkt'} im HD-Bild evtl. unscharf – größeres Foto unter „Daten“ hochladen`), 2600); };
+            let thumb = null;
+            const done = () => { if (tabOfEl === 'story') saveLineup(true); if (thumb) rememberFeedShot(thumb, tabOfEl); afterShared(tabOfEl); if (small) setTimeout(() => toast(`⚠️ ${small} Foto${small > 1 ? 's sind' : ' ist'} recht klein und ${small > 1 ? 'wirken' : 'wirkt'} im HD-Bild evtl. unscharf – größeres Foto unter „Daten“ hochladen`), 2600); };
             try {
                 const canvas = await renderElementToCanvas(element);
                 const blob = await withTimeout(new Promise(res => canvas.toBlob(res, 'image/png', 1.0)), 20000, null);
+                if (element.classList.contains('post-template')) thumb = feedThumb(canvas);
                 freeCanvas(canvas);
                 if (!blob) throw new Error('Grafik konnte nicht erstellt werden. Bitte die App einmal neu öffnen und nochmal versuchen.');
                 const file = new File([blob], filename, { type: 'image/png' });
