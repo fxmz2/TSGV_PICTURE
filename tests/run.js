@@ -1565,6 +1565,28 @@ async function makePhotos(browser) {
             const img = document.createElement('img'); img.src = c.toDataURL(); img.style.cssText = 'width:200px;height:250px;position:absolute;'; await img.decode(); $('capture-post-feed').appendChild(img);
             const n = lowResPhotos($('capture-post-feed')).length; img.remove(); return n; });
         check('Warnung bei zu kleinem Foto', low === 1, String(low));
+        const sub = await page.evaluate(async () => {
+            const o = {}, vis = d => d && getComputedStyle(d).display !== 'none';
+            switchTab('post'); setSec('post', 'design');
+            const body = subTabsBody('post');
+            o.chips = body.querySelectorAll(':scope > .sub-tabs button').length;
+            setSub('post', 'colors');
+            o.only = [...body.querySelectorAll(':scope > details[data-section]')].filter(vis).map(d => d.dataset.section).join(',');
+            setSub('post', 'layout'); jumpToRole('post', 'primary'); await new Promise(x => setTimeout(x, 50));
+            o.jump = body.querySelector('details.sub-on')?.dataset.section;
+            // Freistellen je Spieler (Player of the Match)
+            switchTab('potm'); setVal('in-cutout-potm', ''); $('in-cutout-potm').checked = false;
+            const p = stammdaten.players.find(x => x.group === 'Spieler' || !x.group); const cc = document.createElement('canvas'); cc.width = cc.height = 64; cc.getContext('2d').fillRect(10, 10, 40, 40); p.cutImg = cc.toDataURL('image/png'); setVal('in-potm-player', p.name); updateAllViews();
+            const img = $('out-potm-img-feed'); o.before = img.getAttribute('src') === p.img;
+            selectElement(img); o.btn = !$('el-cut-btn').hidden && /Freistellen/.test($('el-cut-btn').textContent);
+            toggleCutSelected(); o.after = $('out-potm-img-feed').getAttribute('src') === p.cutImg || $('out-potm-img-feed').dataset.fxSrc === p.cutImg;
+            o.otherTab = getPlayerImageSrc(p.name, 'geburtstag') === p.img;
+            o.saved = collectSlotData().cutOverride?.potm?.[p.name] === true;
+            selectElement($('out-potm-img-feed')); toggleCutSelected(); o.back = !collectSlotData().cutOverride?.potm;
+            selectElement(null); delete p.cutImg; updateAllViews();
+            return o; });
+        check('Aussehen: Unterbereiche als zweite Reiterzeile, Sprung zur Einstellung wählt den Unterbereich', sub.chips >= 8 && sub.only === 'colors' && sub.jump === 'colors', JSON.stringify(sub));
+        check('Spieler im Bild antippen: nur dieses Foto freigestellt / mit Hintergrund (gespeichert)', sub.before && sub.btn && sub.after && sub.otherTab && sub.saved && sub.back, JSON.stringify(sub));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();
     });
