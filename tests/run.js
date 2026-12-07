@@ -1659,6 +1659,12 @@ async function makePhotos(browser) {
             openTabFromLink('ergebnis'); o.tab = activeTab; openTabFromLink('gibtsnicht'); o.tab2 = activeTab;
             return o; });
         check('Erinnerungen-Einstellungen: Auswahl je Gerät, Antippen öffnet Vorlage', push.boxes === 4 && push.days === 2 && push.defaults === 'ank,aufst,erg|so' && push.btn && push.on && push.tab === 'ergebnis' && push.tab2 === 'ergebnis', JSON.stringify(push));
+        const polish = await page.evaluate(() => {
+            switchTab('post'); const src = $('in-post-date'); src.value = 'Samstag, 12.12.2026'; syncDatePick(src);
+            const box = src.previousElementSibling;
+            return { copy: $('tabcopy-from-post').options.length, fmt: [...box.querySelectorAll('.dp-f option')].map(o => o.textContent).slice(0, 2).join('|'), head: $('editor-post').querySelector('h2')?.textContent.trim(), intro: document.querySelectorAll('#view-start .ic-go button').length };
+        });
+        check('Feinschliff: „Aus anderer Mannschaft“ gefüllt, Datumsformat zeigt das gewählte Datum, einheitliche Überschriften', polish.copy === 2 && polish.fmt.startsWith('Samstag, 12.12.|Sa, 12.12.') && /^📣 Ankündigung/.test(polish.head) && polish.intro === 4, JSON.stringify(polish));
         check('Spieler des Spiels als Umfrage: 2–4 Spieler, Sticker-Fläche nur in der Vorschau, Beitragstext', poll.cards === 3 && poll.feedCards === 3 && poll.single && poll.hint && !poll.hintInExport && /🗳️/.test(poll.cap) && poll.saved && poll.back, JSON.stringify(poll));
         check('Aussehen: Unterbereiche als zweite Reiterzeile, Sprung zur Einstellung wählt den Unterbereich', sub.chips >= 8 && sub.only === 'colors' && sub.jump === 'colors', JSON.stringify(sub));
         check('Spieler im Bild antippen: nur dieses Foto freigestellt / mit Hintergrund (gespeichert)', sub.before && sub.btn && sub.after && sub.otherTab && sub.saved && sub.back, JSON.stringify(sub));
