@@ -1594,6 +1594,20 @@ async function makePhotos(browser) {
             o.saved = collectSlotData().inputs?.['in-potm-mode'] === 'poll';
             setVal('in-potm-mode', 'single'); updateAllViews(); o.back = getComputedStyle($('out-potm-img')).display !== 'none' && getComputedStyle($('potm-poll-box')).display === 'none';
             return o; });
+        const grid = await page.evaluate(async () => {
+            try { localStorage.removeItem('matchshot-grid'); } catch (e) {}
+            switchTab('post'); updateAllViews();
+            const c = await renderElementToCanvas(currentFeedTemplate('post')); const th = feedThumb(c); freeCanvas(c);
+            const o = { jpeg: /^data:image\/jpeg/.test(th || '') };
+            rememberFeedShot(th, 'ergebnis'); rememberFeedShot(th, 'kader'); rememberFeedShot(th, 'kader');   // 2. Mal „kader“ kurz danach ersetzt den alten Eintrag
+            o.count = gridHistory().length;
+            openShareSheet(); o.btn = !!$('share-card').querySelector('.share-grid-btn');
+            openGridPreview(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 50)));
+            o.tiles = $('share-card').querySelectorAll('.ig-tile').length; o.imgs = $('share-card').querySelectorAll('.ig-tile img').length;
+            o.live = !!$('ig-live')?.shadowRoot?.querySelector('.post-template'); o.liveNoId = !$('ig-live')?.shadowRoot?.querySelector('[id]');
+            closeShareSheet(); try { localStorage.removeItem('matchshot-grid'); } catch (e) {}
+            return o; });
+        check('Profil-Vorschau: aktueller Beitrag + geteilte Beiträge im 3×3-Raster (3:4)', grid.jpeg && grid.count === 2 && grid.btn && grid.tiles === 9 && grid.imgs === 2 && grid.live && grid.liveNoId, JSON.stringify(grid));
         check('Spieler des Spiels als Umfrage: 2–4 Spieler, Sticker-Fläche nur in der Vorschau, Beitragstext', poll.cards === 3 && poll.feedCards === 3 && poll.single && poll.hint && !poll.hintInExport && /🗳️/.test(poll.cap) && poll.saved && poll.back, JSON.stringify(poll));
         check('Aussehen: Unterbereiche als zweite Reiterzeile, Sprung zur Einstellung wählt den Unterbereich', sub.chips >= 8 && sub.only === 'colors' && sub.jump === 'colors', JSON.stringify(sub));
         check('Spieler im Bild antippen: nur dieses Foto freigestellt / mit Hintergrund (gespeichert)', sub.before && sub.btn && sub.after && sub.otherTab && sub.saved && sub.back, JSON.stringify(sub));
