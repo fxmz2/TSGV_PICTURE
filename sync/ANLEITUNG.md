@@ -29,6 +29,7 @@ Im Worker `matchshot-sync` → **Settings** (Einstellungen):
    - Bucket: `matchshot-sync`
    - Speichern.
 2. **Triggers** → **Cron Triggers** → **Add**: `17 3 * * 1` (räumt jeden Montag früh auf).
+   Und einen zweiten: `2 * * * *` (verschickt stündlich die 🔔 Erinnerungen, falls gerade eine fällig ist).
 3. *(Optional)* **Variables**: Die Standardwerte stehen schon im Programm. Ändern nur bei Bedarf:
    - `QUOTA_MB` = Speicher je Verein in MB (Standard 600)
    - `MAX_SPACES` = Sync-Bereiche je Verein (Standard 3)
@@ -58,3 +59,16 @@ Dann Bescheid geben – danach testen wir mit zwei Handys in der Testversion.
 - **Update des Programms:** Wenn sich `sync/worker.js` ändert, den Inhalt wie in Schritt 2.3 erneut einfügen → Deploy.
 - **Rechtliches:** Die Datenschutzerklärung (Abschnitt 5b) ist ergänzt. Für die Spielerdaten handelst du im Auftrag des Vereins –
   vor dem Start für Kunden bitte einmal prüfen lassen, ob ihr dafür einen Vertrag zur Auftragsverarbeitung (AVV) mit den Vereinen braucht.
+
+## Erinnerungen aufs Handy (ab App-Version 27.9) – einmalig nachrüsten
+
+Der Sync-Server verschickt auch die 🔔 Erinnerungen. Dafür einmal:
+
+1. Worker `matchshot-sync` → **Edit code** → Inhalt von `sync/worker.js` neu einfügen → **Deploy**.
+2. **Settings** → **Triggers** → **Cron Triggers** → **Add**: `2 * * * *` → Speichern. (Der Montags-Trigger `17 3 * * 1` bleibt.)
+3. Prüfen: **https://sync.match-shot.de/v1/push/key** öffnen → es erscheint `{"key":"B…"}` (der Schlüssel wird beim ersten Aufruf erzeugt und in R2 unter `push/vapid.json` gespeichert – **diese Datei nie löschen**, sonst müssen alle Geräte die Erinnerungen neu einschalten).
+4. *(Optional)* Variable `PUSH_CONTACT` = `mailto:info@match-shot.de` (Kontakt für die Mitteilungsdienste; Standard ist die Webseite).
+
+Gut zu wissen: Erinnerungen gehen für **alle** Pakete (Basis und Advanced), solange der Code gültig ist. Gespeichert wird je Handy nur die
+Empfangsadresse und die Auswahl (Ordner `push/subs/<Vereins-Hash>/`), keine Namen. Abgemeldete Handys räumt der Server selbst auf.
+

@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 26.8</title>
+    <title>Match-Shot – Grafiken für Vereine 28.0</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1270,6 +1270,458 @@
             .post-template.fmt-45 { margin-bottom: -135px; }
             .tab-btn { min-width: 68px; padding: 6px 8px; }
         }
+
+        /* =========================================================
+           NEUER LOOK (ab 27.0) – nur die Bedienoberfläche, nie die Vorlagen.
+           Farben als Tokens; hell/dunkel automatisch nach Geräte-Einstellung.
+           ========================================================= */
+        :root {
+            --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --ui-bg: #f2f4f8; --ui-surface: #ffffff; --ui-surface-2: #f4f6fa; --ui-line: #e2e7ef; --ui-line-2: #d3dae6;
+            --ui-text: #101828; --ui-muted: #5d6b82; --ui-acc: #1f5cf0; --ui-acc-ink: #ffffff; --ui-acc-soft: rgba(31, 92, 240, 0.09);
+            --ui-acc2: #f07a3e; --ui-danger: #d92d4b; --ui-danger-soft: #fdecef; --ui-ok: #12a26b;
+            --ui-radius: 14px; --ui-radius-sm: 10px;
+            --ui-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 2px 10px rgba(16, 24, 40, 0.05);
+            --ui-head: #0b1220;
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --ui-bg: #0b1220; --ui-surface: #121b2e; --ui-surface-2: #18233a; --ui-line: rgba(255,255,255,0.09); --ui-line-2: rgba(255,255,255,0.16);
+                --ui-text: #eaf0fb; --ui-muted: #93a2bf; --ui-acc: #4f8bff; --ui-acc-ink: #ffffff; --ui-acc-soft: rgba(79, 139, 255, 0.16);
+                --ui-danger: #ff6b81; --ui-danger-soft: rgba(255, 107, 129, 0.12); --ui-ok: #34d399;
+                --ui-shadow: 0 1px 2px rgba(0,0,0,0.3);
+                --ui-head: #070c16;
+                color-scheme: dark;
+            }
+        }
+        body { font-family: var(--ui-font); background-color: var(--ui-bg); color: var(--ui-text); }
+        button, input, select, textarea { font-family: var(--ui-font); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--ui-line-2); }
+
+        /* Kopfzeile: Logo · Wappen · Mannschaft · Rückgängig */
+        .app-header { background: var(--ui-head); min-height: 52px; padding: 6px 12px; gap: 10px; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .app-header .brand-name { font-size: 18px; }
+        .app-header .brand-club { margin-left: 0; }
+        .team-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; max-width: 46vw; height: 36px; padding: 0 12px 0 11px; border-radius: 999px;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .team-chip:active { transform: scale(0.97); }
+        .team-chip .tc-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex: none; }
+        .team-chip #team-chip-name { overflow: hidden; text-overflow: ellipsis; }
+        .team-chip svg { width: 14px; height: 14px; flex: none; opacity: 0.8; }
+        .team-menu { position: fixed; z-index: 9500; top: calc(56px + env(safe-area-inset-top)); right: 12px; min-width: 230px; background: var(--ui-surface); color: var(--ui-text);
+            border: 1px solid var(--ui-line); border-radius: 16px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+        .team-menu[hidden] { display: none; }
+        .team-menu small { display: block; padding: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ui-muted); }
+        .team-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; border: none; background: transparent; color: inherit;
+            font-size: 15px; font-weight: 600; padding: 12px; border-radius: 10px; cursor: pointer; text-align: left; }
+        .team-menu button.on { background: var(--ui-acc-soft); color: var(--ui-acc); font-weight: 800; }
+        .team-menu button.tm-edit { font-size: 13px; color: var(--ui-muted); border-top: 1px solid var(--ui-line); border-radius: 0 0 10px 10px; margin-top: 4px; }
+        .team-switch-container { display: none; }   /* ersetzt durch den Schalter in der Kopfzeile */
+        .undo-bar button { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; width: 36px; height: 36px; }
+        @media (max-width: 480px) { .app-header .brand-name { display: none; } }
+
+        /* Seitenleiste, Überschriften, Karten */
+        .sidebar { background: var(--ui-bg); box-shadow: none; border-right: 1px solid var(--ui-line); padding: 14px 14px 20px; }
+        .sidebar h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--ui-text); }
+        .help-btn { background: var(--ui-acc-soft); color: var(--ui-acc); width: 28px; height: 28px; font-size: 13px; }
+        .help-box { background: var(--ui-surface); border-color: var(--ui-line); color: var(--ui-text); border-radius: var(--ui-radius); }
+        .sect, .design-details, .sd-section { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+        .sect > summary { background: transparent; color: var(--ui-text); padding: 14px 16px; font-size: 16px; border-radius: var(--ui-radius); }
+        .sect[open] > summary { border-bottom-color: var(--ui-line); border-radius: var(--ui-radius) var(--ui-radius) 0 0; }
+        .sect > summary::after, .design-details > summary::after, .sd-section > summary::after { color: var(--ui-muted); }
+        .sect > summary small, .design-details > summary small { color: var(--ui-muted); }
+        .sect.sect-design > summary { background: transparent; color: var(--ui-text); }
+        .sect > .details-body { padding: 12px 14px 14px; }
+        .design-details > summary, .sd-section > summary { padding: 12px 14px; color: var(--ui-text); }
+        .sect-tools button { background: transparent; color: var(--ui-muted); border: 1px solid var(--ui-line); border-radius: 999px; padding: 6px 10px; font-size: 12px; }
+        label { color: var(--ui-text); font-size: 0.86rem; }
+        .hint { color: var(--ui-muted); font-size: 12px; }
+        .design-sub, .design-head { color: var(--ui-text); }
+
+        /* Eingabefelder */
+        input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="search"], input[type="email"], input[type="password"], select, textarea {
+            background-color: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-line-2); border-radius: var(--ui-radius-sm); min-height: 42px; padding: 8px 11px; font-size: 15px; }
+        textarea { min-height: 0; }
+        select { -webkit-appearance: none; appearance: none; padding-right: 32px; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8aa6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 11px center; background-size: 12px; }
+        /* Kompakte Auswahllisten in Zeilen mit mehreren Feldern: kleiner, damit der Text nicht abgeschnitten wird */
+        .row-2 select, .grid-2 select, [style*="grid-template-columns"] select, [style*="display:flex"] > select, [style*="display: flex"] > select,
+        .sd-meta select, .mass-sub select, .kal-edit-row select, .player-input-row select { font-size: 13.5px; padding-left: 9px; padding-right: 24px; background-position: right 8px center; }
+        /* Daten-Listen: Mannschaft, Position, Nr. und Spitzname in eigener Zeile über die volle Breite */
+        .sd-item { flex-wrap: wrap; font-size: 13px; padding: 8px 0; border-bottom-color: var(--ui-line); }
+        .sd-item > .sd-meta { flex: 1 1 100%; display: grid; grid-template-columns: 1.35fr 1fr 56px; gap: 6px; margin: 2px 0 2px; }
+        .sd-item > .sd-meta > .consent-btn { grid-column: 1 / -1; }
+        .sd-item > .sd-meta select, .sd-item > .sd-meta input { max-width: none; width: 100%; min-height: 38px; font-size: 14px; padding: 6px 10px; border-radius: 10px;
+            border: 1px solid var(--ui-line-2); background-color: var(--ui-surface); color: var(--ui-text); }
+        .sd-item > .sd-meta select { padding-right: 24px; background-position: right 8px center; background-repeat: no-repeat; background-size: 11px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8aa6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+        .sd-item > .sd-meta input { text-align: center; }
+        .sd-item > .sd-meta input.sd-nick { grid-column: 1 / -1; text-align: left; }
+        .sd-item > .sd-meta select:only-of-type { grid-column: 1 / -1; }
+        .sd-name small { color: var(--ui-muted); }
+        /* Dateiauswahl: Text gut lesbar, Knopf im neuen Stil */
+        input[type="file"] { background: var(--ui-surface); color: var(--ui-text); border: 1px dashed var(--ui-line-2); border-radius: var(--ui-radius-sm); padding: 7px; font-size: 13px; }
+        input[type="file"]::file-selector-button { background: var(--ui-acc); color: var(--ui-acc-ink); border: none; border-radius: 8px; padding: 8px 12px; margin-right: 10px; font-weight: 700; cursor: pointer; }
+        input[type="file"]::-webkit-file-upload-button { background: var(--ui-acc); color: var(--ui-acc-ink); border: none; border-radius: 8px; padding: 8px 12px; margin-right: 10px; font-weight: 700; cursor: pointer; }
+        /* „Alle auf einmal bearbeiten“: Nr. · Mannschaft · Position nebeneinander, Spitzname darunter – nichts abgeschnitten */
+        .mass-row { border-bottom-color: var(--ui-line); }
+        .mass-sub { display: grid; grid-template-columns: 1fr 56px; gap: 6px; }
+        .mass-sub select:nth-of-type(1) { grid-row: 1; grid-column: 1; }
+        .mass-sub .mass-nr { width: auto; grid-row: 1; grid-column: 2; }
+        .mass-sub select:nth-of-type(2) { grid-row: 2; grid-column: 1 / -1; }
+        .mass-sub .mass-nick { grid-column: 1 / -1; }
+        .mass-sub select, .mass-sub input, .mass-bulk select { min-height: 38px; font-size: 14px; padding: 6px 9px; border-radius: 10px; border: 1px solid var(--ui-line-2);
+            background-color: var(--ui-surface); color: var(--ui-text); min-width: 0; }
+        .mass-sub select, .mass-bulk select { padding-right: 24px; background-repeat: no-repeat; background-size: 11px; background-position: right 8px center;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8aa6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+        .mass-bulk { display: grid; grid-template-columns: 1fr; gap: 6px; background: var(--ui-surface-2); border-radius: 12px; padding: 8px; }
+        .mass-bulk > span, .mass-bulk > label, .mass-bulk > button { grid-column: 1 / -1; }
+        .mass-bulk select { flex: none; }
+        select[id^="in-sponsor-cols-"] { font-size: 13.5px; padding-left: 9px; padding-right: 24px; background-position: right 8px center; min-width: 104px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ui-acc); box-shadow: 0 0 0 3px var(--ui-acc-soft); }
+        input[type="color"] { border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-line-2); background: var(--ui-surface); height: 42px; }
+        input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--ui-acc); }
+        input:disabled, select:disabled { opacity: 0.6; }
+
+        /* Knöpfe */
+        .copy-action-btn { background: var(--ui-acc); color: var(--ui-acc-ink); border-radius: var(--ui-radius-sm); padding: 11px 12px; font-size: 13px; }
+        .sd-btn { background: var(--ui-surface-2); color: var(--ui-text); border-radius: 8px; padding: 7px 9px; }
+        .sd-btn.danger { background: var(--ui-danger-soft); }
+        .license-submit { background: var(--ui-acc); border-radius: 12px; }
+        .wz-nav .wz-back { background: var(--ui-surface-2); color: var(--ui-text); border-radius: 12px; }
+        .copy-action-btn.secondary-action { background: var(--ui-surface-2); color: var(--ui-text); border: 1px solid var(--ui-line-2); }
+        .copy-action-btn.clear-tab-btn { background: transparent !important; color: var(--ui-danger) !important; border: 1px dashed var(--ui-line-2) !important; border-radius: var(--ui-radius-sm); }
+        .copy-action-btn[style*="#2a9d8f"] { background: var(--ui-acc) !important; }   /* frühere türkise Aktions-Knöpfe → Markenfarbe */
+        .modal-actions button { border-radius: 12px; padding: 13px; }
+        .modal-actions .primary { background: var(--ui-acc); color: var(--ui-acc-ink); }
+        .modal-actions .secondary { background: var(--ui-surface-2); color: var(--ui-text); }
+        .download-btn { background-color: var(--ui-acc2); border-radius: 12px; padding: 13px 10px; font-size: 14px; font-weight: 800; }
+        .btn-action-group .video-btn { background: var(--ui-acc); }
+        .btn-action-group .refresh-btn { background: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-line-2); flex: 0 0 52px; }
+
+        /* Start: Karten und Kacheln */
+        .create-tile { background: var(--ui-surface); border: 1px solid var(--ui-line); color: var(--ui-text); border-radius: 16px; padding: 14px 4px 12px; gap: 6px; font-size: 12.5px; box-shadow: var(--ui-shadow); }
+        .create-tile:active { background: var(--ui-acc-soft); }
+        .club-card { background: var(--ui-surface); border-color: var(--ui-line); border-radius: var(--ui-radius); }
+        .club-card-code { color: var(--ui-muted); }
+        .club-card-btn { background: var(--ui-surface-2); color: var(--ui-text); border-color: var(--ui-line-2); border-radius: 999px; padding: 7px 11px; }
+        .notice-card { border-radius: var(--ui-radius); }
+
+        /* Untere Leiste */
+        .bottom-bar { background: var(--ui-surface); background: color-mix(in srgb, var(--ui-surface) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+            border-top: 1px solid var(--ui-line); box-shadow: none; }
+        .tab-btn { color: var(--ui-muted); border-radius: 12px; min-width: 72px; }
+        .tab-btn:hover { background: var(--ui-surface-2); }
+        .tab-btn.active { background: var(--ui-acc-soft); color: var(--ui-acc); box-shadow: none; }
+        .mobile-toggle-btn { background-color: var(--ui-acc); border-radius: 14px; padding: 14px; font-size: 15px; }
+
+        /* Vorschau-Bereich (die Vorlagen selbst bleiben unverändert) */
+        .preview-area { background: var(--ui-bg); }
+
+        /* Hinweise (Toast) unten über der Leiste – nie über Eingabefeldern */
+        .toast { bottom: calc(132px + env(safe-area-inset-bottom)); background: var(--ui-head); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 11px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+
+        /* Dunkelmodus: helle Kästen der Bedienelemente anpassen (Vorlagen, Startseite und Spielfeld-Werkzeuge bleiben unverändert) */
+        @media (prefers-color-scheme: dark) {
+            :root .scrollable-controls-box, :root .bg-thumb.add, :root .layout-chip, :root .ex-count, :root .sponsor-checkbox-list, :root .match-info, :root .match-info button, :root .kal-edit-row, :root .eck-toolbar button, :root .eck-pad button, :root .eck-var-chip, :root .sd-count, :root .sd-meta select, :root .sd-meta input, :root .sd-group-head, :root .tf-zone, :root .tf-chip, :root .tf-views button, :root .tf-list, :root .tf-ozone, :root .tf-oitem button, :root .erg-mode-btns button, :root .style-chip, :root .style-del, :root .wz-nav .wz-back, :root .wz-start-grid button, :root .reset-row .reset-show, :root .role-intro, :root .role-hint .rh-show, :root .el-edit, :root .ee-mini, :root .ee-actions button, :root .cr-modes button, :root .cr-new, :root .lock-all-btn, :root .score-pick button, :root .score-free-btn, :root .title-pick input:disabled, :root .sync-info, :root .sync-scope, :root .sync-conf, :root .vo-fmt button, :root .vo-item, :root .kader-chip, :root .kp-count, :root .kp-quick button, :root .kp-group, :root .pack-quick button, :root .pack-link, :root .mass-tools button, :root .mass-bulk button, :root .mass-bulk, :root .mass-sub select, :root .mass-sub input, :root .mass-card .modal-actions, :root .ct-item, :root .secondary-action { background-color: var(--ui-surface-2) !important; color: var(--ui-text) !important; border-color: var(--ui-line-2) !important; }
+            :root .layout-chip small, :root .tf-zone-head, :root .tf-chip.staff, :root .tf-fold, :root .design-head, :root .design-sub, :root .wz-count, :root .role-hint, :root .ee-row > label, :root .el-edit .hint, :root .sync-status, :root .vo-num, :root .pack-progress { color: var(--ui-muted) !important; }
+            :root .layout-chip.active, :root .sd-btn.active, :root .lock-all-btn.on, :root .ee-mini.on, :root .cr-modes button.on, :root .vo-join.on, :root .vo-qrow button.on, :root .kp-row.on, :root .style-chip.own, :root .tf-zone.over, :root .tf-zone[data-zone="pool"], :root .vo-item.dragging, :root .kp-count.full { background-color: var(--ui-acc-soft) !important; color: var(--ui-text) !important; border-color: var(--ui-acc) !important; }
+            :root .mass-name.bad, :root .mass-undel, :root .sd-btn.danger { background-color: var(--ui-danger-soft) !important; color: var(--ui-text) !important; }
+            :root .notice-card.info { background: rgba(79,139,255,0.1); border-color: rgba(79,139,255,0.35); color: var(--ui-text); }
+            :root .notice-card.warn { background: rgba(240,163,94,0.12); border-color: rgba(240,163,94,0.4); color: var(--ui-text); }
+            :root .pack-results a { color: var(--ui-acc); }
+            :root .license-card { background: var(--ui-surface); color: var(--ui-text); }
+            :root .license-card p, :root .license-card .hint { color: var(--ui-muted); }
+            :root .preview-area [style*="color: #333"] { color: var(--ui-text) !important; }
+        }
+
+        /* =========================================================
+           SCHRITT 2 (ab 27.2): Bearbeiten mit Live-Vorschau
+           ========================================================= */
+        .split-bar, .split-actions, .split-handle { display: none; }
+        /* Trennlinie zwischen Vorschau und Menü: ziehen = Größe ändern, Knopf = Vorschau aus-/einblenden */
+        .split-handle { order: -1; flex: 0 0 auto; align-items: center; justify-content: center; position: relative; height: 26px; background: var(--ui-bg);
+            border-bottom: 1px solid var(--ui-line); cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .split-handle .sh-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--ui-line-2); }
+        .split-handle.dragging .sh-grip { background: var(--ui-acc); }
+        .split-handle .sh-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-muted);
+            font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+        @media (max-width: 850px) {
+            /* Handy: Vorschau oben (immer sichtbar), Eingaben darunter */
+            body.split:not(.show-preview) .main-content { flex-direction: column; }
+            body.split:not(.show-preview) .preview-area { order: -1; display: block; flex: 0 0 auto; height: var(--split-h, 34dvh); min-height: 120px; width: 100%; padding: 10px 0 8px; overflow: hidden;
+                position: relative; gap: 0; cursor: zoom-in; border-bottom: 1px solid var(--ui-line);
+                background: radial-gradient(circle at 50% 42%, var(--ui-surface-2), var(--ui-bg) 72%); }
+            body.split:not(.show-preview) .preview-area > :not(.template-container):not(#split-bar) { display: none !important; }
+            body.split:not(.show-preview) .preview-area .template-container.active { height: 100%; justify-content: flex-start; }
+            body.split:not(.show-preview) .preview-area .template-container.active > :not(.preview-wrapper) { display: none !important; }
+            body.split:not(.show-preview) .preview-area .preview-wrapper { display: none !important; margin: 0; }
+            body.split:not(.show-preview) .preview-area .preview-wrapper.split-on { display: flex !important; justify-content: flex-start; overflow: hidden; }
+            body.split:not(.show-preview) .preview-area .preview-wrapper.split-on > :not(.post-template):not(.story-template) { display: none !important; }
+            body.split:not(.show-preview) .preview-area .post-template, body.split:not(.show-preview) .preview-area .story-template {
+                transform: scale(var(--split-scale, 0.5)) !important; transform-origin: top center; margin-bottom: 0 !important; pointer-events: none; flex-shrink: 0 !important;
+                box-shadow: 0 14px 34px rgba(0,0,0,0.35); border-radius: 4px; }
+            body.split:not(.show-preview) .sidebar { flex: 1 1 auto; min-height: 0; height: auto; padding-top: 10px; }
+            body.split:not(.show-preview) .sidebar h2 { font-size: 18px; margin: 2px 0 8px; }
+            body.split:not(.show-preview) .sidebar .sect-tools { display: none; }   /* Platz sparen: Bereiche einzeln auf- und zuklappen */
+            body.split:not(.show-preview) .split-bar { display: flex; flex-direction: column; align-items: stretch; position: absolute; top: 10px; right: 8px; z-index: 5; gap: 6px; cursor: default; width: 66px; }
+            body.split:not(.show-preview) #mobile-toggle { display: none; }
+            body.split:not(.show-preview) .split-handle { display: flex; }
+            body.split.split-collapsed:not(.show-preview) .preview-area { display: none; }
+            body.split:not(.show-preview) .split-actions { display: flex; }
+        }
+        @media (max-width: 850px) and (max-height: 560px) {
+            /* Tastatur offen (wenig Höhe): Vorschau ausblenden, damit das Eingabefeld sichtbar bleibt */
+            body.split:not(.show-preview) .preview-area { display: none; }
+        }
+        .split-bar .seg { display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--ui-surface) 85%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            border: 1px solid var(--ui-line); border-radius: 12px; padding: 3px; }
+        .split-bar .seg button, .split-bar .split-big { border: none; background: transparent; color: var(--ui-muted); font-size: 11px; font-weight: 700; padding: 7px 4px; border-radius: 9px; cursor: pointer; }
+        .split-bar .seg button.on { background: var(--ui-acc); color: #fff; }
+        .split-bar .split-big { background: color-mix(in srgb, var(--ui-surface) 85%, transparent); border: 1px solid var(--ui-line); color: var(--ui-text); font-size: 15px; padding: 5px 10px; }
+        .split-actions { gap: 8px; width: calc(100% - 24px); }
+        .split-actions button { border: none; border-radius: 14px; padding: 14px 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .split-actions .sa-big { flex: 0 0 auto; background: var(--ui-surface-2); color: var(--ui-text); border: 1px solid var(--ui-line-2); }
+        .split-actions .sa-share { flex: 1; background: var(--ui-acc2); color: #fff; box-shadow: 0 8px 20px rgba(240,122,62,0.35); }
+
+        /* Auswahl als Knöpfe (z. B. Heim / Auswärts) */
+        .seg-pick { display: flex; gap: 8px; }
+        .seg-pick button { flex: 1; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); font-size: 14px; font-weight: 700; cursor: pointer; }
+        .seg-pick button.on { border-color: var(--ui-acc); background: var(--ui-acc-soft); color: var(--ui-acc); }
+        select.seg-hidden { display: none; }
+
+        /* Gegner als Wappen antippen */
+        .opp-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .opp-chips::-webkit-scrollbar { display: none; }
+        .opp-chip { flex: 0 0 auto; width: 70px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: transparent; color: var(--ui-muted);
+            font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; }
+        .opp-chip img { width: 54px; height: 54px; object-fit: contain; padding: 6px; border-radius: 16px; background: var(--ui-surface); border: 1.5px solid var(--ui-line-2); box-sizing: border-box; }
+        .opp-chip span { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .opp-chip.on { color: var(--ui-text); }
+        .opp-chip.on img { border-color: var(--ui-acc); background: var(--ui-acc-soft); box-shadow: 0 0 0 3px var(--ui-acc-soft); }
+        .opp-search { margin-bottom: 6px; }
+        .opp-more { font-size: 12px; color: var(--ui-acc); background: none; border: none; padding: 2px 0; cursor: pointer; font-weight: 700; }
+
+        /* Teilen-Fenster „Fertig!“ */
+        .share-sheet { position: fixed; inset: 0; z-index: 9600; background: rgba(5,10,20,0.55); display: flex; align-items: flex-end; justify-content: center; }
+        .share-sheet[hidden] { display: none; }
+        .share-card { width: 100%; max-width: 520px; background: var(--ui-surface); color: var(--ui-text); border-radius: 24px 24px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+            box-shadow: 0 -16px 40px rgba(0,0,0,0.35); max-height: 85dvh; overflow-y: auto; }
+        @media (min-width: 851px) { .share-sheet { align-items: center; } .share-card { border-radius: 24px; } }
+        .share-card .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--ui-line-2); margin: 0 auto 12px; }
+        .share-card h3 { margin: 0 0 2px; font-size: 21px; }
+        .share-card > p { margin: 0 0 14px; color: var(--ui-muted); font-size: 13px; }
+        .share-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .share-opt { text-align: left; border: 1.5px solid var(--ui-line-2); background: var(--ui-surface-2); color: var(--ui-text); border-radius: 16px; padding: 12px; cursor: pointer; font-size: 14px; font-weight: 800; }
+        .share-opt small { display: block; color: var(--ui-muted); font-weight: 600; font-size: 12px; margin-top: 3px; }
+        .share-opt.video { border-style: dashed; }
+        .share-cap { background: var(--ui-surface-2); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: var(--ui-muted); margin-bottom: 10px; white-space: pre-line; max-height: 96px; overflow: hidden; }
+        .share-cap b { color: var(--ui-text); }
+        .share-row { display: flex; gap: 8px; }
+        .share-row button { flex: 1; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .share-row .sr-copy { background: var(--ui-acc); color: #fff; }
+        .share-row .sr-close { background: var(--ui-surface-2); color: var(--ui-text); flex: 0 0 auto; }
+        .intro-card { text-align: center; max-width: 440px; margin: 48px auto 0; padding: 34px 30px 30px !important; background: var(--ui-surface, #fff); color: var(--ui-text, #222); border: 1px solid var(--ui-line, #e5e7eb); border-radius: 24px; box-shadow: 0 12px 40px rgba(15,23,42,0.08); }
+        .intro-card .ic-ico { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+        .intro-card h1 { margin: 0 0 8px; font-size: 26px; color: var(--ui-text, #222); }
+        .intro-card p { line-height: 1.5; color: var(--ui-muted, #555); margin: 0 0 14px; font-size: 14.5px; }
+        .intro-card .ic-note { font-size: 13px; background: var(--ui-surface-2, #f3f4f6); border-radius: 12px; padding: 10px 12px; margin: 0; }
+        .ic-steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; text-align: left; }
+        .ic-steps li { display: flex; gap: 10px; align-items: center; background: var(--ui-surface-2, #f3f4f6); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+        .ic-steps li > b { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ui-acc, #2563eb); color: #fff; font-size: 13px; }
+        .ic-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .ic-go button { border: 1.5px solid var(--ui-line-2, #d1d5db); background: var(--ui-surface, #fff); color: var(--ui-text, #222); border-radius: 14px; padding: 11px 8px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .ic-go button:hover { border-color: var(--ui-acc, #2563eb); color: var(--ui-acc, #2563eb); }
+        .push-list { display: grid; gap: 6px; margin: 4px 0 10px; }
+        .push-list label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--ui-line-2); border-radius: 12px; background: var(--ui-surface-2); font-weight: 700; font-size: 14px; cursor: pointer; }
+        .push-list label input { width: 20px; height: 20px; margin: 0; accent-color: var(--ui-acc); flex: 0 0 20px; }
+        .push-list label small { display: block; color: var(--ui-muted); font-weight: 600; font-size: 12px; }
+        .push-days { display: flex; gap: 6px; align-items: center; margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+        .push-days label { margin: 0; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--ui-line-2); cursor: pointer; }
+        .push-days label:has(input:checked) { border-color: var(--ui-acc); background: var(--ui-acc-soft); color: var(--ui-acc); }
+        .push-days input { margin: 0; accent-color: var(--ui-acc); }
+        .push-state { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 10px; background: var(--ui-surface-2); }
+        .push-state.on { background: rgba(34,197,94,0.14); color: #15803d; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .push-state.on { color: #4ade80; } }
+        .push-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .push-btns button { margin: 0 !important; }
+        .share-grid-btn { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 11px 12px; border: 1.5px solid var(--ui-line-2); border-radius: 14px; background: transparent; color: var(--ui-text); font-size: 14px; font-weight: 800; cursor: pointer; text-align: left; }
+        .share-grid-btn b { margin-left: auto; color: var(--ui-muted); font-size: 18px; }
+        .share-grid-btn .sg-ico { width: 20px; height: 20px; flex: 0 0 20px; color: var(--ui-acc); }
+        .ig-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+        .ig-head img, .ig-head .ig-ph { width: 54px; height: 54px; border-radius: 50%; object-fit: contain; background: var(--ui-surface-2); box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px #e1306c; display: grid; place-items: center; font-size: 24px; flex: 0 0 54px; }
+        .ig-head b { display: block; font-size: 15px; }
+        .ig-head small { color: var(--ui-muted); font-size: 12px; font-weight: 600; }
+        .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -16px 12px; background: var(--ui-surface); }
+        .ig-tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--ui-surface-2); }
+        .ig-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ig-tile.ig-empty { background: repeating-linear-gradient(135deg, var(--ui-surface-2) 0 8px, transparent 8px 16px); opacity: 0.6; }
+        .ig-shadow { position: absolute; inset: 0; }
+        .ig-tile.ig-live::after { content: ""; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 3px var(--ui-acc); pointer-events: none; }
+        .ig-badge { position: absolute; z-index: 2; top: 6px; left: 6px; background: var(--ui-acc); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.5px; }
+        .ig-note { margin: 0 0 12px; font-size: 12.5px; color: var(--ui-muted); line-height: 1.45; }
+
+        /* Inhalte leeren: unauffällig am Ende des Inhalts statt ganz oben */
+        .clear-tab-btn.at-end { margin: 6px 0 0 !important; }
+
+        /* =========================================================
+           SCHRITT 3 (ab 27.3): Startseite und PC-Ansicht
+           ========================================================= */
+        .home-next { border-radius: 20px; padding: 16px; margin: 4px 0 14px; color: #fff; background: linear-gradient(135deg, #1f5cf0, #6a3df0); box-shadow: 0 12px 28px rgba(31,92,240,0.3); }
+        .home-next .hn-k { font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; opacity: 0.9; }
+        .home-next .hn-m { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; font-weight: 800; font-size: 17px; line-height: 1.2; }
+        .home-next .hn-m img { width: 40px; height: 40px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        .home-next .hn-m .hn-vs { opacity: 0.7; font-size: 13px; flex: none; }
+        .home-next .hn-m .hn-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .home-next .hn-d { font-size: 13px; opacity: 0.92; margin-bottom: 12px; }
+        .home-next .hn-b { display: flex; gap: 8px; }
+        .home-next .hn-b button { flex: 1; border: none; border-radius: 12px; padding: 10px 4px; font-weight: 800; font-size: 13px; cursor: pointer; background: rgba(255,255,255,0.18); color: #fff; }
+        .home-next .hn-b button:first-child { background: #fff; color: #1f3bb3; }
+        .home-next.empty { background: var(--ui-surface); color: var(--ui-text); border: 1px dashed var(--ui-line-2); box-shadow: none; }
+        .home-next.empty .hn-b button { background: var(--ui-acc); color: #fff; }
+        .home-setup { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: var(--ui-shadow); }
+        .home-setup .hs-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+        .home-setup .hs-head button { border: none; background: none; color: var(--ui-muted); font-size: 12px; cursor: pointer; }
+        .home-setup .hs-bar { height: 6px; border-radius: 3px; background: var(--ui-surface-2); margin: 10px 0 8px; overflow: hidden; }
+        .home-setup .hs-bar i { display: block; height: 100%; background: var(--ui-ok); border-radius: 3px; }
+        .home-setup .hs-item { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: none; color: var(--ui-text); padding: 8px 2px; font-size: 14px; text-align: left; cursor: pointer; border-top: 1px solid var(--ui-line); }
+        .home-setup .hs-item .hs-ok { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; background: var(--ui-surface-2); color: var(--ui-muted); }
+        .home-setup .hs-item.done { color: var(--ui-muted); text-decoration: line-through; cursor: default; }
+        .home-setup .hs-item.done .hs-ok { background: var(--ui-ok); color: #fff; }
+        .home-setup .hs-item .hs-go { margin-left: auto; color: var(--ui-acc); font-weight: 700; font-size: 13px; white-space: nowrap; }
+        body:not([data-tab="start"]) #home-next { display: none; }
+        body[data-tab="start"] #mobile-toggle, body[data-tab="stammdaten"] #mobile-toggle { display: none; }   /* dort gibt es keine Grafik zum Ansehen */
+        .notice-actions .primary { background: var(--ui-acc); color: #fff; border-radius: 10px; }
+        .notice-actions .secondary { background: var(--ui-surface-2); color: var(--ui-text); border-radius: 10px; }
+        .home-recent { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; scrollbar-width: none; }
+        .home-recent::-webkit-scrollbar { display: none; }
+        .home-recent b { flex: none; align-self: center; font-size: 12px; color: var(--ui-muted); font-weight: 700; }
+        .home-recent button { flex: none; border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .create-grid { gap: 10px; }
+        .create-tile { padding: 6px 6px 9px; gap: 6px; overflow: hidden; }
+        .create-tile .ct-thumb { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--ui-surface-2); display: grid; place-items: center; }
+        .create-tile .ct-thumb > .post-template, .create-tile .ct-thumb > .story-template { position: absolute; left: 0; top: 0; transform-origin: top left; pointer-events: none; margin: 0 !important; }
+        .create-tile .ct-thumb .ct-ico { font-size: 28px; }
+        .create-tile .ct-label { display: flex; align-items: center; gap: 4px; justify-content: center; }
+        .create-tile.locked .ct-thumb::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: rgba(0,0,0,0.35); }
+        .home-help { text-align: center; margin: 18px 0 6px; }
+        .home-help button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .home-help small { display: block; color: var(--ui-muted); margin-top: 6px; font-size: 11.5px; }
+        .opp-empty { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--ui-surface-2); border: 1px dashed var(--ui-line-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--ui-muted); margin-bottom: 6px; }
+        .opp-empty button { border: none; background: var(--ui-acc); color: #fff; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+
+        /* PC / großes Tablet: Vorlagen links, Eingaben in der Mitte, Beitrag und Story nebeneinander */
+        @media (min-width: 1100px) {
+            /* Kein Raster-Layout auf <body>: das würde die Export-Kopie beeinflussen (Schutz-Test). Leiste links fest, Inhalt daneben. */
+            .bottom-bar { position: fixed; left: 0; top: calc(52px + env(safe-area-inset-top)); bottom: 0; width: 200px; box-sizing: border-box; z-index: 20; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 10px 8px; overflow-y: auto;
+                border-top: none; border-right: 1px solid var(--ui-line); background: var(--ui-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+            .bottom-bar .tabs { flex-direction: column; flex-wrap: nowrap; overflow: visible; padding: 0; gap: 2px; -webkit-mask-image: none !important; mask-image: none !important; }
+            .tabs > .tab-btn:first-child, .tabs > .tab-btn:last-child { margin: 0; }
+            .tab-btn { flex-direction: row; justify-content: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 9px 12px; font-size: 13.5px; border-radius: 10px; }
+            .tab-btn .tab-ico { font-size: 17px; width: 22px; text-align: center; }
+            .main-content { margin-left: 200px; min-height: 0; }
+            .sidebar { width: 370px; flex: none; }
+            .preview-area { padding-left: 16px; padding-right: 16px; }
+            .preview-area .template-container.active { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; padding-top: 6px; }
+            .preview-area .template-container.active > .preview-wrapper { width: auto; margin-bottom: 0; }
+            .preview-area .template-container.active > :not(.preview-wrapper) { flex-basis: 100%; }
+        }
+
+        /* Bereiche im Menü als Reiter: Inhalt · Aussehen · Text · Mehr – nur der gewählte Bereich ist sichtbar */
+        .sec-tabs { position: sticky; top: -14px; z-index: 6; display: flex; gap: 4px; margin: 0 -14px 12px; padding: 8px 14px; background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--ui-line); }
+        .sec-tabs button { flex: 1; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-muted); border-radius: 10px; padding: 9px 4px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .sec-tabs button.on { background: var(--ui-acc); color: #fff; }
+        .editor-section.has-sec-tabs > .sect-tools { display: none; }
+        .editor-section[data-sec="content"] > :is(.sec-design, .sec-caption, .sec-more),
+        .editor-section[data-sec="design"] > :is(.sec-content, .sec-caption, .sec-more),
+        .editor-section[data-sec="caption"] > :is(.sec-content, .sec-design, .sec-more),
+        .editor-section[data-sec="more"] > :is(.sec-content, .sec-design, .sec-caption) { display: none !important; }
+        .editor-section[data-sec="design"] > .sec-design > .design-head { display: none; }
+        /* Überschrift des gewählten Bereichs steht schon im Reiter – nicht doppelt zeigen (Bereich ist immer offen) */
+        .editor-section.has-sec-tabs > .sec-content > summary, .editor-section.has-sec-tabs > .sec-caption > summary,
+        .editor-section.has-sec-tabs > .sec-design > details.sect > summary, .editor-section.has-sec-tabs > details.sec-design > summary { display: none; }
+        .editor-section.has-sec-tabs > .sec-content > .details-body, .editor-section.has-sec-tabs > .sec-caption > .details-body { padding-top: 14px; }
+
+        /* =========================================================
+           KOMFORT (ab 27.5)
+           ========================================================= */
+        .tor-live { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .tor-live button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .tor-live button.us { background: var(--ui-acc); border-color: var(--ui-acc); color: #fff; flex: 1; }
+        .tor-live button.them { flex: 1; }
+        .min-now { margin-top: 6px; width: 100%; border: 1px dashed var(--ui-acc); background: var(--ui-acc-soft); color: var(--ui-acc); border-radius: 10px; padding: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .min-now[hidden] { display: none; }
+        .hn-prog { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+        .hn-prog button { border: none; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.16); color: #fff; }
+        .hn-prog button.done { background: #34d399; color: #062b1c; }
+        .action-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 9550; display: flex; align-items: center; gap: 10px;
+            width: max-content; max-width: calc(100% - 24px); background: var(--ui-head); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px 8px 8px 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); font-size: 13px; font-weight: 700; }
+        .action-bar[hidden] { display: none; }
+        .action-bar #ab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .set-search input { width: 100%; }
+        .action-bar button { border: none; border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+        .action-bar .ab-go { background: var(--ui-acc2); color: #fff; }
+        .action-bar .ab-x { background: transparent; color: rgba(255,255,255,0.7); padding: 8px; }
+        .save-state { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.75); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .save-state.busy { color: #fbbf24; }
+        @media (max-width: 480px) { .save-state .ss-t { display: none; } }
+        .sec-tabs .sec-find { flex: 0 0 auto; padding: 9px 10px; }
+        .set-search { position: relative; margin: -4px 0 12px; }
+        .set-search[hidden] { display: none; }
+        .set-search-res { margin-top: 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; overflow: hidden; }
+        .set-search-res button { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--ui-line); background: transparent; color: var(--ui-text); padding: 10px 12px; font-size: 14px; cursor: pointer; }
+        .set-search-res button small { color: var(--ui-muted); margin-left: 6px; }
+        .set-search-res button:last-child { border-bottom: none; }
+        .ctl-flash { outline: 3px solid var(--ui-acc2); outline-offset: 3px; border-radius: 10px; transition: outline-color 0.4s; }
+        .lineup-hist { display: flex; gap: 6px; margin-bottom: 12px; }
+        .lineup-hist select { flex: 1; }
+        .lineup-hist button { border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 10px; padding: 0 12px; font-weight: 700; cursor: pointer; }
+        .share-opt.both { grid-column: 1 / -1; background: var(--ui-acc-soft); border-color: var(--ui-acc); }
+
+        /* Unterbereiche (Layout, Stile, Farben …) als wischbare zweite Reiterzeile */
+        .sub-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .sub-tabs::-webkit-scrollbar { display: none; }
+        .sub-tabs.can-scroll { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 36px), transparent); }
+        .sub-tabs.can-scroll.at-end { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px); mask-image: linear-gradient(90deg, transparent 0, #000 12px); }
+        .sub-tabs button { flex: none; border: 1px solid var(--ui-line-2); background: var(--ui-surface); color: var(--ui-text); border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .sub-tabs button.on { background: var(--ui-text); color: var(--ui-bg); border-color: var(--ui-text); }
+        .has-sub-tabs > details.design-details.sub-off { display: none !important; }
+        .has-sub-tabs > details.design-details.sub-on > summary { display: none; }
+        .has-sub-tabs > details.design-details.sub-on { border: none; box-shadow: none; background: transparent; }
+        .has-sub-tabs > details.design-details.sub-on > .details-body { padding: 0; }
+
+        /* Spieler des Spiels: Umfrage-Modus (Instagram-Umfrage-Sticker in der Story) */
+        .potm-poll-wrap { display: none; width: 100%; text-align: center; }
+        .potm-poll-mode .potm-poll-wrap { display: block; }
+        .potm-poll-mode .potm-badge, .potm-poll-mode .potm-player-img, .potm-poll-mode .potm-player-name, .potm-poll-mode .potm-info { display: none !important; }
+        .potm-poll-q { margin: 0 auto 14px; max-width: 88%; line-height: 1.1; }
+        .potm-poll-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; padding: 0 14px; }
+        .potm-poll-card { width: calc(50% - 16px); max-width: 150px; display: flex; flex-direction: column; align-items: center; }
+        .potm-poll-grid.n3 .potm-poll-card { width: calc(33% - 10px); }
+        .potm-poll-img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background-color: var(--avatar-bg, #fff); border-radius: var(--avatar-radius, 50%);
+            border: var(--avatar-border, 3px solid var(--frame-color)); clip-path: var(--avatar-clip, none); box-shadow: var(--avatar-shadow, 0 2px 5px rgba(0,0,0,0.5)); box-sizing: border-box; }
+        .shape-free .potm-poll-img { object-fit: contain; object-position: center bottom; }
+        .potm-poll-name { margin-top: 6px; font-size: 12px; font-weight: bold; background: var(--box-bg, rgba(0,0,0,0.72)); color: var(--box-fg, #fff); padding: 3px 8px; border-radius: 5px; text-shadow: none; max-width: 100%; box-sizing: border-box; }
+        .potm-poll-name b { display: inline-block; min-width: 18px; margin-right: 4px; color: var(--jersey-color); }
+        .post-template .potm-poll-card { max-width: 108px; }
+        .post-template .potm-poll-grid.n4 { max-width: 260px; margin: 0 auto; }
+        .story-template .potm-poll-grid.n4 { max-width: 270px; margin: 0 auto; }
+        .story-template .potm-poll-grid.n4 .potm-poll-card { max-width: 116px; }
+        .post-template .potm-poll-q { font-size: 1.35rem !important; margin-bottom: 10px; }
+        .potm-poll-foot { margin-top: 12px; font-size: 13px; font-weight: bold; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+        .story-template .potm-poll-foot { display: none; }
+        .poll-sticker-hint { margin: 16px auto 0; width: 70%; padding: 14px 10px; border: 2px dashed rgba(255,255,255,0.75); border-radius: 18px; font-size: 13px; font-weight: bold; background: rgba(0,0,0,0.25); }
+        .potm-poll-controls { display: none; }
+        #editor-potm.poll-on .potm-poll-controls { display: block; }
+        #editor-potm.poll-on .potm-single-only { display: none; }
+        /* Fenster */
+        .modal-card, .busy-card { background: var(--ui-surface); color: var(--ui-text); border-radius: 20px; }
+        .modal-card p { color: var(--ui-muted); }
     </style>
 </head>
 <body>
@@ -1500,6 +1952,9 @@
         <img class="brand-logo" src="matchshot.png" alt="Match-Shot" onerror="this.hidden = true">
         <span class="brand-name">Match-<span class="brand-accent">Shot</span></span>
         <span class="brand-club" id="brand-club"><img id="brand-crest" class="brand-crest" alt="" hidden><span id="brand-club-name"></span></span>
+        <button type="button" id="team-chip" class="team-chip" onclick="toggleTeamMenu(event)" aria-haspopup="true" title="Mannschaft wechseln"><span class="tc-dot"></span><span id="team-chip-name">Mannschaft 1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div id="team-menu" class="team-menu" hidden></div>
+        <span id="save-state" class="save-state" title="Alles wird automatisch auf diesem Gerät gespeichert">✓ <span class="ss-t">Gespeichert</span></span>
         <div id="undo-bar" class="undo-bar">
             <button type="button" id="undo-btn" onclick="undoAction()" title="Rückgängig (Strg+Z)" disabled>↩️</button>
             <button type="button" id="redo-btn" onclick="redoAction()" title="Wiederholen (Strg+Y)" disabled>↪️</button>
@@ -1510,9 +1965,9 @@
         <!-- SIDEBAR -->
         <div class="sidebar">
             <div class="team-switch-container">
-                <button class="team-tab-btn active" id="btn-v1" onclick="switchVersion('v1')">Version 1</button>
-                <button class="team-tab-btn" id="btn-v2" onclick="switchVersion('v2')">Version 2</button>
-                <button class="team-tab-btn" id="btn-v3" onclick="switchVersion('v3')">Version 3</button>
+                <button class="team-tab-btn active" id="btn-v1" onclick="switchVersion('v1')">Mannschaft 1</button>
+                <button class="team-tab-btn" id="btn-v2" onclick="switchVersion('v2')">Mannschaft 2</button>
+                <button class="team-tab-btn" id="btn-v3" onclick="switchVersion('v3')">Mannschaft 3</button>
             </div>
 
             <!-- DEMO-MODUS / LIZENZ-HINWEIS -->
@@ -1560,6 +2015,10 @@
 
             <!-- EDITOR: STARTSEITE (GLOBAL) -->
             <div id="editor-start" class="editor-section active">
+                <!-- „Problem melden“ wird per Skript ans Ende gesetzt -->
+                <div id="home-next"></div>
+                <div id="home-setup"></div>
+                <div id="home-recent"></div>
                 <h2 style="font-size:1.3rem; margin-bottom:8px;">✨ Was möchtest du erstellen?</h2>
                 <div id="create-grid" class="create-grid"></div>
                 <h2 style="font-size:1.3rem; margin-bottom:12px;">⚙️ Einstellungen</h2>
@@ -1592,7 +2051,7 @@
                     <span class="hint">Entfernt einfarbige Ränder (z.B. weiße oder schwarze Ecken) um das Wappen. Das Original bleibt erhalten.</span>
                 </div>
 
-                <button type="button" class="copy-action-btn" style="background:#eef1f4; color:#222;" onclick="startWizard()">🧭 Einrichtungs-Assistent starten</button>
+                <button type="button" class="copy-action-btn secondary-action" onclick="startWizard()">🧭 Einrichtungs-Assistent starten</button>
 
                 <div class="control-group">
                     <label>Vereinsname auf den Grafiken</label>
@@ -1644,22 +2103,22 @@
                     </div>
                 </details>
 
-                <details class="sect">
-                    <summary>📋 Versionen / Mannschaften</summary>
+                <details class="sect" id="sect-teams">
+                    <summary>📋 Mannschaften</summary>
                     <div class="details-body">
 
                 <div class="control-group">
-                    <label>Namen der 3 Versionen / Mannschaften</label>
+                    <label>Namen der 3 Mannschaften</label>
                     <div class="version-name-grid">
-                        <input type="text" id="cfg-version-name-v1" maxlength="18" placeholder="Version 1" oninput="updateVersionNames()">
-                        <input type="text" id="cfg-version-name-v2" maxlength="18" placeholder="Version 2" oninput="updateVersionNames()">
-                        <input type="text" id="cfg-version-name-v3" maxlength="18" placeholder="Version 3" oninput="updateVersionNames()">
+                        <input type="text" id="cfg-version-name-v1" maxlength="18" placeholder="Mannschaft 1" oninput="updateVersionNames()">
+                        <input type="text" id="cfg-version-name-v2" maxlength="18" placeholder="Mannschaft 2" oninput="updateVersionNames()">
+                        <input type="text" id="cfg-version-name-v3" maxlength="18" placeholder="Mannschaft 3" oninput="updateVersionNames()">
                     </div>
                     <span class="hint">z.B. „1. Mannschaft“, „2. Mannschaft“, „A-Jugend“.</span>
                 </div>
 
                 <div class="control-group">
-                    <label>Zwischen Versionen kopieren</label>
+                    <label>Zwischen Mannschaften kopieren</label>
                     <div class="copy-grid">
                         <select id="copy-from"></select>
                         <span>➜</span>
@@ -1671,7 +2130,7 @@
                         <option value="content">Nur Inhalte (Aufstellung, Kader, Kalender, Texte, Eckbälle)</option>
                     </select>
                     <button type="button" class="copy-action-btn" style="margin-top:6px;" onclick="copyBetweenVersions()">📋 Kopieren</button>
-                    <span class="hint">Spieler, Gegner, Sponsoren und Hintergründe gelten sowieso für alle Versionen.</span>
+                    <span class="hint">Spieler, Gegner, Sponsoren und Hintergründe gelten sowieso für alle Mannschaften.</span>
                 </div>
                     </div>
                 </details>
@@ -1688,6 +2147,8 @@
                 <details class="sect" id="ui-settings">
                     <summary>👁️ Ansicht anpassen</summary>
                     <div class="details-body">
+                        <label><input type="checkbox" id="ui-sort-use" onchange="setSortByUse(this.checked)"> ⭐ Meistgenutzte Vorlagen nach vorne</label>
+                        <span class="hint" style="margin-bottom:10px;">Die Leiste ordnet sich nach euren meistgenutzten Vorlagen (Start und Daten bleiben vorne).</span>
                         <label>Sichtbare Reiter</label>
                         <div class="ui-tab-grid" id="ui-tabs"></div>
                         <label style="margin-top:10px;">Bereiche je Reiter</label>
@@ -1700,6 +2161,11 @@
                         </div>
                         <span class="hint">Ausgeblendete Reiter und Bereiche bleiben erhalten und lassen sich hier jederzeit wieder einblenden. Gilt für diesen Verein auf diesem Gerät.</span>
                     </div>
+                </details>
+
+                <details class="sect" id="sect-push" ontoggle="if (this.open) renderPushSettings()">
+                    <summary>🔔 Erinnerungen aufs Handy</summary>
+                    <div class="details-body" id="push-body"></div>
                 </details>
 
                 <details class="sect adv-only" id="sect-sync">
@@ -1868,7 +2334,7 @@
 
             <!-- EDITOR: ANKÜNDIGUNG -->
             <div id="editor-post" class="editor-section">
-                <h2>Ankündigung Einstellungen</h2>
+                <h2>📣 Ankündigung</h2>
                 <div id="design-controls-post"></div>
 
                 <button type="button" class="copy-action-btn" style="background:#2a9d8f; font-size:13px; padding:10px;" onclick="applyNextKalenderToPost()">📅 Nächsten Termin aus Kalender übernehmen</button>
@@ -1899,7 +2365,7 @@
 
             <!-- EDITOR: AUFSTELLUNG -->
             <div id="editor-story" class="editor-section">
-                <h2>Aufstellung & Coaches</h2>
+                <h2>📋 Aufstellung & Coaches</h2>
                 <div id="design-controls-story"></div>
 
                 <div class="control-group">
@@ -1978,7 +2444,7 @@
 
             <!-- EDITOR: TOR -->
             <div id="editor-tor" class="editor-section">
-                <h2>Tor-Update Einstellungen</h2>
+                <h2>⚽ Tor-Update</h2>
                 <div id="design-controls-tor"></div>
 
                 <div class="match-info" id="tor-match-info"></div>
@@ -1986,9 +2452,10 @@
                 <div class="design-sub">1 · Das Tor</div>
                 <div class="control-group"><label>Torschütze</label><select id="in-tor-player" class="player-select" onchange="updateTor();"></select></div>
                 <div class="control-group"><label>Spielstand nach dem Tor</label><input type="text" id="in-tor-score" class="score-src" value="1 : 0" oninput="updateTor();">
+                    <div class="tor-live"><button type="button" class="us" onclick="bumpScore(true)">⚽ +1 für uns</button><button type="button" class="them" onclick="bumpScore(false)">+1 Gegner</button><button type="button" onclick="setScoreZero()" title="Auf 0 : 0">↺</button></div>
                     <span class="hint" id="tor-score-teams"></span></div>
                 <div class="eck-grid2">
-                    <div class="control-group"><label>Minute</label><select id="in-tor-minute" class="keep-unknown" onchange="updateTor();"></select></div>
+                    <div class="control-group"><label>Minute</label><select id="in-tor-minute" class="keep-unknown" onchange="updateTor();"></select><button type="button" class="min-now" id="tor-min-now" hidden onclick="useLiveMinute()"></button></div>
                     <div class="control-group"><label>Art des Tores</label>
                         <select id="in-tor-kind" onchange="updateTor(); scheduleSave();">
                             <option value="">– keine Angabe –</option>
@@ -2032,7 +2499,7 @@
 
             <!-- EDITOR: ERGEBNIS -->
             <div id="editor-ergebnis" class="editor-section">
-                <h2>Ergebnis Einstellungen</h2>
+                <h2>🏆 Ergebnis</h2>
                 <div id="design-controls-ergebnis"></div>
 
                 <div class="control-group">
@@ -2066,7 +2533,7 @@
 
             <!-- EDITOR: KADER -->
             <div id="editor-kader" class="editor-section">
-                <h2>Kader Einstellungen</h2>
+                <h2>👥 Kader</h2>
                 <div id="design-controls-kader"></div>
 
                 <div class="control-group"><label>Treffpunkt</label><input type="hidden" id="in-kader-meeting" class="time-src" data-extra="z.B. am Sportplatz (optional)" value="13:45 Uhr"></div>
@@ -2093,7 +2560,7 @@
 
             <!-- EDITOR: ECKBALL TAKTIK -->
             <div id="editor-eckball" class="editor-section">
-                <h2>Eckball Taktik Board</h2>
+                <h2>📐 Eckball-Taktikboard</h2>
 
                 <div style="display:flex; gap:6px; margin-bottom:8px;">
                     <button type="button" id="eck-undo-btn" class="copy-action-btn" onclick="undoEckball()" style="margin-bottom:0; background:#2a9d8f;">↩️ Rückgängig</button>
@@ -2225,11 +2692,22 @@
 
             <!-- EDITOR: POTM -->
             <div id="editor-potm" class="editor-section">
-                <h2>POTM Einstellungen</h2>
+                <h2>⭐ Spieler des Spiels</h2>
                 <div id="design-controls-potm"></div>
 
-                <div class="control-group"><label>Spieler</label><select id="in-potm-player" class="player-select" onchange="updatePotm();"></select></div>
-                <div class="control-group"><label>Match Info</label><input type="text" id="in-potm-text" value="3 Tore" oninput="updatePotm();"></div>
+                <div class="control-group"><label>Art</label>
+                    <select id="in-potm-mode" onchange="updatePotm(); scheduleSave();"><option value="single">⭐ Spieler des Spiels</option><option value="poll">🗳️ Umfrage: Wer war's?</option></select></div>
+                <div id="potm-poll-controls" class="potm-poll-controls">
+                    <div class="control-group"><label>Frage</label><input type="text" id="in-potm-poll-q" value="WER WAR EUER SPIELER DES SPIELS?" oninput="updatePotm();"></div>
+                    <div class="control-group"><label>Spieler zur Auswahl (2–4)</label>
+                        <select id="in-potm-poll-1" class="player-select" onchange="updatePotm();"></select>
+                        <select id="in-potm-poll-2" class="player-select" onchange="updatePotm();" style="margin-top:6px;"></select>
+                        <select id="in-potm-poll-3" class="player-select" onchange="updatePotm();" style="margin-top:6px;"></select>
+                        <select id="in-potm-poll-4" class="player-select" onchange="updatePotm();" style="margin-top:6px;"></select>
+                        <span class="hint">Story teilen und in Instagram den <b>Umfrage-Sticker</b> auf die markierte Fläche legen (die Markierung ist im fertigen Bild nicht zu sehen). Im Beitrag wird in den Kommentaren abgestimmt.</span></div>
+                </div>
+                <div class="control-group potm-single-only"><label>Spieler</label><select id="in-potm-player" class="player-select" onchange="updatePotm();"></select></div>
+                <div class="control-group potm-single-only"><label>Match Info</label><input type="text" id="in-potm-text" value="3 Tore" oninput="updatePotm();"></div>
                 <div class="control-group"><label>Name anzeigen als</label><select id="in-potm-namefmt" class="namefmt-select" onchange="updatePotm(); scheduleSave();"><option value="full">Vor- und Nachname</option><option value="stack">Vor- und Nachname untereinander</option><option value="last">Nur Nachname</option><option value="first">Nur Vorname</option><option value="nick">Spitzname (sonst Nachname)</option></select></div>
 
                 <button type="button" class="copy-action-btn" onclick="resetTabDefaults('potm')">🔄 Zurücksetzen (Positionen & Design) …</button>
@@ -2391,11 +2869,11 @@
                     <input type="hidden" id="in-wk-mode" value="ergebnis">
                     <span class="hint" id="wk-mode-hint"></span>
                 </div>
-                <button type="button" class="copy-action-btn" id="wk-import-btn" style="background:#2a9d8f;" onclick="importWeekendFromVersions()">📥 Spiele aus den Ankündigungen aller Versionen übernehmen</button>
+                <button type="button" class="copy-action-btn" id="wk-import-btn" style="background:#2a9d8f;" onclick="importWeekendFromVersions()">📥 Spiele aus den Ankündigungen aller Mannschaften übernehmen</button>
                 <div class="control-group"><label>Titel</label><input type="text" id="in-wk-title" value="ERGEBNISSE" oninput="updateWochenende();"></div>
                 <div class="control-group"><label>Untertitel</label><input type="text" id="in-wk-sub" value="VOM WOCHENENDE" placeholder="z.B. 27./28.09." oninput="updateWochenende();"></div>
                 <div class="control-group"><label><input type="checkbox" id="in-wk-own-logo" checked onchange="updateWochenende(); scheduleSave();"> Eigenes Wappen bei jedem Spiel anzeigen</label></div>
-                <button type="button" class="copy-action-btn" style="background:#2a9d8f;" onclick="fillWeekendTeams()">👥 Mannschaften aus den Versionsnamen übernehmen</button>
+                <button type="button" class="copy-action-btn" style="background:#2a9d8f;" onclick="fillWeekendTeams()">👥 Mannschaften aus den Namen übernehmen</button>
 
                 <label>Spiele (max. 6)</label>
                 <div id="wk-controls"></div>
@@ -2435,7 +2913,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <select id="in-tf-photo" onchange="updateTeamfoto(); scheduleSave();"></select>
                     <input type="file" id="tf-upload" accept="image/*" style="margin-top:6px;" onchange="uploadTeamPhoto(event)">
                     <button type="button" class="copy-action-btn" id="tf-delete-btn" style="background:#c1121f; margin-top:6px;" onclick="deleteTeamPhoto()">🗑️ Ausgewähltes Foto löschen</button>
-                    <span class="hint">Am besten ein Foto im Querformat. Es bleibt auf diesem Gerät (und im Backup) gespeichert und steht in allen Versionen zur Auswahl.</span></div>
+                    <span class="hint">Am besten ein Foto im Querformat. Es bleibt auf diesem Gerät (und im Backup) gespeichert und steht in allen Mannschaften zur Auswahl.</span></div>
                 <div class="control-group"><label>Titel</label><input type="text" id="in-tf-title" value="1. MANNSCHAFT" oninput="updateTeamfoto();"></div>
                 <div class="control-group"><label>Untertitel</label><input type="text" id="in-tf-sub" value="SAISON 2026/27" oninput="updateTeamfoto();"></div>
                 <div class="control-group"><label>Spieler auf die Reihen verteilen</label>
@@ -2466,23 +2944,36 @@ Alle sind herzlich eingeladen!</textarea></div>
         </div>
 
         <!-- PREVIEW AREA -->
-        <div class="preview-area">
+        <div class="preview-area" onclick="splitAreaClick(event)">
+            <div id="split-bar" class="split-bar"><div class="seg"><button type="button" data-fmt="feed" onclick="setSplitFmt('feed')">Beitrag</button><button type="button" data-fmt="story" onclick="setSplitFmt('story')">Story</button></div><button type="button" class="split-big" title="Großansicht" onclick="toggleMobileView()">⤢</button></div>
 
             <!-- STARTSEITE VIEW -->
             <div id="view-start" class="template-container active">
-                <div class="preview-wrapper" style="text-align:center; padding: 40px; color: #333; max-width: 400px;">
-                    <h1 style="color: var(--primary);">Willkommen!</h1>
-                    <p style="line-height:1.5;">Hier auf der Startseite siehst du deinen freigeschalteten Verein und stellst Vereinsfarben und Anzeigenamen ein.</p>
-                    <p style="line-height:1.5;">Unter <b>🗃️ Daten</b> legst du Spieler, Gegner, Sponsoren und eigene Hintergründe an. Danach wählst du unten den gewünschten Bereich (z.B. Ankündigung oder Aufstellung), um deine Social-Media Grafiken zu erstellen.</p>
+                <div class="preview-wrapper intro-card">
+                    <div class="ic-ico">👋</div>
+                    <h1>Willkommen!</h1>
+                    <p>Links stellst du euren Verein, die Vereinsfarben und die Mannschaften ein.</p>
+                    <ol class="ic-steps">
+                        <li><b>1</b><span>Unter <b>🗃️ Daten</b> Spieler, Gegner und Sponsoren anlegen</span></li>
+                        <li><b>2</b><span>Vorlage wählen – z. B. Ankündigung oder Aufstellung</span></li>
+                        <li><b>3</b><span>Fertig: teilen oder herunterladen</span></li>
+                    </ol>
+                    <div class="ic-go">
+                        <button type="button" onclick="homeGo('post')">📣 Ankündigung</button>
+                        <button type="button" onclick="homeGo('story')">📋 Aufstellung</button>
+                        <button type="button" onclick="homeGo('tor')">⚽ Tor</button>
+                        <button type="button" onclick="homeGo('ergebnis')">🏆 Ergebnis</button>
+                    </div>
                 </div>
             </div>
 
             <!-- STAMMDATEN VIEW -->
             <div id="view-stammdaten" class="template-container">
-                <div class="preview-wrapper" style="text-align:center; padding: 40px; color: #333; max-width: 400px;">
-                    <h1 style="color: var(--primary);">Stammdaten</h1>
-                    <p style="line-height:1.5;">Hier legst du Spieler (mit Foto & Torjubel-Foto), Gegner, Sponsoren und eigene Hintergründe an oder löschst sie wieder.</p>
-                    <p style="line-height:1.5;">Alles wird lokal auf diesem Gerät gespeichert (IndexedDB) und steht sofort in allen Reitern und allen 3 Versionen zur Auswahl.</p>
+                <div class="preview-wrapper intro-card">
+                    <div class="ic-ico">🗃️</div>
+                    <h1>Daten</h1>
+                    <p>Hier legst du Spieler (mit Foto &amp; Torjubel-Foto), Gegner, Sponsoren und eigene Hintergründe an oder löschst sie wieder.</p>
+                    <p class="ic-note">🔒 Alles bleibt auf diesem Gerät gespeichert und steht sofort in allen Vorlagen und für alle Mannschaften zur Auswahl.</p>
                 </div>
             </div>
 
@@ -2762,9 +3253,10 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div class="preview-label-tag">📷 POTM Feed (1:1)</div>
                     <div id="capture-potm-feed" class="post-template">
                         <div class="draggable-text" data-default-top="20px" data-default-left="0px" style="top:20px; left:0px;"><div class="potm-badge" style="font-size:1.3rem;" data-label="potm:title">PLAYER OF THE MATCH</div></div>
+                        <div class="draggable-text potm-poll-wrap" id="potm-poll-box-feed" data-fixed-id data-default-top="22px" data-default-left="0px" style="top:22px; left:0px;"><h2 class="title-dyn potm-poll-q" id="out-potm-poll-q-feed"></h2><div class="potm-poll-grid" id="out-potm-poll-feed"></div><div class="potm-poll-foot">👇 Stimmt in den Kommentaren ab</div></div>
                         <img id="out-potm-img-feed" class="potm-player-img movable" alt="" style="width:160px; height:180px; margin-top:60px;">
                         <div id="out-potm-name-feed" class="potm-player-name movable" style="font-size:1.2rem; margin-top:5px;">-</div>
-                        <div class="draggable-text" data-default-top="340px" data-default-left="0px" style="top:340px; left:0px;"><p class="info-dyn" id="out-potm-text-feed">3 Tore</p></div>
+                        <div class="draggable-text potm-info" data-default-top="340px" data-default-left="0px" style="top:340px; left:0px;"><p class="info-dyn" id="out-potm-text-feed">3 Tore</p></div>
                         <div class="sponsor-banner" style="display:none;"></div>
                     </div>
                     <div class="btn-action-group">
@@ -2776,9 +3268,10 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div class="preview-label-tag">⭐ POTM Story (9:16)</div>
                     <div id="capture-potm" class="story-template">
                         <div class="draggable-text" data-default-top="30px" data-default-left="0px" style="top:30px; left:0px;"><div class="potm-badge" data-label="potm:title">PLAYER OF THE MATCH</div></div>
+                        <div class="draggable-text potm-poll-wrap" id="potm-poll-box" data-fixed-id data-default-top="96px" data-default-left="0px" style="top:96px; left:0px;"><h2 class="title-dyn potm-poll-q" id="out-potm-poll-q"></h2><div class="potm-poll-grid" id="out-potm-poll"></div><div class="poll-sticker-hint export-hide">📊 Hier den Instagram-Umfrage-Sticker einfügen</div></div>
                         <img id="out-potm-img" class="potm-player-img movable" alt="" style="margin-top:70px;">
                         <div id="out-potm-name" class="potm-player-name movable">-</div>
-                        <div class="draggable-text" data-default-top="620px" data-default-left="0px" style="top:620px; left:0px;"><p class="info-dyn" id="out-potm-text">3 Tore</p></div>
+                        <div class="draggable-text potm-info" data-default-top="620px" data-default-left="0px" style="top:620px; left:0px;"><p class="info-dyn" id="out-potm-text">3 Tore</p></div>
                         <div class="sponsor-banner" style="display:none;"></div>
                     </div>
                     <div class="btn-action-group">
@@ -3230,6 +3723,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         <button type="button" id="el-align-btn" onclick="cycleAlignSelected()" title="Text: mittig / links / rechts" hidden>⇔</button>
         <button type="button" id="el-edit-btn" class="tb-edit" onclick="openElEdit()" title="Dieses Textfeld bearbeiten: Text, Schrift, Farbe, Effekte" hidden>✏️ Bearbeiten</button>
         <button type="button" id="el-crop-btn" class="tb-edit" onclick="openCropEdit()" title="Bildausschnitt: Fokus und Zoom des Fotos" hidden>🔍 Ausschnitt</button>
+        <button type="button" id="el-cut-btn" class="tb-edit" onclick="toggleCutSelected()" title="Nur dieses Spielerfoto: freigestellt oder mit Hintergrund" hidden>✂️ Freigestellt</button>
         <button type="button" id="el-lock-btn" onclick="toggleLockSelected()" title="Element sperren / entsperren">🔓</button>
         <button type="button" id="el-style-btn" onclick="showElementRoles()" title="Welche Farbe/Schrift steuert das?">🎨</button>
         <button type="button" id="el-delete-btn" class="danger" onclick="deleteSelectedCustomText()" title="Text löschen" hidden>🗑️</button>
@@ -3281,9 +3775,12 @@ Alle sind herzlich eingeladen!</textarea></div>
             <button class="tab-btn" data-tab="frei" onclick="switchTab('frei')"><span class="tab-ico">✏️</span><span>Frei</span></button>
         </nav>
         <button id="mobile-toggle" class="mobile-toggle-btn" onclick="toggleMobileView()">👁️ Vorschau ansehen</button>
+        <div id="split-actions" class="split-actions"><button type="button" class="sa-big" onclick="toggleMobileView()">⤢ Groß</button><button type="button" class="sa-share" onclick="openShareSheet()">📲 Teilen</button></div>
     </div>
 
     <div id="toast" class="toast"></div>
+    <div id="action-bar" class="action-bar" hidden role="status"><span id="ab-text"></span><button type="button" class="ab-go" id="ab-go"></button><button type="button" class="ab-x" title="Schließen" onclick="hideActionBar()">✕</button></div>
+    <div id="share-sheet" class="share-sheet" hidden onclick="if (event.target === this) closeShareSheet()"><div class="share-card" id="share-card"></div></div>
     <div id="update-bar" class="update-bar" hidden role="status">
         <span>🔄 <b>Neue Version verfügbar</b></span>
         <button type="button" class="update-go" onclick="applyAppUpdate()">Jetzt aktualisieren</button>
@@ -3294,7 +3791,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "26.8";
+        const APP_VERSION = "28.0";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -3709,6 +4206,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 src.before(box);
                 const [d, f] = [box.querySelector('.dp-d'), box.querySelector('.dp-f')];
                 const write = () => {
+                    relabelDateFormats(box);
                     if (f.value === 'custom') { src.hidden = false; return; }
                     src.value = formatDateText(d.value, f.value);
                     src.hidden = true;
@@ -3718,11 +4216,20 @@ Alle sind herzlich eingeladen!</textarea></div>
                 syncDatePick(src);
             });
         }
+        /* Format-Auswahl zeigt das gewählte Datum (statt eines festen Beispiels, das wie ein falsches Datum wirkt) */
+        function relabelDateFormats(box) {
+            const iso = box.querySelector('.dp-d')?.value;
+            box.querySelectorAll('.dp-f option').forEach(o => {
+                const ex = DATE_FORMATS.find(x => x[0] === o.value);
+                if (o.value !== 'custom' && ex) o.textContent = (iso && formatDateText(iso, o.value)) || ex[1];
+            });
+        }
         function syncDatePick(src) {
             const box = src.previousElementSibling;
             if (!box?.classList.contains('date-pick')) return;
             const p = parseDateText(src.value), f = box.querySelector('.dp-f');
             if (p.iso) box.querySelector('.dp-d').value = p.iso;
+            relabelDateFormats(box);
             if (!(f.value === 'custom' && !p.iso)) f.value = p.fmt;
             src.hidden = f.value !== 'custom';
         }
@@ -4084,6 +4591,12 @@ Alle sind herzlich eingeladen!</textarea></div>
         function findTemplate(id) { return stammdaten.templates.find(t => t.id === id); }
 
         function useCutout(tab) { return isAdvanced() && !!(tab && $(`in-cutout-${tab}`)?.checked); }
+        /* Je Spieler und Vorlage abweichend: im Bild antippen → „✂️ Freigestellt“ / „🖼️ Mit Hintergrund“ */
+        let cutOverride = {};
+        function useCutoutFor(tab, name) {
+            const o = tab && name ? cutOverride[tab]?.[name] : undefined;
+            return isAdvanced() && (o === undefined ? useCutout(tab) : !!o);
+        }
 
         /* tab (optional): in Reitern mit „Freigestellte Spielerfotos“ wird die freigestellte Version genutzt */
         function photoTypeOf(tab) { return tab ? (val(`in-photo-type-${tab}`) || (tab === 'tor' ? 'tor' : 'normal')) : 'normal'; }
@@ -4093,14 +4606,14 @@ Alle sind herzlich eingeladen!</textarea></div>
             const p = findPlayer(name);
             if (!p) return PLAYER_FALLBACK;
             // Spezial-Foto (falls vorhanden), sonst normales Foto
-            if (photoTypeOf(tab) === 'special' && p.specialImg) return (useCutout(tab) && p.specialCutImg) || p.specialImg;
-            if (useCutout(tab) && p.cutImg) return p.cutImg;
+            if (photoTypeOf(tab) === 'special' && p.specialImg) return (useCutoutFor(tab, name) && p.specialCutImg) || p.specialImg;
+            if (useCutoutFor(tab, name) && p.cutImg) return p.cutImg;
             return p.img || PLAYER_FALLBACK;
         }
         function getPlayerTorImageSrc(name, tab) {
             const p = findPlayer(name);
             if (!p) return PLAYER_FALLBACK;
-            if (useCutout(tab)) {
+            if (useCutoutFor(tab, name)) {
                 const cut = p.torCutImg || (!p.torImg && p.cutImg);
                 if (cut) return cut;
             }
@@ -4628,7 +5141,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                                 : btn('✨', 'Hintergrund entfernen & zuschneiden', `toggleLogoClean('${type}', ${i})`)) : '');
                     }
                     btns += btn('🗑️', 'Löschen', `deleteEntry('${type}', ${i})`, 'danger');
-                    return `${head}<div class="sd-item"><img class="sd-thumb ${thumbCls}" src="${thumb}" alt=""><div class="sd-name">${esc(e.name)}${sub ? `<small>${esc(sub)}</small>` : ''}${meta}</div><div class="sd-actions">${btns}</div></div>`;
+                    return `${head}<div class="sd-item"><img class="sd-thumb ${thumbCls}" src="${thumb}" alt=""><div class="sd-name">${esc(e.name)}${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="sd-actions">${btns}</div>${meta}</div>`;   // Auswahlfelder in eigener Zeile über die volle Breite
                 }).join('');
             });
             refreshTeamPositionSelects();
@@ -4879,13 +5392,13 @@ Alle sind herzlich eingeladen!</textarea></div>
             if ($('new-number-field')) $('new-number-field').hidden = !nz;
         }
 
-        function getPlayersOptionsHTML() {
+        function getPlayersOptionsHTML(exclude = null) {
             let options = '<option value="Keiner">Keiner</option>';
             if (hasTeamAssignments()) {
                 // Nach Mannschaft gruppiert (Reihenfolge wie in den Stammdaten sortiert)
                 const groups = [...(stammdaten.teams || []), ''];
                 groups.forEach(team => {
-                    const players = stammdaten.players.filter(p => (p.team && (stammdaten.teams || []).includes(p.team) ? p.team : '') === team);
+                    const players = stammdaten.players.filter(p => (p.team && (stammdaten.teams || []).includes(p.team) ? p.team : '') === team && !exclude?.has(p.name));
                     if (!players.length) return;
                     options += `<optgroup label="${esc(team || 'Ohne Mannschaft')}">`;
                     players.forEach(p => { options += `<option value="${esc(p.name)}">${esc(playerOptionLabel(p))}</option>`; });
@@ -4894,7 +5407,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 return options;
             }
             PLAYER_GROUPS.forEach(group => {
-                const players = stammdaten.players.filter(p => (PLAYER_GROUPS.includes(p.group) ? p.group : 'Spieler') === group);
+                const players = stammdaten.players.filter(p => (PLAYER_GROUPS.includes(p.group) ? p.group : 'Spieler') === group && !exclude?.has(p.name));
                 if (!players.length) return;
                 options += `<optgroup label="${esc(group)}">`;
                 players.forEach(p => { options += `<option value="${esc(p.name)}">${esc(playerOptionLabel(p))}</option>`; });
@@ -5036,6 +5549,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 sel.value = v;
                 if (sel.value !== v) sel.value = '';
             });
+            if (typeof renderOppChips === 'function' && appReady) renderOppChips();
         }
 
         function refreshSponsorChecklists() {
@@ -5771,6 +6285,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 $(`editor-${tab}`)?.insertAdjacentHTML('beforeend', captionHTML(tab) + tabCopyHTML(tab) + packButtonHTML(tab));
             });
             $('tabcopy-host-eckball').innerHTML = labelEditorHTML('eckball') + tabCopyHTML('eckball', false) + packButtonHTML('eckball');
+            refreshTabCopySelects();   // Auswahl „aus Mannschaft …“ gleich füllen (sonst bis zum ersten Mannschaftswechsel leer)
             document.querySelectorAll('[data-lbl]').forEach(inp => inp.addEventListener('input', onLabelInput));
         }
 
@@ -5884,6 +6399,14 @@ Alle sind herzlich eingeladen!</textarea></div>
                     break;
                 }
                 case 'potm': {
+                    if (val('in-potm-mode') === 'poll') {
+                        const names = [1, 2, 3, 4].map(i => playerLabel(val(`in-potm-poll-${i}`))).filter(Boolean);
+                        const q = normName(val('in-potm-poll-q')) || 'Wer war euer Spieler des Spiels?';
+                        lines.push(`🗳️ ${q === 'WER WAR EUER SPIELER DES SPIELS?' ? 'Wer war euer Spieler des Spiels?' : q === q.toUpperCase() ? q.charAt(0) + q.slice(1).toLowerCase() : q}`);
+                        names.forEach((n, i) => lines.push(`${['A', 'B', 'C', 'D'][i]}: ${n}`));
+                        lines.push('', 'Stimmt in unserer Story ab – oder schreibt es in die Kommentare! 👇');
+                        break;
+                    }
                     const n = playerLabel(val('in-potm-player'));
                     lines.push(`⭐ Player of the Match: ${n || '…'}!`);
                     if (normName(val('in-potm-text'))) lines.push(normName(val('in-potm-text')));
@@ -5987,7 +6510,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             tor:        { keys: ['torPlayer', 'torAssist', 'torScore', 'torMinute', 'torKind', 'torOppMode', 'torAssistMode', 'torNameFmt'], inputs: [] },
             ergebnis:   { keys: ['ergTitle', 'ergScore', 'ergText', 'ergShowScorers', 'ergNameFmt', 'ergMode'], inputs: [/^erg-/] },
             kader:      { keys: ['kaderMeeting', 'kaderJersey', 'kaderDuty1', 'kaderDuty2', 'kaderFreetext', 'kaderNameFmt'], inputs: [/^kader-player-/] },
-            potm:       { keys: ['potmPlayer', 'potmText', 'potmNameFmt'], inputs: [] },
+            potm:       { keys: ['potmPlayer', 'potmText', 'potmNameFmt'], inputs: [/^in-potm-poll-\d$/] },
             kalender:   { keys: ['season'], inputs: [/^in-kal-(mode|title)$/, /^kal-/] },
             geburtstag: { keys: ['bdayConfetti', 'bdayNameFmt'], inputs: [/^in-bday-/] },
             neuzugang:  { keys: [], inputs: [/^in-new-/] },
@@ -6042,7 +6565,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             updateCaption(tab);
             syncAllTimePicks();
             scheduleSave();
-            toast('🧹 Inhalte geleert – mit ↩️ rückgängig');
+            showActionBar('🧹 Inhalte geleert', '↩️ Rückgängig', () => undoAction());
         }
         const TAB_DESIGN_EXTRA = {
             story:    { keys: ['pitchMode', 'showNumbers2'], inputs: [] },
@@ -6055,7 +6578,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         function tabCopyHTML(tab, withWhat = true) {
             return `
                 <details class="design-details" style="margin-top:12px;" data-section="tabcopy">
-                    <summary>📋 Aus anderer Version übernehmen</summary>
+                    <summary>📋 Aus anderer Mannschaft übernehmen</summary>
                     <div class="details-body">
                         <div style="display:grid; grid-template-columns: ${withWhat ? '1fr 1fr' : '1fr'}; gap:6px;">
                             <select id="tabcopy-from-${tab}" class="tabcopy-from"></select>
@@ -6066,7 +6589,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                             </select>` : ''}
                         </div>
                         <button type="button" class="copy-action-btn" style="margin-top:6px;" onclick="copyTabFromVersion('${tab}')">📋 Diesen Reiter übernehmen</button>
-                        <span class="hint">Übernimmt nur diesen Reiter in die aktuell geöffnete Version. Mit ↩️ lässt es sich rückgängig machen.</span>
+                        <span class="hint">Übernimmt nur diesen Reiter in die aktuell geöffnete Mannschaft. Mit ↩️ lässt es sich rückgängig machen.</span>
                     </div>
                 </details>`;
         }
@@ -6137,7 +6660,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             await saveSlotNow();
             captionDirty[tab] = false;
             updateCaption(tab);
-            toast(`✅ Reiter aus „${versionLabel(from)}“ übernommen${what !== 'content' ? ' (inkl. Vereinsfarben)' : ''}`);
+            showActionBar(`✅ Reiter aus „${versionLabel(from)}“ übernommen${what !== 'content' ? ' (inkl. Vereinsfarben)' : ''}`, '↩️ Rückgängig', () => undoAction());
         }
 
         /* =========================================================
@@ -6869,6 +7392,38 @@ Alle sind herzlich eingeladen!</textarea></div>
             const img = selectedEl.matches('img') ? selectedEl : selectedEl.querySelector('img');
             return img && img.matches(PHOTO_FX_SEL) ? img : null;
         }
+
+        /* Freistellen je Spieler: angetipptes Foto → Spieler und Vorlage ermitteln */
+        function selectedCutInfo() {
+            const img = selectedPhotoImg();
+            if (!img || !isAdvanced()) return null;
+            const o = photoOwner(img.dataset.fxSrc || img.getAttribute('src'));
+            if (!o) return null;
+            const tab = tabOfImg(img), p = o.p;
+            const hasCut = !!(p.cutImg || p.torCutImg || p.specialCutImg);
+            if (!tab || !hasCut) return null;
+            return { tab, name: p.name, on: useCutoutFor(tab, p.name) };
+        }
+        function updateCutButton() {
+            const b = $('el-cut-btn');
+            if (!b) return;
+            const info = selectedCutInfo();
+            b.hidden = !info;
+            if (info) { b.textContent = info.on ? '🖼️ Mit Hintergrund' : '✂️ Freistellen'; b.title = `Nur ${info.name} in dieser Vorlage: ${info.on ? 'Foto mit Hintergrund zeigen' : 'freigestelltes Foto zeigen'}`; }
+        }
+        function toggleCutSelected() {
+            const info = selectedCutInfo();
+            if (!info) return;
+            const want = !info.on;
+            cutOverride[info.tab] = cutOverride[info.tab] || {};
+            if (want === useCutout(info.tab)) delete cutOverride[info.tab][info.name];   // entspricht wieder der Einstellung der Vorlage
+            else cutOverride[info.tab][info.name] = want;
+            if (!Object.keys(cutOverride[info.tab]).length) delete cutOverride[info.tab];
+            const keepId = selectedEl?.id;
+            updateAllViews(); scheduleSave();
+            if (keepId && $(keepId)) selectElement($(keepId));
+            toast(`${want ? '✂️ Freigestellt' : '🖼️ Mit Hintergrund'}: ${playerDisplayName(info.name, 'last')} – nur in dieser Vorlage`);
+        }
         function openCropEdit() {
             const img = selectedPhotoImg();
             const orig = img && (img.dataset.fxSrc || img.getAttribute('src'));
@@ -6899,7 +7454,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 <span class="hint" id="cr-hint">Rahmen verschieben, an den Ecken größer/kleiner ziehen – oder ins Foto tippen, um den Rahmen dorthin zu setzen. Der helle Bereich ist im Bild zu sehen.</span>
                 <label class="cr-zl">Zoom <small id="cr-zv"></small></label><input type="range" id="cr-z" min="1" max="4" step="0.05">
                 <div class="ee-actions"><button type="button" onclick="setCrop(null, true); if (curCrop().fit === 'contain') setCropFit('cover')">↩️ Standard (Mitte, ohne Zoom)</button></div>
-                <span class="hint">Gilt für das ${label} von <b>${esc(o.p.name)}</b> – in allen Vorlagen und Versionen (passend zur Form des jeweiligen Rahmens).</span>`;
+                <span class="hint">Gilt für das ${label} von <b>${esc(o.p.name)}</b> – in allen Vorlagen und Mannschaften (passend zur Form des jeweiligen Rahmens).</span>`;
             ce.hidden = false;
             const im = $('cr-img');
             const ready = () => { drawCropRect(); };
@@ -7286,7 +7841,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         async function deleteTeamPhoto() {
             const id = val('in-tf-photo');
             const t = (stammdaten.teamPhotos || []).find(x => x.id === id);
-            if (!t || !confirm(`Foto „${t.name}“ löschen? Es verschwindet dann aus allen Versionen.`)) return;
+            if (!t || !confirm(`Foto „${t.name}“ löschen? Es verschwindet dann bei allen Mannschaften.`)) return;
             stammdaten.teamPhotos = stammdaten.teamPhotos.filter(x => x.id !== id);
             await saveStammdaten();
             setVal('in-tf-photo', '');
@@ -8044,6 +8599,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (editBtn) editBtn.hidden = !isTextElement(selectedEl);
             const cropBtn = $('el-crop-btn');
             if (cropBtn) { const im = selectedPhotoImg(); cropBtn.hidden = !(im && photoOwner(im.dataset.fxSrc || im.getAttribute('src'))); }
+            updateCutButton();
             const lockBtn = $('el-lock-btn');
             if (lockBtn) { const lk = !!selectedEl.dataset.lock; lockBtn.textContent = lk ? '🔒' : '🔓'; lockBtn.classList.toggle('tb-on', lk); lockBtn.title = lk ? 'Gesperrt – tippen zum Entsperren' : 'Element sperren (nicht mehr verschiebbar)'; }
             const alignBtn = $('el-align-btn');
@@ -8163,11 +8719,13 @@ Alle sind herzlich eingeladen!</textarea></div>
             selectElement(null);
             if (document.body.classList.contains('show-preview')) toggleMobileView();
             const host = $(`design-controls-${tab}`);
+            revealInEditor(host);
             host?.closest('details')?.setAttribute('open', '');
             host?.querySelector('.sect-design')?.setAttribute('open', '');
             renderRoleHints(tab);
             const grp = host?.querySelector(`[data-role-ctl="${key}"]`);
             if (!grp) return;
+            revealInEditor(grp);
             const sec = grp.closest('details[data-section]');
             if (sec) { sec.hidden = false; sec.open = true; }
             setTimeout(() => {
@@ -9288,7 +9846,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 found.push({ team: versionLabel(v), opp: d.opponentSelect, venue: d.venue === 'auswaerts' ? 'auswaerts' : 'heim',
                     date: parseDateText(d.postDate).iso, time: t.h ? `${t.h.padStart(2, '0')}:${(t.m || '0').padStart(2, '0')}` : '' });
             }
-            if (!found.length) { alert('In den Ankündigungen ist noch kein Gegner eingetragen. Bitte zuerst in jeder Version unter „Ankündigung“ den Gegner wählen.'); return; }
+            if (!found.length) { alert('In den Ankündigungen ist noch kein Gegner eingetragen. Bitte zuerst bei jeder Mannschaft unter „Ankündigung“ den Gegner wählen.'); return; }
             found.forEach((f, idx) => {
                 const i = idx + 1;
                 setVal(`wk-team-${i}`, f.team); setVal(`wk-opp-${i}`, f.opp); setVal(`wk-venue-${i}`, f.venue);
@@ -9497,6 +10055,20 @@ Alle sind herzlich eingeladen!</textarea></div>
 
             const src = getPlayerImageSrc(name, 'potm');
             ['out-potm-img', 'out-potm-img-feed'].forEach(id => { const img = $(id); if (img) img.src = src; });
+            // Umfrage: 2–4 Spieler zur Auswahl
+            const poll = val('in-potm-mode') === 'poll';
+            $('view-potm')?.classList.toggle('potm-poll-mode', poll);
+            $('editor-potm')?.classList.toggle('poll-on', poll);
+            if (!poll) return;
+            const names = [1, 2, 3, 4].map(i => val(`in-potm-poll-${i}`)).filter(n => n && n !== 'Keiner');
+            const q = normName(val('in-potm-poll-q')) || 'WER WAR EUER SPIELER DES SPIELS?';
+            const letters = ['A', 'B', 'C', 'D'];
+            const cards = (names.length ? names : ['', '']).map((n, i) => `<div class="potm-poll-card"><img class="potm-poll-img" src="${n ? getPlayerImageSrc(n, 'potm') : PLAYER_FALLBACK}" alt=""><div class="potm-poll-name"><b>${letters[i]}</b>${n ? playerNameHtml(n, val('in-potm-namefmt')) : '…'}</div></div>`).join('');
+            ['', '-feed'].forEach(sfx => {
+                setText(`out-potm-poll-q${sfx}`, q);
+                const g = $(`out-potm-poll${sfx}`);
+                if (g) { g.innerHTML = cards; g.className = 'potm-poll-grid n' + Math.max(2, names.length); }
+            });
         }
 
         function updateMatchup() {
@@ -10513,6 +11085,9 @@ Alle sind herzlich eingeladen!</textarea></div>
             TAB_UPDATE[activeTab]?.();
             if (editorTabs.includes(activeTab)) updateCaption(activeTab);
             afterViewsUpdated();
+            refreshSegPicks();
+            refreshOppChipState();
+            updateSplit();
         }
 
         function switchTab(tab) {
@@ -10533,6 +11108,10 @@ Alle sind herzlich eingeladen!</textarea></div>
                 $(`editor-${tab}`)?.classList.add('active');
             }
 
+            rememberTab(tab);
+            countTabUse(tab);
+            if (tab === 'tor' || tab === 'ergebnis') { refreshScorerOptions(); updateLiveMinute(); }
+            if (tab === 'story') renderLineupHistory();
             const targetBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
             if (targetBtn) {
                 targetBtn.classList.add('active');
@@ -10550,9 +11129,120 @@ Alle sind herzlich eingeladen!</textarea></div>
                 .map(b => {
                     const t = b.dataset.tab, ico = b.querySelector('.tab-ico')?.textContent || '', name = b.querySelector('span:last-child')?.textContent || t;
                     const locked = isTabLocked(t);
-                    return `<button type="button" class="create-tile${locked ? ' locked' : ''}" onclick="switchTab('${t}'); document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);"><span class="ct-ico">${ico}</span><span>${esc(name)}${locked ? ' 🔒' : ''}</span></button>`;
+                    return `<button type="button" class="create-tile${locked ? ' locked' : ''}" onclick="switchTab('${t}'); document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);"><span class="ct-thumb" data-tab="${t}"><span class="ct-ico">${ico}</span></span><span class="ct-label">${esc(name)}</span></button>`;
                 }).join('');
+            renderHome();
+            requestAnimationFrame(fillCreateThumbs);
         }
+        /* Kacheln zeigen eine echte Mini-Vorschau der Vorlage (in euren Farben und mit euren Daten) */
+        /* Die Kopien liegen in einem abgekapselten Bereich (Shadow DOM): der übrige Code (Messen, Textanpassung, Suchen nach
+           Elementen) sieht sie nicht und verändert dadurch nie die echten Vorlagen. */
+        let thumbSheet;
+        function thumbStyleSheet() {
+            if (thumbSheet !== undefined) return thumbSheet;
+            const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+            try { thumbSheet = new CSSStyleSheet(); thumbSheet.replaceSync(css); } catch (e) { thumbSheet = css; }
+            return thumbSheet;
+        }
+        /* Verkleinerte Kopie einer Vorlage in einem Shadow DOM (der restliche Code findet sie nicht).
+           cover = true: füllt die Box ganz aus und schneidet mittig zu (wie Instagram im Profil-Raster). */
+        function mountTemplateThumb(box, tpl, view, cover) {
+            if (!document.body.attachShadow || !box || !tpl || !box.clientWidth) return false;
+            const c = tpl.cloneNode(true);
+            c.removeAttribute('id');
+            c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+            c.querySelectorAll('.safe-zone, .snap-guide, .tactics-arrow-handle, .export-hide').forEach(e => e.remove());
+            c.classList.remove('el-selected');
+            const tw = tpl.offsetWidth || 400, th = tpl.offsetHeight || tw * (tpl.classList.contains('story-template') ? 16 / 9 : 1.25);   // Vorlagen sind 400 px breit (versteckte Reiter haben keine Maße)
+            let sc = box.clientWidth / tw, x = 0, y = 0;
+            if (cover) { sc = Math.max(box.clientWidth / tw, box.clientHeight / th); x = (box.clientWidth - tw * sc) / 2; y = (box.clientHeight - th * sc) / 2; }
+            Object.assign(c.style, { position: 'absolute', left: x + 'px', top: y + 'px', margin: '0', transformOrigin: 'top left', pointerEvents: 'none', transform: `scale(${sc})` });
+            const root = box.shadowRoot || box.attachShadow({ mode: 'open' });
+            const sheet = thumbStyleSheet();
+            root.innerHTML = typeof sheet === 'string' ? `<style>${sheet}</style>` : '';
+            if (typeof sheet !== 'string') root.adoptedStyleSheets = [sheet];
+            const wrap = document.createElement('div');
+            wrap.className = view.className;   // z. B. „shape-free“, „crest-free“ – wie in der echten Vorschau
+            wrap.style.cssText = view.style.cssText + ';display:block;position:absolute;inset:0;width:auto;overflow:hidden;';
+            wrap.appendChild(c);
+            root.appendChild(wrap);
+            return true;
+        }
+        function fillCreateThumbs() {
+            document.querySelectorAll('#create-grid .ct-thumb[data-tab]').forEach(box => {
+                const view = $(`view-${box.dataset.tab}`);
+                mountTemplateThumb(box, view?.querySelector('.post-template') || view?.querySelector('.story-template'), view, false);
+            });
+        }
+
+        /* Startseite: nächstes Spiel, Einrichtung, zuletzt bearbeitet */
+        const RECENT_TABS_KEY = 'matchshot-recent-tabs', SETUP_HIDE_KEY = 'matchshot-setup-hidden';
+        function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        function rememberTab(t) { if (editorTabs.includes(t) || t === 'eckball') lsSet(RECENT_TABS_KEY, [t, ...lsGet(RECENT_TABS_KEY, []).filter(x => x !== t)].slice(0, 4)); }
+        function tabName(t) { const b = document.querySelector(`.tab-btn[data-tab="${t}"]`); return { ico: b?.querySelector('.tab-ico')?.textContent || '', name: b?.querySelector('span:last-child')?.textContent || t }; }
+        function homeGo(t) { switchTab(t); document.querySelector('.sidebar')?.scrollTo(0, 0); }
+        function homeNextAnnounce() { homeGo('post'); applyNextKalenderToPost(); }
+        function renderHome() {
+            const next = (() => { try { return allKnownGames().find(e => e.date >= todayISO()); } catch (e) { return null; } })();
+            const nh = $('home-next');
+            if (nh) {
+                if (next) {
+                    const d = parseISODate(next.date), days = Math.round((parseISODate(next.date) - parseISODate(todayISO())) / 86400000);
+                    const when = days === 0 ? 'Heute' : days === 1 ? 'Morgen' : days < 7 ? WEEKDAYS_LONG[d.getDay()] : `in ${days} Tagen`;
+                    const home = next.venue !== 'auswaerts', own = getTeamName(), opp = next.opp || 'Gegner';
+                    const a = home ? [getClubLogoSrc(), own] : [getOpponentLogoSrc(opp), opp], b = home ? [getOpponentLogoSrc(opp), opp] : [getClubLogoSrc(), own];
+                    nh.className = 'home-next';
+                    nh.innerHTML = `<div class="hn-k">Nächstes Spiel · ${esc(when)}</div>
+                        <div class="hn-m"><img src="${a[0]}" alt=""><span class="hn-t">${esc(a[1])} <span class="hn-vs">vs</span> ${esc(b[1])}</span><img src="${b[0]}" alt=""></div>
+                        <div class="hn-d">${esc(WEEKDAYS_LONG[d.getDay()])}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${next.time ? ' · ' + esc(next.time) + ' Uhr' : ''} · ${home ? '🏠 Heimspiel' : '🚌 Auswärts'}</div>
+                        <div class="hn-prog">${PROGRESS_TABS.filter(([t]) => t !== 'ergebnis').map(([t, l]) => `<button type="button" class="${gameProgress(next).includes(t) ? 'done' : ''}" onclick="${t === 'post' ? 'homeNextAnnounce()' : `homeGo('${t}')`}">${gameProgress(next).includes(t) ? '✓ ' : ''}${l}</button>`).join('')}</div>
+                        <div class="hn-b"><button type="button" onclick="homeNextAnnounce()">📣 Ankündigung</button><button type="button" onclick="homeGo('story')">📋 Aufstellung</button><button type="button" onclick="homeGo('kader')">👥 Kader</button></div>`;
+                } else {
+                    nh.className = 'home-next empty';
+                    nh.innerHTML = `<div class="hn-k">Nächstes Spiel</div><div class="hn-d" style="margin-top:6px;">Trag eure Spiele im Kalender ein – dann steht hier immer das nächste Spiel, und die Ankündigung ist mit einem Tipp fertig.</div>
+                        <div class="hn-b"><button type="button" onclick="homeGo('kalender')">📅 Spiele eintragen</button></div>`;
+                }
+            }
+            const hs = $('home-setup');
+            if (hs) {
+                const items = [
+                    ['🎨 Vereinsfarben gewählt', val('cfg-color-primary') && val('cfg-color-primary').toLowerCase() !== '#005f73', "openSetupSettings()"],
+                    ['👤 Spieler angelegt', stammdaten.players.length > 0, "homeGo('stammdaten')"],
+                    ['🛡️ Gegner angelegt', stammdaten.opponents.length > 0, "homeGo('stammdaten')"],
+                    ['📅 Spiele eingetragen', (() => { try { return allKnownGames().length > 0; } catch (e) { return false; } })(), "homeGo('kalender')"],
+                    ['💾 Daten gesichert (Backup oder Sync)', !!(prefs.lastBackupAt || prefs.sync), "openSetupBackup()"]
+                ];
+                const done = items.filter(i => i[1]).length;
+                if (done === items.length || lsGet(SETUP_HIDE_KEY, false) || (club && club.demo)) hs.innerHTML = '';
+                else hs.innerHTML = `<div class="home-setup"><div class="hs-head">🚀 Einrichtung · ${done} von ${items.length} erledigt<button type="button" onclick="lsSet(SETUP_HIDE_KEY, true); renderHome();">Ausblenden</button></div>
+                    <div class="hs-bar"><i style="width:${Math.round(done / items.length * 100)}%"></i></div>
+                    ${items.map(([l, ok, go]) => `<button type="button" class="hs-item${ok ? ' done' : ''}" ${ok ? 'disabled' : `onclick="${go}"`}><span class="hs-ok">${ok ? '✓' : ''}</span><span>${esc(l)}</span>${ok ? '' : '<span class="hs-go">Jetzt ›</span>'}</button>`).join('')}</div>`;
+            }
+            const hr = $('home-recent');
+            if (hr) {
+                const rec = lsGet(RECENT_TABS_KEY, []).filter(t => tabList.includes(t) && !isTabLocked(t)).slice(0, 3);
+                hr.className = rec.length ? 'home-recent' : '';
+                hr.innerHTML = rec.length ? '<b>Zuletzt:</b>' + rec.map(t => { const n = tabName(t); return `<button type="button" onclick="homeGo('${t}')">${n.ico} ${esc(n.name)}</button>`; }).join('') : '';
+            }
+        }
+        function openSetupSettings() { const d = document.querySelector('#editor-start details.sect'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+        function openSetupBackup() {
+            const d = [...document.querySelectorAll('#editor-start details.sect')].find(x => /Backup/.test(x.querySelector('summary')?.textContent || ''));
+            if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }
+
+        /* „Problem melden“: fertige E-Mail mit Version, Gerät und letzten Fehlermeldungen (keine Fotos, keine Spielerdaten) */
+        const recentErrors = [];
+        window.addEventListener('error', e => { recentErrors.push(String(e.message || e.error || 'Fehler').slice(0, 160)); if (recentErrors.length > 5) recentErrors.shift(); });
+        window.addEventListener('unhandledrejection', e => { recentErrors.push(String(e.reason?.message || e.reason || 'Fehler').slice(0, 160)); if (recentErrors.length > 5) recentErrors.shift(); });
+        function problemReportUrl() {
+            const lines = ['Was ist passiert? (bitte kurz beschreiben, gern mit Screenshot)', '', '', '---', `Version: ${APP_VERSION}`, `Verein: ${club?.name || '–'}`,
+                `Gerät: ${navigator.userAgent}`, `Bildschirm: ${window.innerWidth}×${window.innerHeight} · ${window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell'}`,
+                `Reiter: ${activeTab}`, `Letzte Fehler: ${recentErrors.length ? recentErrors.join(' | ') : 'keine'}`];
+            return `mailto:info@match-shot.de?subject=${encodeURIComponent('Match-Shot Problem (Version ' + APP_VERSION + ')')}&body=${encodeURIComponent(lines.join('\n'))}`;
+        }
+        function reportProblem() { location.href = problemReportUrl(); }
 
         function setupTabBar() {
             const bar = $('tab-bar');
@@ -10578,7 +11268,738 @@ Alle sind herzlich eingeladen!</textarea></div>
         function toggleMobileView() {
             const on = document.body.classList.toggle('show-preview');
             $('mobile-toggle').textContent = on ? '✏️ Bearbeiten' : '👁️ Vorschau ansehen';
+            updateSplit();
         }
+
+        /* =========================================================
+           SCHRITT 2: Live-Vorschau (Handy), Auswahl als Knöpfe, Gegner als Wappen, Teilen-Fenster
+           ========================================================= */
+        let splitFmt = 'feed';
+        function splitActive() { return window.matchMedia('(max-width: 850px)').matches && editorTabs.includes(activeTab) && !isTabLocked(activeTab); }
+        function updateSplit() {
+            const on = splitActive();
+            document.body.classList.toggle('split', on);
+            const area = document.querySelector('.preview-area');
+            if (!on || document.body.classList.contains('show-preview')) {
+                document.querySelectorAll('.preview-wrapper.split-on').forEach(w => { w.classList.remove('split-on'); w.style.height = ''; });
+                return;
+            }
+            const view = $(`view-${activeTab}`);
+            if (!view || !area) return;
+            const wrappers = [...view.querySelectorAll('.preview-wrapper')].filter(w => w.querySelector('.post-template, .story-template') && w.style.display !== 'none' && !w.hidden);
+            const pick = wrappers.find(w => w.querySelector(splitFmt === 'story' ? '.story-template' : '.post-template')) || wrappers[0];
+            document.querySelectorAll('.preview-wrapper.split-on').forEach(w => { if (w !== pick) { w.classList.remove('split-on'); w.style.height = ''; } });
+            document.querySelectorAll('#split-bar [data-fmt]').forEach(b => {
+                b.classList.toggle('on', !!pick && pick.querySelector(b.dataset.fmt === 'story' ? '.story-template' : '.post-template') !== null);
+                b.hidden = !wrappers.some(w => w.querySelector(b.dataset.fmt === 'story' ? '.story-template' : '.post-template'));
+            });
+            if (!pick) return;
+            pick.classList.add('split-on');
+            const tpl = pick.querySelector('.post-template, .story-template');
+            const H = area.clientHeight - 20, W = area.clientWidth - 24;
+            if (!tpl.offsetHeight || H <= 0) return;
+            const sc = Math.max(0.2, Math.min(H / tpl.offsetHeight, W / tpl.offsetWidth, 1));
+            area.style.setProperty('--split-scale', sc.toFixed(4));
+            pick.style.height = Math.round(tpl.offsetHeight * sc) + 'px';
+        }
+
+        /* Trennlinie: Größe von Vorschau und Menü selbst einstellen (wird gemerkt), Vorschau aus-/einblenden */
+        const SPLIT_KEY = 'matchshot-split';
+        function splitPrefs() { try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}'); } catch (e) { return {}; } }
+        function saveSplitPrefs(p) { try { localStorage.setItem(SPLIT_KEY, JSON.stringify({ ...splitPrefs(), ...p })); } catch (e) {} }
+        function applySplitPrefs() {
+            const p = splitPrefs();
+            if (p.h) document.body.style.setProperty('--split-h', Math.round(p.h) + 'px');
+            document.body.classList.toggle('split-collapsed', !!p.collapsed);
+            const t = document.querySelector('#split-handle .sh-toggle');
+            if (t) t.textContent = p.collapsed ? '▾ Vorschau zeigen' : '▴ Vorschau ausblenden';
+        }
+        function toggleSplitPreview(e) {
+            e?.stopPropagation();
+            saveSplitPrefs({ collapsed: !splitPrefs().collapsed });
+            applySplitPrefs(); updateSplit();
+        }
+        function setupSplitHandle() {
+            const area = document.querySelector('.preview-area');
+            if (!area || $('split-handle')) return;
+            const h = document.createElement('div');
+            h.id = 'split-handle'; h.className = 'split-handle';
+            h.innerHTML = '<span class="sh-grip"></span><button type="button" class="sh-toggle" onclick="toggleSplitPreview(event)">▴ Vorschau ausblenden</button>';
+            area.after(h);
+            let startY = 0, startH = 0, raf = 0;
+            h.addEventListener('pointerdown', e => {
+                if (e.target.closest('.sh-toggle')) return;
+                if (document.body.classList.contains('split-collapsed')) { toggleSplitPreview(); return; }
+                startY = e.clientY; startH = area.getBoundingClientRect().height;
+                h.setPointerCapture(e.pointerId); h.classList.add('dragging');
+            });
+            h.addEventListener('pointermove', e => {
+                if (!h.classList.contains('dragging')) return;
+                const nh = Math.max(120, Math.min(window.innerHeight * 0.72, startH + e.clientY - startY));
+                document.body.style.setProperty('--split-h', Math.round(nh) + 'px');
+                cancelAnimationFrame(raf); raf = requestAnimationFrame(updateSplit);
+            });
+            const end = () => {
+                if (!h.classList.contains('dragging')) return;
+                h.classList.remove('dragging');
+                saveSplitPrefs({ h: area.getBoundingClientRect().height });
+                updateSplit();
+            };
+            h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+            applySplitPrefs();
+        }
+
+        /* Bereiche im Menü als Reiter (statt alles untereinander zu scrollen) */
+        const SEC_LABELS = { content: '📝 Inhalt', design: '🎨 Aussehen', caption: '💬 Text', more: '⋯ Mehr' };
+        const secChoice = {};
+        function setupSecTabs() {
+            editorTabs.forEach(tab => {
+                const ed = $(`editor-${tab}`);
+                if (!ed || ed.classList.contains('has-sec-tabs')) return;
+                const kids = [...ed.children];
+                const content = kids.find(c => c.matches('details.sect-content'));
+                const host = $(`design-controls-${tab}`);
+                let design = host; while (design && design.parentElement !== ed) design = design.parentElement;
+                const caption = kids.find(c => c.matches('[data-section="caption"]'));
+                const more = kids.filter(c => c.matches('[data-section="tabcopy"], [data-section="pack"], .pack-btn'));
+                if (!content || !design) return;
+                content.classList.add('sec-content'); design.classList.add('sec-design');
+                caption?.classList.add('sec-caption'); more.forEach(m => m.classList.add('sec-more'));
+                const groups = { content: true, design: true, caption: !!caption, more: more.length > 0 };
+                const bar = document.createElement('div');
+                bar.className = 'sec-tabs'; bar.id = `sec-tabs-${tab}`;
+                bar.innerHTML = Object.keys(SEC_LABELS).filter(k => groups[k]).map(k => `<button type="button" data-sec="${k}" onclick="setSec('${tab}', '${k}')">${SEC_LABELS[k]}</button>`).join('');
+                (ed.querySelector(':scope > .sect-tools') || content).before(bar);
+                ed.classList.add('has-sec-tabs');
+                setSec(tab, 'content', true);
+            });
+        }
+        function setSec(tab, key, quiet) {
+            const ed = $(`editor-${tab}`);
+            if (!ed || !ed.classList.contains('has-sec-tabs')) return;
+            secChoice[tab] = key;
+            ed.dataset.sec = key;
+            ed.querySelectorAll(':scope > .sec-tabs button').forEach(b => b.classList.toggle('on', b.dataset.sec === key));
+            const grp = ed.querySelector(`:scope > .sec-${key}`);
+            if (grp?.matches('details') && !grp.open) grp.open = true;   // gewählter Bereich ist immer aufgeklappt
+            if (key === 'design') { if (grp?.matches('details')) grp.open = true; grp?.querySelectorAll(':scope > details.sect, :scope .sect-design').forEach(d => d.setAttribute('open', '')); renderSubTabs(tab); }
+            if (!quiet) { const bar = $(`sec-tabs-${tab}`), sb = document.querySelector('.sidebar'); if (bar && sb && bar.getBoundingClientRect().top < sb.getBoundingClientRect().top) bar.scrollIntoView({ block: 'start' }); }
+        }
+
+        /* Unterbereiche unter „🎨 Aussehen“ (Layout, Design-Stile, Farben & Schrift …) als zweite Reiterzeile */
+        const subChoice = {};
+        function subTabsBody(tab) { const d = $(`editor-${tab}`)?.querySelector(':scope > .sec-design'); return d?.matches('details') ? d.querySelector(':scope > .details-body') : d?.querySelector(':scope > details.sect > .details-body, :scope > details > .details-body'); }
+        function renderSubTabs(tab) {
+            const body = subTabsBody(tab);
+            if (!body) return;
+            const subs = [...body.querySelectorAll(':scope > details.design-details[data-section]')].filter(d => !d.hidden && getComputedStyle(d).display !== 'none' || d.classList.contains('sub-off'))
+                .filter(d => !d.hidden && !(d.classList.contains('adv-only') && !isAdvanced()));
+            if (subs.length < 2) return;
+            body.classList.add('has-sub-tabs');
+            let bar = body.querySelector(':scope > .sub-tabs');
+            if (!bar) { bar = document.createElement('div'); bar.className = 'sub-tabs'; bar.id = `sub-tabs-${tab}`; body.prepend(bar); }
+            const title = d => (d.querySelector(':scope > summary')?.childNodes[0]?.textContent || d.dataset.section).replace(/\s*–.*$/, '').trim();
+            bar.innerHTML = subs.map(d => `<button type="button" data-sub="${d.dataset.section}" onclick="setSub('${tab}', '${d.dataset.section}')">${esc(title(d))}</button>`).join('');
+            const cur = subs.some(d => d.dataset.section === subChoice[tab]) ? subChoice[tab] : subs[0].dataset.section;
+            setSub(tab, cur, true);
+            // Weich ausgeblendeter Rand zeigt: hier geht's noch weiter (nur wenn die Reihe wirklich überläuft)
+            const edge = () => { bar.classList.toggle('can-scroll', bar.scrollWidth > bar.clientWidth + 4); bar.classList.toggle('at-end', bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4); };
+            if (!bar.dataset.edge) { bar.dataset.edge = '1'; bar.addEventListener('scroll', edge, { passive: true }); window.addEventListener('resize', edge); }
+            requestAnimationFrame(edge);
+        }
+        function setSub(tab, key, quiet) {
+            const body = subTabsBody(tab);
+            if (!body) return;
+            subChoice[tab] = key;
+            body.querySelectorAll(':scope > details.design-details[data-section]').forEach(d => {
+                const on = d.dataset.section === key;
+                d.classList.toggle('sub-on', on); d.classList.toggle('sub-off', !on);
+                if (on && !d.open) d.open = true;
+            });
+            body.querySelectorAll(':scope > .sub-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.sub === key); if (b.dataset.sub === key && !quiet) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+            if (key === 'colors' || key === 'boxes') scheduleRoleHints?.(tab);
+        }
+        /* Ein Element im Menü sichtbar machen (passenden Bereich wählen) – z. B. beim Sprung von der Vorschau zur Einstellung */
+        function revealInEditor(el) {
+            const ed = el?.closest('.editor-section.has-sec-tabs');
+            if (!ed) return;
+            let g = el; while (g && g.parentElement !== ed) g = g.parentElement;
+            const key = ['content', 'design', 'caption', 'more'].find(k => g?.classList.contains('sec-' + k));
+            const tab = ed.id.replace(/^editor-/, '');
+            if (key && ed.dataset.sec !== key) setSec(tab, key, true);
+            const sub = el.closest('.has-sub-tabs > details.design-details[data-section]');
+            if (sub && !sub.classList.contains('sub-on')) setSub(tab, sub.dataset.section, true);
+        }
+
+        /* =========================================================
+           KOMFORT-FUNKTIONEN (ab 27.5)
+           ========================================================= */
+        /* Speicher-Anzeige oben */
+        function setSaveState(busy) {
+            const el = $('save-state');
+            if (!el) return;
+            el.classList.toggle('busy', !!busy);
+            el.innerHTML = busy ? '● <span class="ss-t">Speichert …</span>' : `✓ <span class="ss-t">Gespeichert${prefs.sync ? ' · Sync' : ''}</span>`;
+            el.title = busy ? 'Wird gerade gespeichert' : `Gespeichert um ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} – auf diesem Gerät${prefs.sync ? ' (Vereins-Sync eingerichtet: ⬆️ Hochladen teilt den Stand)' : ''}`;
+        }
+
+        /* Hinweis mit Knopf (Rückgängig, nächster Schritt) */
+        let abTimer = 0;
+        function showActionBar(text, label, fn, ms = 8000) {
+            const bar = $('action-bar');
+            if (!bar) return;
+            $('ab-text').textContent = text;
+            const go = $('ab-go');
+            go.textContent = label;
+            go.onclick = () => { hideActionBar(); fn(); };
+            bar.hidden = false;
+            clearTimeout(abTimer); abTimer = setTimeout(hideActionBar, ms);
+        }
+        function hideActionBar() { if ($('action-bar')) $('action-bar').hidden = true; clearTimeout(abTimer); }
+
+        /* 1 · Spielminute aus der Anstoßzeit (Ankündigung) vorschlagen */
+        function kickoffToday() {
+            const t = /(\d{1,2})[:.](\d{2})/.exec(val('in-post-time') || '');
+            if (!t) return null;
+            const dm = /(\d{1,2})\.(\d{1,2})\./.exec(val('in-post-date') || '');
+            const now = new Date();
+            if (dm && (+dm[1] !== now.getDate() || +dm[2] !== now.getMonth() + 1)) return null;   // nur am Spieltag
+            const k = new Date(now); k.setHours(+t[1], +t[2], 0, 0);
+            return k;
+        }
+        function liveMinute() {
+            const k = kickoffToday();
+            if (!k) return null;
+            const el = Math.floor((Date.now() - k) / 60000);
+            if (el < 0 || el > 125) return null;
+            if (el <= 45) return String(Math.max(1, el));
+            if (el <= 60) return el <= 50 ? `45+${Math.min(5, el - 45)}` : null;   // Halbzeitpause
+            const m = el - 15;
+            return m <= 90 ? String(m) : `90+${Math.min(8, m - 90)}`;
+        }
+        function updateLiveMinute() {
+            const b = $('tor-min-now');
+            if (!b) return;
+            const m = liveMinute();
+            b.hidden = !m;
+            if (m) b.textContent = `⏱️ Jetzt ca. ${m}. Minute übernehmen`;
+        }
+        function useLiveMinute() {
+            const m = liveMinute();
+            if (!m) return;
+            setVal('in-tor-minute', `${m}. Min`);
+            updateTor(); scheduleSave();
+        }
+        setInterval(() => { if (activeTab === 'tor') updateLiveMinute(); }, 30000);
+
+        /* 2 · Tor mit einem Tipp hochzählen (Heim links, Gast rechts – „für uns“ je nach Heim/Auswärts) */
+        function parseScore(v) { const m = /(\d+)\s*[:\-–]\s*(\d+)/.exec(v || ''); return m ? [+m[1], +m[2]] : [0, 0]; }
+        function bumpScore(us) {
+            const sc = parseScore(val('in-tor-score'));
+            const home = val('in-post-venue') !== 'auswaerts';
+            sc[(us === home) ? 0 : 1]++;
+            setVal('in-tor-score', `${sc[0]} : ${sc[1]}`);
+            if (liveMinute()) setVal('in-tor-minute', `${liveMinute()}. Min`);
+            updateTor(); scheduleSave();
+            toast(us ? `⚽ Tor! Spielstand ${sc[0]} : ${sc[1]} – jetzt Torschützen wählen` : `Gegentor – Spielstand ${sc[0]} : ${sc[1]}`);
+        }
+        function setScoreZero() { setVal('in-tor-score', '0 : 0'); updateTor(); scheduleSave(); }
+
+        /* 3 · Torschützen-Vorschläge: Spieler der Aufstellung zuerst, Stürmer ganz oben */
+        const POS_ORDER = [/sturm|stürm|angriff|st\b|mittelstürmer/i, /mittel|zm|om|dm|flügel/i, /abwehr|verteid|iv|lv|rv/i, /tor|tw/i];
+        function lineupNames() {
+            const list = [];
+            document.querySelectorAll('#starter-controls select.lineup-select, #bench-controls select.lineup-select').forEach(sel => {
+                const n = sel.value;
+                if (n && n !== 'Keiner' && findPlayer(n) && !list.includes(n)) list.push(n);
+            });
+            const rank = n => { const p = (findPlayer(n)?.position || ''); const i = POS_ORDER.findIndex(r => r.test(p)); return i < 0 ? 2.5 : i; };
+            return list.sort((a, b) => rank(a) - rank(b));
+        }
+        function refreshScorerOptions() {
+            const lineup = lineupNames();
+            const ex = new Set(lineup);
+            const group = lineup.length ? `<optgroup label="⚽ In der Aufstellung">${lineup.map(n => `<option value="${esc(n)}">${esc(playerOptionLabel(findPlayer(n)))}</option>`).join('')}</optgroup>` : '';
+            const rest = getPlayersOptionsHTML(ex).replace('<option value="Keiner">Keiner</option>', '');
+            const sels = ['in-tor-player', 'in-tor-assist'].map(id => $(id)).concat([...document.querySelectorAll('#editor-ergebnis select.scorer-select')]);
+            sels.forEach(sel => {
+                if (!sel) return;
+                const v = sel.value;
+                sel.innerHTML = '<option value="Keiner">Keiner</option>' + group + rest + (sel.classList.contains('scorer-select') ? `<option value="${OWN_GOAL}">Eigentor (Gegner)</option>` : '');
+                sel.value = v;
+                if (sel.value !== v) sel.value = 'Keiner';
+            });
+        }
+
+        /* 4 + 5 · Spieltags-Fortschritt und „Als Nächstes“ */
+        const PROGRESS_TABS = [['post', '📣 Ankündigung'], ['kader', '👥 Kader'], ['story', '📋 Aufstellung'], ['ergebnis', '🏁 Ergebnis']];
+        const NEXT_STEP = { post: 'kader', kader: 'story', story: 'tor', tor: 'ergebnis' };
+        function nextGame() { try { return allKnownGames().find(e => e.date >= todayISO()) || null; } catch (e) { return null; } }
+        function gameKey(g) { return g ? `${g.date}|${g.opp || ''}` : ''; }
+        function gameProgress(g) { return lsGet('matchshot-progress', {})[gameKey(g)] || []; }
+        function markProgress(tab) {
+            if (!PROGRESS_TABS.some(([t]) => t === tab)) return;
+            let g = nextGame();
+            if (tab === 'ergebnis') { try { g = allKnownGames().filter(e => e.date <= todayISO()).pop() || g; } catch (e) {} }
+            if (!g) return;
+            const all = lsGet('matchshot-progress', {}), k = gameKey(g);
+            all[k] = [...new Set([...(all[k] || []), tab])];
+            const keys = Object.keys(all).sort().slice(-20);   // nur die letzten Spiele merken
+            lsSet('matchshot-progress', Object.fromEntries(keys.map(x => [x, all[x]])));
+        }
+        function afterShared(tab) {
+            markProgress(tab);
+            const nxt = NEXT_STEP[tab];
+            if (nxt && tabList.includes(nxt) && !isTabLocked(nxt) && !uiPrefs().hiddenTabs.includes(nxt)) {
+                const n = tabName(nxt);
+                showActionBar(`✅ Geteilt! Als Nächstes:`, `${n.ico} ${n.name} ›`, () => homeGo(nxt));
+            }
+        }
+
+        /* 6 · Beitrag und Story mit einem Tipp teilen */
+        async function shareBoth(ids, btn) {
+            const files = [];
+            let thumb = null;
+            const done = () => { if (thumb) rememberFeedShot(thumb, activeTab); afterShared(activeTab); };
+            try {
+                if (btn) { btn.disabled = true; btn.textContent = '⏳ Erstelle beide Bilder …'; }
+                for (const id of ids) {
+                    const el = $(id);
+                    if (!el) continue;
+                    const canvas = await renderElementToCanvas(el);
+                    const blob = await withTimeout(new Promise(res => canvas.toBlob(res, 'image/png', 1.0)), 20000, null);
+                    if (el.classList.contains('post-template')) thumb = feedThumb(canvas);
+                    freeCanvas(canvas);
+                    if (blob) files.push(new File([blob], smartFileName(el), { type: 'image/png' }));
+                }
+                if (!files.length) throw new Error('Grafiken konnten nicht erstellt werden.');
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    try { await navigator.share({ files, title: 'Social Media Grafiken' }); done(); return; }
+                    catch (err) { if (err.name === 'AbortError') return; }
+                }
+                for (const f of files) {   // Ohne Teilen-Menü (z. B. PC): beide Dateien herunterladen
+                    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                }
+                done();
+            } catch (err) { alert('Teilen fehlgeschlagen: ' + err.message); }
+            finally { if (btn) { btn.disabled = false; btn.textContent = '🖼️📱 Beitrag + Story zusammen'; } }
+        }
+
+        /* 7 · Dateinamen zum Wiederfinden: 2026-12-05_Ankuendigung_FC-Musterstadt_Beitrag.png */
+        function fileSafe(t) {
+            return String(t || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+                .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+        }
+        function smartFileName(el) {
+            const tab = (el.closest('.template-container')?.id || '').replace(/^view-/, '') || activeTab;
+            const d = new Date(), date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            const opp = ['post', 'story', 'tor', 'ergebnis'].includes(tab) ? normName(val('in-post-opponent-select')) : '';
+            const fmt = el.classList.contains('story-template') ? 'Story' : el.id === 'capture-eckball' ? 'Taktik' : 'Beitrag';
+            return [date, fileSafe(tabName(tab).name || tab), fileSafe(opp), fmt].filter(Boolean).join('_') + '.png';
+        }
+
+        /* 8 · Warnung bei zu kleinen Fotos (wirken im HD-Bild unscharf) */
+        function lowResPhotos(el) {
+            const out = [];
+            el.querySelectorAll('img').forEach(img => {
+                const src = img.currentSrc || img.src || '';
+                if (!img.naturalWidth || /^data:image\/svg|\.svg(\?|$)/i.test(src) || img.offsetWidth < 60) return;
+                if (img.closest('.sponsor-banner, .team-logos, .lm-teams, .kal-row, .wk-row, .tor-board')) return;   // Wappen/Logos sind klein gedacht
+                const need = img.offsetWidth * EXPORT_SCALE * 0.6;
+                if (img.naturalWidth < need) out.push(img);
+            });
+            return out;
+        }
+
+        /* 9 · Aufstellung „wie letztes Spiel“: die letzten 5 Aufstellungen je Mannschaft */
+        function lineupKey() { return `matchshot-lineups:${club?.name || 'x'}:${currentVersion}`; }
+        function lineupSnapshot() {
+            const v = {};
+            $('editor-story')?.querySelectorAll('.sec-content [id]').forEach(e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && e.type !== 'file' && !e.id.startsWith('lineup-hist')) v[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+            return v;
+        }
+        function saveLineup(quiet) {
+            const snap = lineupSnapshot();
+            if (!Object.keys(snap).some(k => /^player-\d+$/.test(k) && snap[k] && snap[k] !== 'Keiner')) { if (!quiet) toast('Noch keine Spieler in der Aufstellung.'); return; }
+            const g = nextGame(), d = new Date();
+            const label = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${normName(val('in-post-opponent-select')) ? ' · ' + normName(val('in-post-opponent-select')) : g?.opp ? ' · ' + g.opp : ''} · ${val('formation-select') || ''}`;
+            const list = lsGet(lineupKey(), []).filter(x => JSON.stringify(x.v) !== JSON.stringify(snap));
+            lsSet(lineupKey(), [{ label, v: snap, at: Date.now() }, ...list].slice(0, 5));
+            renderLineupHistory();
+            if (!quiet) toast('💾 Aufstellung gemerkt');
+        }
+        function loadLineup(i) {
+            const e = lsGet(lineupKey(), [])[i];
+            if (!e) return;
+            const v = e.v;
+            if (v['in-team-size'] && v['in-team-size'] !== val('in-team-size')) { setVal('in-team-size', v['in-team-size']); setTeamSize(v['in-team-size']); }
+            if (v['formation-select']) { setVal('formation-select', v['formation-select']); buildFormation(); }
+            Object.entries(v).forEach(([id, x]) => { const el = $(id); if (!el || id === 'in-team-size' || id === 'formation-select') return; if (el.type === 'checkbox') el.checked = !!x; else el.value = x; });
+            buildFormation(); updateAllViews(); scheduleSave();
+            showActionBar(`📋 Aufstellung „${e.label}“ geladen`, '↩️ Rückgängig', () => undoAction());
+        }
+        function renderLineupHistory() {
+            const ed = $('editor-story');
+            const content = ed?.querySelector(':scope > .sec-content > .details-body') || ed?.querySelector('.sec-content');
+            if (!content) return;
+            let box = $('lineup-hist');
+            if (!box) { box = document.createElement('div'); box.id = 'lineup-hist'; box.className = 'lineup-hist'; content.prepend(box); }
+            const list = lsGet(lineupKey(), []);
+            box.innerHTML = `<select id="lineup-hist-sel" title="Frühere Aufstellung">${list.length ? '<option value="">↩️ Frühere laden …</option>' + list.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join('') : '<option value="">Noch nichts gemerkt</option>'}</select>`
+                + `<button type="button" onclick="saveLineup()" title="Aktuelle Aufstellung merken">💾 Merken</button>`;
+            $('lineup-hist-sel').addEventListener('change', e => { e.stopPropagation(); const i = e.target.value; e.target.value = ''; if (i !== '') loadLineup(+i); });
+        }
+
+        /* 10 · Einstellungen suchen (im aktuellen Reiter) */
+        function setupSettingSearch() {
+            editorTabs.forEach(tab => {
+                const bar = $(`sec-tabs-${tab}`);
+                if (!bar || bar.querySelector('.sec-find')) return;
+                bar.insertAdjacentHTML('beforeend', `<button type="button" class="sec-find" title="Einstellung suchen (/)" onclick="toggleSettingSearch('${tab}')">🔎</button>`);
+                bar.insertAdjacentHTML('afterend', `<div class="set-search" id="set-search-${tab}" hidden><input type="search" placeholder="Einstellung suchen, z. B. Farbe, Schrift, Sponsor …" oninput="runSettingSearch('${tab}', this.value)"><div class="set-search-res" id="set-search-res-${tab}"></div></div>`);
+            });
+        }
+        function toggleSettingSearch(tab) {
+            const box = $(`set-search-${tab}`);
+            if (!box) return;
+            box.hidden = !box.hidden;
+            if (!box.hidden) { const i = box.querySelector('input'); i.value = ''; $(`set-search-res-${tab}`).innerHTML = ''; i.focus(); }
+        }
+        function runSettingSearch(tab, q) {
+            const res = $(`set-search-res-${tab}`), ed = $(`editor-${tab}`);
+            q = normName(q).toLowerCase();
+            if (!res || !ed) return;
+            if (q.length < 2) { res.innerHTML = ''; return; }
+            const hits = [];
+            ed.querySelectorAll('label, .design-sub, details > summary, .sect-content .control-group > label').forEach(el => {
+                if (el.closest('.set-search, .sec-tabs')) return;
+                const t = normName(el.textContent);
+                if (t && t.toLowerCase().includes(q) && !hits.some(h => h.t === t)) hits.push({ el, t });
+            });
+            window._setHits = hits.slice(0, 8);
+            res.innerHTML = window._setHits.length ? window._setHits.map((h, i) => {
+                const grp = ['content', 'design', 'caption', 'more'].find(k => { let g = h.el; while (g && g.parentElement !== ed) g = g.parentElement; return g?.classList.contains('sec-' + k); });
+                return `<button type="button" onclick="gotoSettingHit('${tab}', ${i})">${esc(h.t.slice(0, 60))}<small>${grp ? SEC_LABELS[grp] : ''}</small></button>`;
+            }).join('') : '<button type="button" disabled>Nichts gefunden</button>';
+        }
+        function gotoSettingHit(tab, i) {
+            const h = (window._setHits || [])[i];
+            if (!h) return;
+            $(`set-search-${tab}`).hidden = true;
+            revealInEditor(h.el);
+            for (let d = h.el.closest('details'); d; d = d.parentElement?.closest('details')) { d.open = true; if (d.hidden) d.hidden = false; }
+            const target = h.el.closest('.control-group') || h.el;
+            setTimeout(() => { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); target.classList.add('ctl-flash'); setTimeout(() => target.classList.remove('ctl-flash'), 2200); }, 80);
+        }
+
+        /* 11 · Meistgenutzte Vorlagen nach vorne (Einstellung unter „Ansicht anpassen“) */
+        function countTabUse(t) { if (!editorTabs.includes(t) && t !== 'eckball') return; const c = lsGet('matchshot-tab-use', {}); c[t] = (c[t] || 0) + 1; lsSet('matchshot-tab-use', c); }
+        function applyTabOrder() {
+            const bar = $('tab-bar');
+            if (!bar) return;
+            const btns = [...bar.querySelectorAll('.tab-btn')];
+            if (!bar.dataset.orig) bar.dataset.orig = btns.map(b => b.dataset.tab).join(',');
+            const orig = bar.dataset.orig.split(',');
+            const use = lsGet('matchshot-tab-use', {});
+            const fixed = ['start', 'stammdaten'];
+            const order = uiPrefs().sortByUse
+                ? [...fixed, ...orig.filter(t => !fixed.includes(t)).sort((a, b) => (use[b] || 0) - (use[a] || 0) || orig.indexOf(a) - orig.indexOf(b))]
+                : orig;
+            order.forEach(t => { const b = btns.find(x => x.dataset.tab === t); if (b) bar.appendChild(b); });
+        }
+        function setSortByUse(on) { uiPrefs().sortByUse = !!on; savePrefs(); applyTabOrder(); renderCreateGrid(); }
+
+        /* 12 · In der Mini-Vorschau zwischen Beitrag und Story wischen */
+        (function setupSwipe() {
+            let x0 = null, y0 = 0;
+            document.addEventListener('touchstart', e => {
+                if (!document.body.classList.contains('split') || document.body.classList.contains('show-preview') || !e.target.closest('.preview-area') || e.target.closest('#split-bar')) { x0 = null; return; }
+                x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+            }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (x0 === null) return;
+                const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+                x0 = null;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { window._swiped = Date.now(); setSplitFmt(dx < 0 ? 'story' : 'feed'); }
+            }, { passive: true });
+        })();
+
+        /* 15 · Tastenkürzel am PC: T = Teilen, 1–9 = Vorlagen, / = Einstellung suchen, Esc = schließen */
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'Escape') { closeShareSheet(); hideActionBar(); closeTeamMenu(); return; }
+            if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            if (!appReady || !$('share-sheet').hidden && e.key !== 't' && e.key !== 'T' || document.querySelector('.modal-overlay[style*="flex"], .license-overlay:not([hidden])')) return;   // nicht hinter offenen Fenstern
+            if (e.key === 't' || e.key === 'T') { if (editorTabs.includes(activeTab)) { e.preventDefault(); openShareSheet(); } return; }
+            if (e.key === '/') { if (editorTabs.includes(activeTab)) { e.preventDefault(); setSec(activeTab, secChoice[activeTab] || 'content', true); toggleSettingSearch(activeTab); } return; }
+            if (/^[1-9]$/.test(e.key)) {
+                const btns = [...document.querySelectorAll('#tab-bar .tab-btn')].filter(b => !b.hidden && !['start', 'stammdaten'].includes(b.dataset.tab));
+                const b = btns[+e.key - 1];
+                if (b) { e.preventDefault(); switchTab(b.dataset.tab); }
+            }
+        });
+        function setSplitFmt(f) { splitFmt = f; updateSplit(); }
+        function splitAreaClick(e) {
+            if (Date.now() - (window._swiped || 0) < 500) return;
+            if (!e.isTrusted || !document.body.classList.contains('split') || document.body.classList.contains('show-preview') || e.target.closest('#split-bar, button, a, input, select, textarea')) return;   // nur echtes Antippen der Vorschau
+            toggleMobileView();
+        }
+        window.addEventListener('resize', debounce(updateSplit, 120));
+
+        /* Auswahllisten mit wenigen Möglichkeiten als Knöpfe (die Liste bleibt im Hintergrund erhalten) */
+        const SEG_PICKS = { 'in-post-venue': { heim: '🏠 Heimspiel', auswaerts: '🚌 Auswärtsspiel' }, 'in-potm-mode': { single: '⭐ Spieler des Spiels', poll: '🗳️ Umfrage' } };
+        function setupSegPicks() {
+            Object.entries(SEG_PICKS).forEach(([id, labels]) => {
+                const sel = $(id);
+                if (!sel || sel.dataset.seg) return;
+                sel.dataset.seg = '1';
+                sel.classList.add('seg-hidden');
+                const box = document.createElement('div');
+                box.className = 'seg-pick'; box.id = 'seg-' + id;
+                box.innerHTML = [...sel.options].map(o => `<button type="button" data-v="${esc(o.value)}">${esc(labels[o.value] || o.textContent)}</button>`).join('');
+                box.addEventListener('click', e => {
+                    const b = e.target.closest('button[data-v]');
+                    if (!b || sel.value === b.dataset.v) return;
+                    sel.value = b.dataset.v;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    refreshSegPicks();
+                });
+                sel.after(box);
+            });
+            refreshSegPicks();
+        }
+        function refreshSegPicks() {
+            Object.keys(SEG_PICKS).forEach(id => {
+                const sel = $(id), box = $('seg-' + id);
+                if (sel && box) box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value));
+            });
+        }
+
+        /* Gegner als Wappen antippen – zuletzt genutzte zuerst, Suche ab 9 Gegnern */
+        const OPP_CHIP_SELECTS = ['in-post-opponent-select'];
+        const RECENT_OPP_KEY = 'matchshot-recent-opp';
+        let oppFilter = '', oppShowAll = false;
+        function recentOpps() { try { return JSON.parse(localStorage.getItem(RECENT_OPP_KEY) || '[]'); } catch (e) { return []; } }
+        function rememberOpp(name) {
+            if (!name) return;
+            try { localStorage.setItem(RECENT_OPP_KEY, JSON.stringify([name, ...recentOpps().filter(n => n !== name)].slice(0, 12))); } catch (e) {}
+        }
+        function renderOppChips() {
+            OPP_CHIP_SELECTS.forEach(id => {
+                const sel = $(id);
+                if (!sel) return;
+                let host = $('chips-' + id);
+                if (!host) {
+                    host = document.createElement('div');
+                    host.id = 'chips-' + id;
+                    sel.before(host);
+                    sel.addEventListener('change', () => { rememberOpp(sel.value); renderOppChips(); });
+                }
+                const all = stammdaten.opponents.map(o => o.name);
+                if (!all.length) { host.innerHTML = '<div class="opp-empty">Noch keine Gegner angelegt.<button type="button" onclick="homeGo(\'stammdaten\')">＋ Gegner anlegen</button></div>'; sel.classList.add('seg-hidden'); return; }
+                const rec = recentOpps().filter(n => all.includes(n));
+                let list = [...rec, ...all.filter(n => !rec.includes(n)).sort((a, b) => a.localeCompare(b, 'de'))];
+                if (sel.value && list.includes(sel.value)) list = [sel.value, ...list.filter(n => n !== sel.value)];
+                const q = oppFilter.trim().toLowerCase();
+                if (q) list = list.filter(n => n.toLowerCase().includes(q));
+                const many = all.length > 8;
+                host.innerHTML = (many ? `<input type="search" class="opp-search" placeholder="🔎 Gegner suchen" value="${esc(oppFilter)}" oninput="oppFilter = this.value; renderOppChips(); const i = $('chips-${id}').querySelector('.opp-search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length);">` : '')
+                    + `<div class="opp-chips">${list.map(n => `<button type="button" class="opp-chip ${n === sel.value ? 'on' : ''}" data-v="${esc(n)}" title="${esc(n)}"><img src="${getOpponentLogoSrc(n)}" alt=""><span>${esc(n)}</span></button>`).join('')
+                    || '<span class="hint">Kein Gegner gefunden.</span>'}</div>`
+                    + `<button type="button" class="opp-more" onclick="oppShowAll = !oppShowAll; renderOppChips();">${oppShowAll ? 'Liste ausblenden' : 'Als Liste wählen'}</button>`;
+                host.querySelectorAll('.opp-chip').forEach(b => b.addEventListener('click', () => {
+                    if (sel.value === b.dataset.v) return;
+                    sel.value = b.dataset.v;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                }));
+                sel.classList.toggle('seg-hidden', !oppShowAll);
+            });
+        }
+        function refreshOppChipState() {
+            OPP_CHIP_SELECTS.forEach(id => {
+                const sel = $(id), host = $('chips-' + id);
+                if (sel && host) host.querySelectorAll('.opp-chip').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value));
+            });
+        }
+
+        /* „Inhalte leeren“ ans Ende des Inhalts-Bereichs (seltener aus Versehen angetippt) */
+        function moveClearButtons() {
+            document.querySelectorAll('.clear-tab-btn:not(.at-end)').forEach(btn => {
+                const body = btn.closest('.details-body');
+                if (body) { body.appendChild(btn); btn.classList.add('at-end'); }
+            });
+        }
+
+        /* Teilen-Fenster: alle Formate der Vorlage, Video und Beitragstext an einem Ort */
+        function openShareSheet() {
+            const view = $(`view-${activeTab}`);
+            if (!view) return;
+            const opts = [];
+            view.querySelectorAll('.preview-wrapper').forEach(w => {
+                if (!w.querySelector('.post-template, .story-template') || w.style.display === 'none' || w.hidden) return;
+                const label = (w.querySelector('.preview-label-tag')?.textContent || '').replace(/^\s*\S+\s*/, '').trim() || 'Grafik';
+                const share = w.querySelector('.btn-action-group .download-btn:not(.video-btn):not(.refresh-btn)');
+                const video = w.querySelector('.btn-action-group .video-btn');
+                if (share) opts.push({ btn: share, html: `${w.querySelector('.story-template') ? '📱' : '🖼️'} ${esc(label)}<small>Bild · HD</small>`, cls: '' });
+                if (video && !video.hidden && getComputedStyle(video).display !== 'none') opts.push({ btn: video, html: `🎬 ${esc(label)}<small>als Video (Reel)</small>`, cls: 'video' });
+            });
+            const both = [...view.querySelectorAll('.preview-wrapper')].filter(w => w.style.display !== 'none' && !w.hidden).map(w => w.querySelector('.post-template, .story-template')).filter(Boolean);
+            const feed = both.find(t => t.classList.contains('post-template')), story = both.find(t => t.classList.contains('story-template'));
+            if (feed && story) opts.unshift({ both: [feed.id, story.id], html: '🖼️📱 Beitrag + Story zusammen<small>beide Bilder mit einem Tipp</small>', cls: 'both' });
+            window._shareOpts = opts;
+            const cap = $(`cap-text-${activeTab}`)?.value || '';
+            $('share-card').innerHTML = `<div class="grab"></div><h3>Fertig! 🎉</h3><p>Was möchtest du teilen?</p>
+                <div class="share-opts">${opts.map((o, i) => `<button type="button" class="share-opt ${o.cls}" onclick="pickShareOpt(${i})">${o.html}</button>`).join('')}</div>
+                ${feed ? '<button type="button" class="share-grid-btn" onclick="openGridPreview()"><svg class="sg-ico" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="6" height="6" rx="1.2"/><rect x="9" y="2" width="6" height="6" rx="1.2"/><rect x="16" y="2" width="6" height="6" rx="1.2"/><rect x="2" y="9" width="6" height="6" rx="1.2"/><rect x="9" y="9" width="6" height="6" rx="1.2"/><rect x="16" y="9" width="6" height="6" rx="1.2"/><rect x="2" y="16" width="6" height="6" rx="1.2"/><rect x="9" y="16" width="6" height="6" rx="1.2"/><rect x="16" y="16" width="6" height="6" rx="1.2"/></svg>So sieht\'s in eurem Profil aus<b>›</b></button>' : ''}
+                ${cap ? `<div class="share-cap"><b>💬 Text für den Beitrag</b>\n${esc(cap.slice(0, 220))}${cap.length > 220 ? ' …' : ''}</div>` : ''}
+                <div class="share-row">${cap ? `<button type="button" class="sr-copy" onclick="copyCaption('${activeTab}')">📋 Text kopieren</button>` : ''}<button type="button" class="sr-close" onclick="closeShareSheet()">Schließen</button></div>`;
+            $('share-sheet').hidden = false;
+        }
+        function pickShareOpt(i) {
+            const o = (window._shareOpts || [])[i];
+            closeShareSheet();
+            if (o?.both) { shareBoth(o.both); return; }
+            o?.btn?.click();
+        }
+        function closeShareSheet() { $('share-sheet').hidden = true; }
+
+        /* Instagram-Profil-Vorschau: aktueller Beitrag + die zuletzt geteilten Beiträge im 3×3-Raster (Kacheln 3:4).
+           Geteilte Beiträge werden als kleine Vorschaubilder nur auf diesem Gerät gemerkt (localStorage). */
+        const GRID_KEY = 'matchshot-grid', GRID_MAX = 12;
+        function feedThumb(canvas) {
+            try {
+                if (!canvas?.width) return null;
+                const c = document.createElement('canvas');
+                c.width = 240; c.height = Math.round(canvas.height * 240 / canvas.width);
+                c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+                const d = c.toDataURL('image/jpeg', 0.72);
+                c.width = c.height = 0;
+                return d.startsWith('data:image/jpeg') ? d : null;
+            } catch (e) { return null; }
+        }
+        function gridHistory() { return lsGet(GRID_KEY, []).filter(x => x && typeof x.img === 'string' && x.img.startsWith('data:image/')); }
+        function rememberFeedShot(img, tab) {
+            if (!img) return;
+            let list = gridHistory();
+            if (list[0] && list[0].tab === tab && Date.now() - (list[0].t || 0) < 30 * 60 * 1000) list.shift();   // verbesserte Fassung ersetzt die gerade geteilte
+            list = [{ img, tab, t: Date.now() }, ...list].slice(0, GRID_MAX);
+            while (list.length) { try { localStorage.setItem(GRID_KEY, JSON.stringify(list)); break; } catch (e) { list.pop(); } }   // Speicher voll → älteste weglassen
+        }
+        function currentFeedTemplate(tab = activeTab) {
+            const view = $(`view-${tab}`);
+            return [...(view?.querySelectorAll('.preview-wrapper') || [])].filter(w => w.style.display !== 'none' && !w.hidden).map(w => w.querySelector('.post-template')).find(Boolean) || null;
+        }
+        function openGridPreview() {
+            const view = $(`view-${activeTab}`), feed = currentFeedTemplate(), list = gridHistory();
+            const crest = (club && typeof getClubLogoSrc === 'function' && getClubLogoSrc()) || '';
+            const name = (club && !club.demo && club.name) || 'Euer Verein';
+            const tiles = [];
+            if (feed) tiles.push('<div class="ig-tile ig-live"><div class="ig-shadow" id="ig-live"></div><span class="ig-badge">NEU</span></div>');
+            list.slice(0, feed ? 8 : 9).forEach(x => tiles.push(`<div class="ig-tile"><img src="${x.img}" alt=""></div>`));
+            while (tiles.length < 9) tiles.push('<div class="ig-tile ig-empty"></div>');
+            $('share-card').innerHTML = `<div class="grab"></div><h3>So sieht's im Profil aus</h3>
+                <p>Instagram zeigt Beiträge im Profil im Format 3:4 – links und rechts wird etwas abgeschnitten.</p>
+                <div class="ig-head">${crest ? `<img src="${esc(crest)}" alt="">` : '<span class="ig-ph">⚽</span>'}<div><b>${esc(name)}</b><small>${list.length + (feed ? 1 : 0)} Beiträge</small></div></div>
+                <div class="ig-grid">${tiles.join('')}</div>
+                ${list.length ? '' : '<p class="ig-note">Ab jetzt merkt sich Match-Shot jeden geteilten Beitrag als kleines Vorschaubild (nur auf diesem Gerät). So siehst du hier, ob die Grafiken im Profil zusammenpassen.</p>'}
+                <div class="share-row"><button type="button" class="sr-copy" onclick="openShareSheet()">‹ Zurück zum Teilen</button>${list.length ? '<button type="button" class="sr-close" onclick="clearGridHistory()" title="Gemerkte Vorschaubilder löschen">🗑️</button>' : ''}</div>`;
+            $('share-sheet').hidden = false;
+            if (feed) requestAnimationFrame(() => mountTemplateThumb($('ig-live'), feed, view, true));
+        }
+        /* 🔔 Erinnerungen aufs Handy (Web-Push über den Vereins-Server sync/worker.js, Zeiten dort in PUSH_SLOTS).
+           Auswahl nur auf diesem Gerät (localStorage), am Server nur Empfangsadresse + Auswahl + Lizenz-Hash. */
+        const PUSH_KEY = 'matchshot-push';
+        const PUSH_SLOT_INFO = [['ank', '📣 Spieltag ankündigen', 'Freitag, 18 Uhr'], ['aufst', '📋 Aufstellung posten', 'am Spieltag, 11 Uhr'], ['erg', '🏆 Ergebnis posten', 'am Spieltag, 18 Uhr'], ['woche', '📊 Wochenend-Rückblick', 'Montag, 18 Uhr']];
+        function pushPrefs() {
+            const p = lsGet(PUSH_KEY, {}) || {};
+            return { on: !!p.on, slots: Array.isArray(p.slots) ? p.slots : ['ank', 'aufst', 'erg'], days: Array.isArray(p.days) && p.days.length ? p.days : ['so'] };
+        }
+        const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        const isIOSDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandaloneApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        function renderPushSettings() {
+            const box = $('push-body');
+            if (!box) return;
+            if (!pushSupported()) {
+                box.innerHTML = isIOSDevice() && !isStandaloneApp()
+                    ? '<p class="hint" style="font-size:13px;">Auf dem iPhone gehen Erinnerungen nur, wenn Match-Shot auf dem <b>Home-Bildschirm</b> liegt:<br>In Safari unten auf <b>Teilen ⬆️</b> tippen → <b>„Zum Home-Bildschirm“</b>. Dann Match-Shot von dort öffnen und hier einschalten.</p>'
+                    : '<p class="hint" style="font-size:13px;">Dieser Browser kann leider keine Erinnerungen anzeigen. Am Handy klappt es mit Chrome (Android) oder mit Match-Shot auf dem Home-Bildschirm (iPhone).</p>';
+                return;
+            }
+            if (!club || club.demo) { box.innerHTML = '<p class="hint" style="font-size:13px;">Erinnerungen gibt es, sobald euer Vereinscode eingegeben ist.</p>'; return; }
+            const p = pushPrefs(), denied = Notification.permission === 'denied';
+            box.innerHTML = `<div class="push-state ${p.on ? 'on' : ''}">${p.on ? '✅ Eingeschaltet auf diesem Gerät' : denied ? '🚫 Mitteilungen sind im Browser blockiert – in den Einstellungen des Browsers für diese Seite erlauben' : '🔕 Aus – Match-Shot erinnert dich zur richtigen Zeit ans Posten'}</div>
+                <div class="push-list">${PUSH_SLOT_INFO.map(([k, t, w]) => `<label><input type="checkbox" data-push-slot="${k}" ${p.slots.includes(k) ? 'checked' : ''}><span>${t}<small>${w}</small></span></label>`).join('')}</div>
+                <div class="push-days">Spieltag: ${[['sa', 'Samstag'], ['so', 'Sonntag']].map(([k, t]) => `<label><input type="checkbox" data-push-day="${k}" ${p.days.includes(k) ? 'checked' : ''}>${t}</label>`).join('')}</div>
+                <div class="push-btns"><button type="button" class="copy-action-btn" id="push-save-btn" onclick="pushEnable(this)">${p.on ? '💾 Auswahl speichern' : '🔔 Erinnerungen einschalten'}</button>${p.on ? '<button type="button" class="copy-action-btn" style="background:#6c757d;" onclick="pushDisable(this)">Ausschalten</button>' : ''}</div>
+                ${p.on ? '<button type="button" class="opp-more" style="margin-top:8px;" onclick="pushTest()">🔔 Probe-Mitteilung anzeigen</button>' : ''}
+                <span class="hint">Gilt für dieses Gerät. Es werden keine Namen oder Fotos übertragen – nur die Empfangsadresse und deine Auswahl.${isIOSDevice() ? ' iPhone: nur mit Match-Shot auf dem Home-Bildschirm.' : ''}</span>`;
+        }
+        function pushChoice() {
+            return { slots: [...document.querySelectorAll('#push-body [data-push-slot]:checked')].map(i => i.dataset.pushSlot), days: [...document.querySelectorAll('#push-body [data-push-day]:checked')].map(i => i.dataset.pushDay) };
+        }
+        function b64urlBytes(s) {
+            const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+            return Uint8Array.from(b, c => c.charCodeAt(0));
+        }
+        async function pushRegistration() { return swReg || await withTimeout(navigator.serviceWorker.ready, 8000, null); }
+        async function pushEnable(btn) {
+            const ch = pushChoice();
+            if (!ch.slots.length) { toast('Bitte mindestens eine Erinnerung auswählen'); return; }
+            if (!ch.days.length) ch.days = ['so'];
+            const old = btn?.textContent;
+            try {
+                if (btn) { btn.disabled = true; btn.textContent = '⏳ Einen Moment …'; }
+                if (await Notification.requestPermission() !== 'granted') { toast('Mitteilungen wurden nicht erlaubt'); renderPushSettings(); return; }
+                const reg = await pushRegistration();
+                if (!reg?.pushManager) throw new Error('Die App ist noch nicht fertig geladen. Bitte gleich nochmal versuchen.');
+                const kr = await fetchWithTimeout(SYNC_URL + '/v1/push/key', { timeout: 10000, cache: 'no-store' });
+                if (!kr.ok) throw new Error('Server nicht erreichbar (' + kr.status + ')');
+                const key = b64urlBytes((await kr.json()).key);
+                let sub = await reg.pushManager.getSubscription();
+                const curKey = sub?.options?.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+                if (sub && curKey && curKey.join() !== key.join()) { await sub.unsubscribe(); sub = null; }
+                if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+                const r = await fetchWithTimeout(SYNC_URL + '/v1/push/subscribe', { method: 'POST', timeout: 10000, headers: { 'Content-Type': 'application/json', 'X-MS-Club': await hashLicenseCode(club.code) },
+                    body: JSON.stringify({ sub: { endpoint: sub.endpoint }, slots: ch.slots, days: ch.days }) });
+                if (!r.ok) throw new Error(r.status === 403 ? 'Der Vereinscode ist abgelaufen oder es sind zu viele Geräte angemeldet.' : 'Server-Fehler ' + r.status);
+                lsSet(PUSH_KEY, { on: true, ...ch });
+                toast('🔔 Erinnerungen eingeschaltet');
+            } catch (e) {
+                alert('Erinnerungen konnten nicht eingeschaltet werden: ' + (e.name === 'AbortError' ? 'keine Verbindung zum Server' : e.message));
+            } finally { if (btn) { btn.disabled = false; btn.textContent = old; } renderPushSettings(); }
+        }
+        async function pushDisable(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const reg = await pushRegistration(), sub = await reg?.pushManager?.getSubscription();
+                if (sub) {
+                    try { await fetchWithTimeout(SYNC_URL + '/v1/push/unsubscribe', { method: 'POST', timeout: 8000, headers: { 'Content-Type': 'application/json', 'X-MS-Club': await hashLicenseCode(club.code) }, body: JSON.stringify({ endpoint: sub.endpoint }) }); } catch (e) { /* Server löscht beim nächsten Versand */ }
+                    await sub.unsubscribe();
+                }
+            } catch (e) {}
+            lsSet(PUSH_KEY, { ...pushPrefs(), on: false });
+            toast('🔕 Erinnerungen ausgeschaltet');
+            renderPushSettings();
+        }
+        async function pushTest() {
+            try {
+                const reg = await pushRegistration();
+                await reg.showNotification('📣 Spieltag am Wochenende?', { body: 'So sieht eine Erinnerung aus. Antippen öffnet die passende Vorlage.', icon: './icons/icon-192.png', tag: 'matchshot-reminder', data: { tab: 'post' } });
+            } catch (e) { alert('Probe-Mitteilung ging nicht: ' + e.message); }
+        }
+        /* Antippen einer Erinnerung: ?tab=… beim Start bzw. Nachricht vom Service Worker */
+        function openTabFromLink(t) {
+            if (t && tabList.includes(t)) homeGo(t);
+        }
+
+        function clearGridHistory() {
+            if (!confirm('Die gemerkten Vorschaubilder deiner geteilten Beiträge löschen?')) return;
+            try { localStorage.removeItem(GRID_KEY); } catch (e) {}
+            openGridPreview();
+        }
+
 
         async function switchVersion(vKey) {
             if (vKey === currentVersion) return;
@@ -10589,6 +12010,7 @@ Alle sind herzlich eingeladen!</textarea></div>
 
             document.querySelectorAll('.team-tab-btn').forEach(b => b.classList.remove('active'));
             $(`btn-${vKey}`)?.classList.add('active');
+            updateTeamChip();
 
             const data = await localforage.getItem(STORE.slot(currentVersion));
             applySlotData(data || emptyVersionData());
@@ -10596,7 +12018,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             refreshTabCopySelects();
             Object.keys(captionDirty).forEach(k => captionDirty[k] = false);
             resetEckHistory();
-            scheduleSave();
+            if (!data) scheduleSave();   // nur eine neue (leere) Mannschaft sofort anlegen – sonst würde der gerade geladene Stand ein Speichern aus einem anderen Tab überschreiben
         }
 
         /* =========================================================
@@ -10617,6 +12039,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         function scheduleSave() {
             if (!appReady) return;
             savePending = true;
+            setSaveState(true);
             clearTimeout(saveTimer);
             saveTimer = setTimeout(saveSlotNow, 400);
         }
@@ -10631,6 +12054,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 await localforage.setItem(STORE.slot(currentVersion), data);
                 otherTabSaved = false;
                 markSaved();
+                setSaveState(false);
             } catch (e) {
                 console.warn("Speichern fehlgeschlagen:", e);
             }
@@ -10644,6 +12068,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 frameColor: val('cfg-color-frame') || '#ffffff',
                 selectedSponsors: selectedSponsors,
                 showNumbers2: !!$('cfg-show-numbers')?.checked,
+                cutOverride: cutOverride,
                 newShowNumber: !!$('in-new-show-number')?.checked,
                 newShowPosition: $('in-new-show-position')?.checked ?? true,
                 newShowTeam: $('in-new-show-team')?.checked ?? true,
@@ -10718,7 +12143,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 'in-bday-player', 'in-bday-title', 'in-bday-text',
                 'in-new-mode', 'in-new-player', 'in-new-title', 'in-new-position', 'in-new-number', 'in-new-from-select', 'in-new-from-text', 'in-new-text',
                 'in-spon-select', 'in-spon-title', 'in-spon-text', 'in-spon-extra', 'in-spon-shape', 'in-spon-boxcolor', 'in-spon-border', 'in-spon-showname', 'in-wk-title', 'in-wk-sub'];
-            inputIds.push('in-wk-mode');
+            inputIds.push('in-wk-mode', 'in-potm-mode', 'in-potm-poll-q', 'in-potm-poll-1', 'in-potm-poll-2', 'in-potm-poll-3', 'in-potm-poll-4');
             for (let i = 1; i <= WK_MAX; i++) inputIds.push(`wk-team-${i}`, `wk-score-${i}`, `wk-opp-${i}`, `wk-venue-${i}`, `wk-date-${i}`, `wk-time-${i}`);
             for (let i = 1; i <= SCORER_MAX; i++) inputIds.push(`erg-scorer-${i}`, `erg-minute-${i}`);
             inputIds.push('erg-cd-date', 'in-frei-title', 'in-frei-icon-mode', 'in-frei-icon', 'in-frei-sub', 'in-frei-text',
@@ -10858,6 +12283,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
 
             selectedSponsors = data.selectedSponsors || {};
+            cutOverride = (data.cutOverride && typeof data.cutOverride === 'object') ? data.cutOverride : {};   // ältere Stände: keine Abweichungen
 
             editorTabs.forEach(t => {
                 const s = data.tabSettings && data.tabSettings[t];
@@ -11036,7 +12462,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     ${row('teamphotos', `📸 Mannschaftsfotos: ${(sd.teamPhotos || []).length}`, (sd.teamPhotos || []).length)}
                     ${row('lists', '🏷️ Mannschaften & Positionen (Auswahllisten)', 1)}
                 </div>
-                ${vRows ? `<div class="pack-group"><b>Grafiken (ersetzt die jeweilige Version)</b>${vRows}</div>` : ''}`;
+                ${vRows ? `<div class="pack-group"><b>Grafiken (ersetzt die jeweilige Mannschaft)</b>${vRows}</div>` : ''}`;
             const when = data.exportedAt ? new Date(data.exportedAt).toLocaleDateString('de-DE') : '';
             setText('import-info', `Backup${data.appVersion ? ' aus Version ' + data.appVersion : ''}${when ? ' vom ' + when : ''}. Wähle aus, was übernommen werden soll.`);
             document.querySelector('input[name="imp-mode"][value="merge"]').checked = true;
@@ -11379,8 +12805,8 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
         const SYNC_LABELS = { players: '👥 Spieler & Trainer', opponents: '🛡️ Gegner', sponsors: '🤝 Sponsoren', templates: '🖼️ Hintergründe', designStyles: '✨ Design-Stile', fonts: '🔤 Schriften', teamPhotos: '📸 Mannschaftsfotos' };
         function syncKeyLabel(k) {
-            if (k.startsWith('slot.')) { const v = k.slice(5, 7); return '📋 ' + (prefs.versionNames?.[v] || 'Version ' + v.slice(1)); }
-            if (k === 'vn') return '📋 Namen der Versionen';
+            if (k.startsWith('slot.')) { const v = k.slice(5, 7); return '📋 ' + (prefs.versionNames?.[v] || 'Mannschaft ' + v.slice(1)); }
+            if (k === 'vn') return '📋 Namen der Mannschaften';
             const m = k.match(/^sd\.([^#]+)#?/);
             return SYNC_LABELS[m?.[1]] || '🏷️ Vereins-Einstellungen';
         }
@@ -11413,7 +12839,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 e[kind].push(syncItemName(k, local, remote));
             });
             return Object.entries(groups).map(([g, e]) => {
-                if (g.startsWith('📋 ') && g !== '📋 Namen der Versionen') {   // Version: nur die betroffenen Bereiche nennen
+                if (g.startsWith('📋 ') && g !== '📋 Namen der Mannschaften') {   // Version: nur die betroffenen Bereiche nennen
                     const names = [...new Set([...e.neu, ...e['geändert'], ...e.entfernt].filter(Boolean))];
                     return `<li><b>${esc(g)}:</b> ${esc(names.slice(0, 6).join(', '))}${names.length > 6 ? ' …' : ''}</li>`;
                 }
@@ -11712,7 +13138,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
             if (!cfg?.key) {
                 host.innerHTML = `
-                    <p class="sync-intro">Mehrere Leute im Verein, <b>gleiche Daten</b>: Spieler, Fotos, Gegner, Sponsoren, Hintergründe und alle Versionen. Alles wird <b>auf diesem Gerät verschlüsselt</b> – lesen kann es nur, wer das Vereins-Passwort kennt. Auch Match-Shot nicht.</p>
+                    <p class="sync-intro">Mehrere Leute im Verein, <b>gleiche Daten</b>: Spieler, Fotos, Gegner, Sponsoren, Hintergründe und alle Mannschaften. Alles wird <b>auf diesem Gerät verschlüsselt</b> – lesen kann es nur, wer das Vereins-Passwort kennt. Auch Match-Shot nicht.</p>
                     <div class="control-group"><label>Dein Name <small>(erscheint als „Stand von …“)</small></label><input type="text" id="sync-name" maxlength="30" value="${esc(prefs.syncName || '')}" placeholder="z.B. Felix"></div>
                     <div class="control-group"><label>Vereins-Passwort</label>
                         <div class="sync-pwrow"><input type="text" id="sync-pw" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="mind. 10 Zeichen">
@@ -11734,9 +13160,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                 <p class="sync-status" id="sync-status"></p>
                 <span class="hint">Es wird <b>Eintrag für Eintrag zusammengeführt</b>: Was nur ein Kollege geändert hat, kommt dazu – deine eigenen Änderungen bleiben. Nur wenn ihr genau dasselbe geändert habt, fragt die App nach.</span>
                 <div class="sync-scope"><b>Was wird abgeglichen?</b>
-                    ${[['data', '🗃️ Daten <small>(Spieler, Fotos, Gegner, Sponsoren, Hintergründe …)</small>'], ...SYNC_VERSIONS.map(v => [v, '📋 ' + esc(prefs.versionNames?.[v] || 'Version ' + v.slice(1))])]
+                    ${[['data', '🗃️ Daten <small>(Spieler, Fotos, Gegner, Sponsoren, Hintergründe …)</small>'], ...SYNC_VERSIONS.map(v => [v, '📋 ' + esc(versionLabel(v))])]
                         .map(([k, l]) => `<label><input type="checkbox" data-sync-scope="${k}" ${cfg.scope?.[k] === false ? '' : 'checked'} onchange="syncSetScope('${k}', this.checked)"> <span>${l}</span></label>`).join('')}
-                    <span class="hint">Nicht angehakt = bleibt nur auf diesem Gerät. Im Sync bleibt dafür der Stand der Kollegen erhalten. Tipp: Jede Mannschaft arbeitet in ihrer eigenen Version.</span>
+                    <span class="hint">Nicht angehakt = bleibt nur auf diesem Gerät. Im Sync bleibt dafür der Stand der Kollegen erhalten. Tipp: Jede Mannschaft hat ihre eigenen Grafiken.</span>
                 </div>
                 <div class="sync-small">
                     <button type="button" class="sd-btn" onclick="syncSharePw()">📤 Passwort an Kollegen</button>
@@ -12392,11 +13818,23 @@ Alle sind herzlich eingeladen!</textarea></div>
                 || el.tagName === 'STYLE' || el.tagName === 'LINK' || el.tagName === 'HEAD' || document.head.contains(el);
             return { scale, useCORS: true, logging: false, backgroundColor: null, ignoreElements: el => !keep(el) };
         }
-        async function renderElementToCanvas(element) {
-            const { holder, clone } = await prepareExportClone(element);
+        /* Darf das fertige Bild ausgelesen (gespeichert/geteilt) werden? Safari/Firefox sperren ein Bild („The operation is insecure“),
+           sobald ein Element darin als unsicher gilt – dann zeichnen wir es im sicheren Modus neu. */
+        function canvasReadable(c) {
+            try { c.getContext('2d').getImageData(0, 0, 1, 1); return true; } catch (e) { return false; }
+        }
+        async function renderElementToCanvas(element, safe = false) {
+            const { holder, clone, dropped } = await prepareExportClone(element, safe);
             try {
                 const canvas = await withTimeout(html2canvas(clone, captureOptions(clone, EXPORT_SCALE)), 60000, null);
                 if (!canvas) throw new Error('Die Erstellung hat zu lange gedauert. Bitte die App einmal neu öffnen und nochmal versuchen.');
+                if (!canvasReadable(canvas)) {
+                    freeCanvas(canvas);
+                    holder.remove();
+                    if (!safe) return await renderElementToCanvas(element, true);
+                    throw new Error('Der Browser hat das Bild gesperrt. Bitte einen Screenshot dieser Meldung an info@match-shot.de schicken.');
+                }
+                if (safe && dropped) toast(`⚠️ ${dropped} Element${dropped > 1 ? 'e' : ''} konnte${dropped > 1 ? 'n' : ''} nicht ins Bild übernommen werden`);
                 if (club && club.demo) drawDemoWatermark(canvas);
                 return canvas;
             } finally {
@@ -12404,8 +13842,59 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
         }
 
+        /* Sicherer Modus: jedes Bild vorher als sauberes PNG/JPEG (Data-URL) einbetten. Was der Browser dabei sperrt, wird
+           weggelassen – so lässt sich das fertige Bild in jedem Fall speichern und teilen. */
+        const blobToDataUrl = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+        async function cleanImageUrl(src) {
+            if (!src) return null;
+            let url = src;
+            if (!/^data:image\/(png|jpe?g|webp|gif)/i.test(src)) {
+                try { url = await blobToDataUrl(await (await fetch(src)).blob()); } catch (e) { return null; }
+            }
+            if (/^data:image\/svg/i.test(url)) {
+                // SVG: in ein PNG umzeichnen; sperrt der Browser das, gilt das Bild als unsicher
+                const img = new Image();
+                img.src = url;
+                try { await withTimeout(img.decode(), 6000); } catch (e) { return null; }
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.min(2000, (img.naturalWidth || 300) * 3)); c.height = Math.max(1, Math.round(c.width * (img.naturalHeight || 300) / (img.naturalWidth || 300)));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                try { return c.toDataURL('image/png'); } catch (e) { return null; } finally { freeCanvas(c); }
+            }
+            return url;
+        }
+        async function makeCloneSafe(root) {
+            let dropped = 0;
+            for (const img of Array.from(root.querySelectorAll('img'))) {
+                const src = img.currentSrc || img.getAttribute('src') || '';
+                if (!src) continue;
+                const clean = await cleanImageUrl(src);
+                if (clean) { if (clean !== src) img.src = clean; }
+                else { img.style.visibility = 'hidden'; img.removeAttribute('src'); dropped++; }
+            }
+            for (const el of [root, ...root.querySelectorAll('*')]) {
+                const bg = getComputedStyle(el).backgroundImage || '';
+                const urls = [...bg.matchAll(/url\("?(.*?)"?\)/g)].map(m => m[1]);
+                if (!urls.length) continue;
+                let css = bg;
+                for (const u of urls) {
+                    const clean = await cleanImageUrl(u);
+                    if (clean) css = css.split(u).join(clean); else { css = 'none'; dropped++; break; }
+                }
+                el.style.backgroundImage = css;
+            }
+            // Eingebettete Grafiken (SVG im Bild) prüfen: lässt der Browser sie nicht zu, werden sie ausgeblendet
+            for (const svg of Array.from(root.querySelectorAll('svg'))) {
+                if (svg.closest('[hidden]')) continue;
+                const xml = new XMLSerializer().serializeToString(svg);
+                const ok = await cleanImageUrl('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml.includes('xmlns=') ? xml : xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
+                if (!ok) { svg.style.visibility = 'hidden'; dropped++; }
+            }
+            return dropped;
+        }
+
         /* Unskalierte Kopie außerhalb des sichtbaren Bereichs vorbereiten (Bilder in Export-Auflösung) */
-        async function prepareExportClone(element) {
+        async function prepareExportClone(element, safe = false) {
             if (document.fonts?.ready) await withTimeout(document.fonts.ready, 3000);
             const view = element.closest('.template-container');
             // Unskalierte Kopie außerhalb des sichtbaren Bereichs rendern (Handy-Vorschau ist verkleinert)
@@ -12415,19 +13904,21 @@ Alle sind herzlich eingeladen!</textarea></div>
             const clone = element.cloneNode(true);
             clone.removeAttribute('id');
             Object.assign(clone.style, { transform: 'none', margin: '0', position: 'relative', top: '0', left: '0' });
-            clone.querySelectorAll('.tactics-arrow-handle, .eck-edit-only, .safe-zone, .snap-guide').forEach(n => n.remove());
+            clone.querySelectorAll('.tactics-arrow-handle, .eck-edit-only, .safe-zone, .snap-guide, .export-hide').forEach(n => n.remove());
             clone.classList.remove('el-selected', 'eck-editing');
             clone.querySelectorAll('.el-selected').forEach(n => n.classList.remove('el-selected'));
             holder.appendChild(clone);
             document.body.appendChild(holder);
             fitTexts(clone);
+            let dropped = 0;
             try {
                 await waitForImages(clone);
+                if (safe) { dropped = await makeCloneSafe(clone); await waitForImages(clone); }
                 await replaceObjectFitImages(clone);
                 await replaceBackgroundImages(clone);
                 await waitForImages(clone);
             } catch (e) { holder.remove(); throw e; }
-            return { holder, clone };
+            return { holder, clone, dropped };
         }
 
         /* =========================================================
@@ -12956,15 +14447,21 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (tabOfEl && !confirmConsent([tabOfEl])) return;
             const originalText = btn ? btn.innerText : '';
             if (btn) { btn.innerText = '⏳ Generiere HQ...'; btn.disabled = true; }
+            filename = smartFileName(element);   // Datum_Vorlage_Gegner_Format.png
+            const small = lowResPhotos(element).length;
+            let thumb = null;
+            const done = () => { if (tabOfEl === 'story') saveLineup(true); if (thumb) rememberFeedShot(thumb, tabOfEl); afterShared(tabOfEl); if (small) setTimeout(() => toast(`⚠️ ${small} Foto${small > 1 ? 's sind' : ' ist'} recht klein und ${small > 1 ? 'wirken' : 'wirkt'} im HD-Bild evtl. unscharf – größeres Foto unter „Daten“ hochladen`), 2600); };
             try {
                 const canvas = await renderElementToCanvas(element);
                 const blob = await withTimeout(new Promise(res => canvas.toBlob(res, 'image/png', 1.0)), 20000, null);
+                if (element.classList.contains('post-template')) thumb = feedThumb(canvas);
                 freeCanvas(canvas);
                 if (!blob) throw new Error('Grafik konnte nicht erstellt werden. Bitte die App einmal neu öffnen und nochmal versuchen.');
                 const file = new File([blob], filename, { type: 'image/png' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         await navigator.share({ files: [file], title: 'Social Media Grafik' });
+                        done();
                         return;
                     } catch (err) {
                         if (err.name === 'AbortError') return;
@@ -12973,6 +14470,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 }
                 const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
                 showMobileImagePreview(dataUrl, filename);
+                done();
             } catch (err) {
                 alert("Teilen fehlgeschlagen: " + err.message);
             } finally {
@@ -13062,7 +14560,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
         async function loadDemoData(ask) {
-            if (ask && !confirm('Beispieldaten laden?\n\nEs werden erfundene Spieler, Gegner und Sponsoren ergänzt und die aktuelle Version mit Beispielinhalten gefüllt. Deine eigenen Einträge bleiben erhalten.')) return;
+            if (ask && !confirm('Beispieldaten laden?\n\nEs werden erfundene Spieler, Gegner und Sponsoren ergänzt und die aktuelle Mannschaft mit Beispielinhalten gefüllt. Deine eigenen Einträge bleiben erhalten.')) return;
             const demo = buildDemoStammdaten();
             stammdaten.teams = stammdaten.teams || [];
             ['1. Mannschaft', '2. Mannschaft'].forEach(t => { if (!stammdaten.teams.includes(t)) stammdaten.teams.push(t); });
@@ -13385,7 +14883,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         const UI_SECTIONS = [
             ['layout', '🧩 Layout'], ['styles', '✨ Design-Stile'], ['pitch', '⚽ Spielfeld & Spieler-Look'], ['colors', '🎨 Farben & Schrift'], ['boxes', '🔲 Kästen & Rahmen'], ['design', '🖼️ Hintergrund'], ['photos', '👥 Spielerfotos & Zusatzspieler'],
             ['logo', '🏷️ Wappen & Vereinslogo'], ['sponsors', '🤝 Sponsoren'], ['ctexts', '✍️ Eigene Texte'], ['video', '🎬 Video (Reel)'], ['extras', '✨ Extras'], ['labels', '🔤 Feste Texte ändern'],
-            ['caption', '💬 Text für den Beitrag'], ['tabcopy', '📋 Aus anderer Version übernehmen'], ['pack', '📦 Mehrere Grafiken teilen']
+            ['caption', '💬 Text für den Beitrag'], ['tabcopy', '📋 Aus anderer Mannschaft übernehmen'], ['pack', '📦 Mehrere Grafiken teilen']
         ];
         const UI_SIMPLE_HIDDEN = ['ctexts', 'labels', 'tabcopy', 'pack', 'extras', 'video'];
         function uiPrefs() {
@@ -13413,6 +14911,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
         function renderUiSettings() {
             const ui = uiPrefs();
+            if ($('ui-sort-use')) $('ui-sort-use').checked = !!ui.sortByUse;
             const host = $('ui-tabs');
             if (!host) return;
             host.innerHTML = uiTabs().map(t => `<label><input type="checkbox" data-ui-tab="${t}" ${ui.hiddenTabs.includes(t) ? '' : 'checked'}> ${esc(tabTitle(t))}${ADVANCED_TABS.includes(t) && !isAdvanced() ? ' 🔒' : ''}</label>`).join('');
@@ -13947,16 +15446,43 @@ Alle sind herzlich eingeladen!</textarea></div>
             ['v1', 'v2', 'v3'].forEach((v, i) => {
                 const name = normName(prefs.versionNames?.[v]);
                 const btn = $(`btn-${v}`);
-                if (btn) btn.textContent = name || `Version ${i + 1}`;
+                if (btn) btn.textContent = name || `Mannschaft ${i + 1}`;
                 const input = $(`cfg-version-name-${v}`);
                 if (input && document.activeElement !== input) input.value = name;
             });
             refreshCopySelects();
             refreshTabCopySelects();
+            updateTeamChip();
         }
 
+        /* Mannschafts-Schalter in der Kopfzeile (ersetzt die Knöpfe „Version 1/2/3“) */
+        function updateTeamChip() {
+            const n = $('team-chip-name');
+            if (n) n.textContent = versionLabel(currentVersion);
+            if ($('team-menu') && !$('team-menu').hidden) renderTeamMenu();
+        }
+        function renderTeamMenu() {
+            $('team-menu').innerHTML = '<small>Mannschaft</small>' + ['v1', 'v2', 'v3'].map(v =>
+                `<button type="button" class="${v === currentVersion ? 'on' : ''}" onclick="pickTeam('${v}')"><span>${esc(versionLabel(v))}</span>${v === currentVersion ? '✓' : ''}</button>`).join('')
+                + '<button type="button" class="tm-edit" onclick="editTeamNames()">✏️ Namen ändern</button>';
+        }
+        function toggleTeamMenu(e) {
+            e?.stopPropagation();
+            const m = $('team-menu');
+            if (m.hidden) { renderTeamMenu(); m.hidden = false; } else m.hidden = true;
+        }
+        function closeTeamMenu() { if ($('team-menu')) $('team-menu').hidden = true; }
+        async function pickTeam(v) { closeTeamMenu(); if (v !== currentVersion) await switchVersion(v); }
+        function editTeamNames() {
+            closeTeamMenu();
+            switchTab('start');
+            const d = $('sect-teams');
+            if (d) { d.open = true; setTimeout(() => { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); $(`cfg-version-name-${currentVersion}`)?.focus({ preventScroll: true }); }, 50); }
+        }
+        document.addEventListener('click', e => { if (!e.target.closest('#team-menu, #team-chip')) closeTeamMenu(); });
+
         function versionLabel(v) {
-            return normName(prefs.versionNames?.[v]) || `Version ${v.slice(1)}`;
+            return normName(prefs.versionNames?.[v]) || `Mannschaft ${v.slice(1)}`;
         }
 
         function refreshCopySelects() {
@@ -13970,12 +15496,12 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
 
         /* Einstellungen einer Version in eine andere kopieren (alles, nur Design oder nur Inhalte) */
-        const DESIGN_KEYS = ['primary', 'jerseyColor', 'frameColor', 'tabSettings', 'positions', 'customTexts', 'selectedSponsors', 'torImgSize', 'pitchMode', 'showNumbers2', 'newShowNumber', 'feedFormat', 'labels'];
+        const DESIGN_KEYS = ['cutOverride', 'primary', 'jerseyColor', 'frameColor', 'tabSettings', 'positions', 'customTexts', 'selectedSponsors', 'torImgSize', 'pitchMode', 'showNumbers2', 'newShowNumber', 'feedFormat', 'labels'];
         const DESIGN_INPUTS = [/^in-kal-color-/];
 
         async function copyBetweenVersions() {
             const from = val('copy-from'), to = val('copy-to'), what = val('copy-what') || 'all';
-            if (!from || !to || from === to) { alert('Bitte zwei verschiedene Versionen auswählen.'); return; }
+            if (!from || !to || from === to) { alert('Bitte zwei verschiedene Mannschaften auswählen.'); return; }
             const whatLabel = { all: 'Alles', design: 'Das Design', content: 'Die Inhalte' }[what];
             if (!confirm(`${whatLabel} von „${versionLabel(from)}“ nach „${versionLabel(to)}“ kopieren?\n\nDie entsprechenden Einstellungen in „${versionLabel(to)}“ werden dabei überschrieben.`)) return;
 
@@ -14222,6 +15748,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 if (!['v1', 'v2', 'v3'].includes(currentVersion)) currentVersion = 'v1';
                 document.querySelectorAll('.team-tab-btn').forEach(b => b.classList.remove('active'));
                 $(`btn-${currentVersion}`)?.classList.add('active');
+                updateTeamChip();
 
                 buildDesignControls();
                 registerCustomFonts();
@@ -14263,6 +15790,16 @@ Alle sind herzlich eingeladen!</textarea></div>
                 renderUiSettings();
                 applyUiPrefs();
                 restoreSectionState();
+                setupSplitHandle();
+                if ($('home-next') && $('demo-banner')) $('demo-banner').before($('home-next'));   // „Nächstes Spiel“ ganz oben, vor allen Hinweisen
+                $('editor-start')?.insertAdjacentHTML('beforeend', '<div class="home-help"><button type="button" id="report-btn" onclick="reportProblem()">🐞 Problem melden</button><small>Öffnet eine E-Mail mit Version und Gerät – ohne Fotos oder Spielerdaten.</small></div>');
+                setupSegPicks();
+                renderOppChips();
+                moveClearButtons();
+                setupSecTabs();
+                setupSettingSearch();
+                applyTabOrder();
+                setSaveState(false);
                 switchTab(await localforage.getItem(STORE.tab) || 'start');
 
                 const sidebarEl = document.querySelector('.sidebar');
@@ -14310,6 +15847,11 @@ Alle sind herzlich eingeladen!</textarea></div>
 
                 setupLandingLinks();
                 if (club) markUnlocked(true);
+                try {
+                    const qt = new URLSearchParams(location.search).get('tab');
+                    if (qt) { history.replaceState(null, '', location.pathname); if (club) openTabFromLink(qt); }
+                    navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'open-tab' && club) openTabFromLink(e.data.tab); });
+                } catch (e) {}
                 syncCheckOnStart();
                 if (!club && LICENSE_REQUIRED) showLicenseOverlay(false);
                 else {

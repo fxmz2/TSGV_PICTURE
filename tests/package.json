@@ -3,7 +3,9 @@
   "private": true,
   "description": "Automatische Browser-Tests für Match-Shot",
   "scripts": {
-    "test": "node run.js"
+    "test": "node run.js && node schutz.js",
+    "schutz": "node schutz.js",
+    "schutz:neu": "GOLDEN=update node schutz.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

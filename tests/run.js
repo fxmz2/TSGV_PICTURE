@@ -711,10 +711,10 @@ async function makePhotos(browser) {
             r.reset = !findPlayer(P).focus && img.getAttribute('src') === orig;
             closeCropEdit(); selectElement(null);
             const first = document.querySelector('#editor-ergebnis .clear-tab-btn'), sec = first.closest('.details-body') || first.parentElement;
-            r.clearTop = [...sec.children].indexOf(first) <= 1;
+            r.clearEnd = sec.lastElementChild === first && sec.closest('.sect') && !sec.closest('.sect-design');   // ab 27.2: am Ende des Inhalts (seltener aus Versehen)
             return r; });
         check('🔍 Bildausschnitt: Rahmen ziehen/zoomen, ganzes Bild, gespeichert, Export, zurücksetzen', crop.btn && crop.open && crop.rect && crop.saved && crop.zoom && crop.whole && crop.keep && crop.savedFit && crop.back && crop.all && crop.allOff && crop.export && crop.reset, JSON.stringify(crop));
-        check('🧹 Leeren-Knopf steht oben im Inhalt', crop.clearTop, JSON.stringify(crop));
+        check('🧹 Leeren-Knopf steht am Ende des Inhalts', !!crop.clearEnd, JSON.stringify(crop));
         // 👥 Kader per Liste (Pop-up) auswählen
         const kp = await page.evaluate(() => { const r = {}; switchTab('kader');
             for (let i = 1; i <= KADER_MAX; i++) setVal(`kader-player-${i}`, 'Keiner');
@@ -1107,10 +1107,40 @@ async function makePhotos(browser) {
         check('Wappen: Standard „Freigestellt mit Schatten“, auch in der Anzeigetafel; Form einstellbar; alte Stände behalten ihre Form',
             crest.def.sel === 'free' && crest.def.photo === 'circle' && crest.def.board && /^0(px|%)$/.test(crest.def.board.r) && crest.def.board.bg === 'rgba(0, 0, 0, 0)' && /drop-shadow/.test(crest.def.board.f)
             && /drop-shadow/.test(crest.def.corner.f) && crest.circ.r === '50%' && crest.wk && /drop-shadow/.test(crest.wk.f) && crest.old === 'rounded', JSON.stringify(crest));
+        // Export: sperrt der Browser das Bild („The operation is insecure“, Safari/Firefox), wird automatisch im sicheren Modus neu gezeichnet
+        const safeExp = await page.evaluate(async () => {
+            switchTab('post'); updateAllViews();
+            const orig = canvasReadable; let calls = 0;
+            canvasReadable = c => (calls++ === 0 ? false : orig(c));   // erster Versuch „gesperrt“
+            try {
+                const c = await renderElementToCanvas($('capture-post-feed'));
+                const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+                return { size: c.width + 'x' + c.height, blob: !!blob && blob.size > 10000, calls };
+            } finally { canvasReadable = orig; }
+        });
+        check('Export: gesperrtes Bild wird automatisch sicher neu erstellt und lässt sich teilen', safeExp.size === '1200x1500' && safeExp.blob && safeExp.calls === 2, JSON.stringify(safeExp));
+        const svgSafe = await page.evaluate(async () => !!(await cleanImageUrl(makeBadgeSvg('FC Test'))) && (await cleanImageUrl(makeBadgeSvg('FC Test'))).startsWith('data:image/png'));
+        check('Sicherer Modus: SVG-Bilder werden in PNG umgewandelt', svgSafe);
+        // Mannschafts-Schalter in der Kopfzeile (ersetzt „Version 1/2/3“)
+        const chip = await page.evaluate(async () => {
+            const r = {};
+            await switchVersion('v1'); r.n1 = $('team-chip-name').textContent;
+            $('team-chip').click(); r.open = !$('team-menu').hidden; r.items = $('team-menu').querySelectorAll('button').length;
+            await pickTeam('v2'); await new Promise(x => setTimeout(x, 200));
+            r.v = currentVersion; r.n2 = $('team-chip-name').textContent; r.closed = $('team-menu').hidden;
+            setVal('cfg-version-name-v2', 'Zweite'); updateVersionNames(); r.renamed = $('team-chip-name').textContent;
+            setVal('cfg-version-name-v2', ''); updateVersionNames();
+            await switchVersion('v1');
+            r.hiddenOld = getComputedStyle(document.querySelector('.team-switch-container')).display === 'none';
+            await new Promise(x => setTimeout(x, 700)); await saveSlotNow(); await savePrefs();   // offene Speichervorgänge abschließen
+            return r; });
+        check('Mannschafts-Schalter oben: zeigt Namen, wechselt, Umbenennen wirkt sofort', chip.n1 === 'Mannschaft 1' && chip.open && chip.items === 4 && chip.v === 'v2' && chip.n2 === 'Mannschaft 2'
+            && chip.closed && chip.renamed === 'Zweite' && chip.hiddenOld, JSON.stringify(chip));
         // Zwei Browser-Tabs (PC): Tab B überschreibt beim Wegklicken nicht, was Tab A gespeichert hat, und lädt beim Zurückkommen neu
         const pageB = await page.context().newPage(); pageB.errors = []; pageB.on('pageerror', e => pageB.errors.push(e.message)); pageB.on('dialog', d => d.accept());
         await pageB.goto(BASE); await waitReady(pageB);
         await pageB.evaluate(() => switchVersion('v2'));
+        await pageB.waitForTimeout(700);   // Tab B hat seinen Wechsel fertig gespeichert, danach arbeitet nur Tab A
         await page.evaluate(async () => { await switchVersion('v2'); setVal('in-frei-title', 'Aus Tab A'); updateAllViews(); await saveSlotNow(); });
         await pageB.waitForTimeout(300);
         const tabs = await pageB.evaluate(async () => { const r = { flag: otherTabSaved, stale: val('in-frei-title') !== 'Aus Tab A' };
@@ -1143,6 +1173,47 @@ async function makePhotos(browser) {
             e.BUCKET.store.get(`v1/${club}/${sp}/b/${id}`).uploaded = new Date(Date.now() - 8 * 864e5);
             const cl = await worker.cleanup(e);
             check('Sync-Server: nur Advanced mit gültiger Lizenz, Speichergrenze, Aufräumen', st.join() === '403,403,403' && evil === null && q === 413 && ms === 403 && cl === 1 && e.BUCKET.store.size === 0, JSON.stringify({ st, evil, q, ms, cl }));
+        }
+        // Erinnerungen (Web-Push): Schlüssel, Anmelden, stündlicher Versand zur richtigen deutschen Uhrzeit
+        {
+            const club = 'a'.repeat(64), basis = 'b'.repeat(64), old = 'c'.repeat(64);
+            const e = { BUCKET: new FakeR2(), LICENSE_TEXT: `${club} = A = = 2099-12-31 = advanced\n${basis} = B = = 2099-12-31 = basis\n${old} = O = = 2020-01-01\n` };
+            const call = async (method, p, h, body) => worker.fetch(new Request('https://sync.match-shot.de' + p, { method, body: body ? JSON.stringify(body) : undefined, headers: { 'X-MS-Club': h || '', Origin: 'https://match-shot.de', 'Content-Type': 'application/json' } }), e);
+            const k1 = (await (await call('GET', '/v1/push/key')).json()).key, k2 = (await (await call('GET', '/v1/push/key')).json()).key;
+            const ep = 'https://fcm.googleapis.com/fcm/send/abc123', ep2 = 'https://web.push.apple.com/QWxsZQ';
+            const st = {
+                bad: (await call('POST', '/v1/push/subscribe', basis, { sub: { endpoint: 'https://evil.example/x' }, slots: ['ank'] })).status,
+                expired: (await call('POST', '/v1/push/subscribe', old, { sub: { endpoint: ep }, slots: ['ank'] })).status,
+                ok: (await call('POST', '/v1/push/subscribe', basis, { sub: { endpoint: ep }, slots: ['ank', 'erg', 'quatsch'], days: ['so'] })).status,
+                ok2: (await call('POST', '/v1/push/subscribe', club, { sub: { endpoint: ep2 }, slots: ['aufst'], days: ['sa'] })).status
+            };
+            const subs = [...e.BUCKET.store.keys()].filter(k => k.startsWith('push/subs/'));
+            const calls = [], send = async (url, init) => { calls.push({ url, init }); return new Response(null, { status: url === ep2 ? 410 : 201 }); };
+            const at = iso => Date.parse(iso);
+            const fri = await worker.sendReminders(e, at('2026-12-04T17:02:00Z'), send);          // Freitag 18:02 deutsche Zeit
+            const friCalls = calls.splice(0).map(c => c.url);
+            const sat = await worker.sendReminders(e, at('2026-12-05T10:02:00Z'), send);          // Samstag 11:02 → nur Gerät 2 (Spieltag Sa), antwortet 410
+            const sun18 = await worker.sendReminders(e, at('2026-12-06T17:02:00Z'), send);        // Sonntag 18:02 → Ergebnis für Gerät 1
+            const summer = worker.berlinTime(at('2026-07-03T16:02:00Z'));                         // Sommerzeit: 18 Uhr
+            const auth = calls[calls.length - 1]?.init.headers.Authorization || '';   // Sonntag → Gerät 1 (fcm)
+            // Unterschrift mit dem öffentlichen Schlüssel prüfen
+            const m = auth.match(/^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/);
+            const ub = x => Buffer.from(x.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+            const pub = await crypto.subtle.importKey('raw', ub(m[4]), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+            const valid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, ub(m[3]), Buffer.from(m[1] + '.' + m[2]));
+            const jwt = JSON.parse(ub(m[2]).toString());
+            const un = (await call('POST', '/v1/push/unsubscribe', basis, { endpoint: ep })).status;
+            const left = [...e.BUCKET.store.keys()].filter(k => k.startsWith('push/subs/')).length;
+            const o = { k1: k1.length, same: k1 === k2, st, subs: subs.length, fri, friCalls: friCalls.length, sat, sun18, summer, valid, aud: jwt.aud, un, left };
+            check('Erinnerungen-Server: Schlüssel, Anmelden (Basis/Advanced), Versand nach deutscher Uhrzeit, gültige Unterschrift, Abmelden',
+                k1.length === 87 && o.same && st.bad === 400 && st.expired === 403 && st.ok === 200 && st.ok2 === 200 && subs.length === 2
+                && fri.sent === 1 && friCalls[0] === ep && sat.removed === 1 && sat.sent === 0 && sun18.sent === 1 && summer.hour === 18 && summer.day === 5
+                && valid && jwt.aud === 'https://fcm.googleapis.com' && un === 200 && left === 0, JSON.stringify(o));
+            // Service Worker: Text nach Wochentag/Uhrzeit
+            const vm = require('vm'), ctx = { self: { addEventListener() {}, location: { origin: 'https://match-shot.de' } }, caches: {}, URL, Response, fetch: () => null };
+            vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), ctx);
+            const tabs = [new Date(2026, 11, 4, 18), new Date(2026, 11, 5, 11), new Date(2026, 11, 6, 18), new Date(2026, 11, 7, 18)].map(d => ctx.reminderFor(d).tab);
+            check('Erinnerung auf dem Handy öffnet die passende Vorlage (Fr Ankündigung, Spieltag Aufstellung/Ergebnis, Mo Wochenende)', tabs.join() === 'post,story,ergebnis,wochenende', tabs.join());
         }
         const device = async () => {
             const page = await newPage(browser, { viewport: { width: 390, height: 844 } });
@@ -1324,6 +1395,280 @@ async function makePhotos(browser) {
         SW_SUFFIX = '';
         check('Neue App-Version: Hinweis „Jetzt aktualisieren“ erscheint und lädt neu', noBar && shown && after, JSON.stringify({ noBar, shown, after }));
         check('Impressum, Datenschutz & AGB öffnen sich auch mit Service Worker (online und offline)', ctrl && res.every(r => r.ok) && /Impressum/.test(off) && cached.every(c => /:200$/.test(c)), JSON.stringify({ ctrl, res, off, cached }));
+        await page.context().close();
+    });
+
+    await section('Neuer Look: hell und dunkel nach Geräte-Einstellung', async () => {
+        for (const scheme of ['light', 'dark']) {
+            const page = await newPage(browser, { colorScheme: scheme });
+            await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+            const r = await page.evaluate(() => {
+                const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+                switchTab('post');
+                const body = lum(getComputedStyle(document.body).backgroundColor);
+                const sect = document.querySelector('#view-post') ? lum(getComputedStyle(document.querySelector('.sidebar .sect')).backgroundColor) : 0;
+                const label = lum(getComputedStyle(document.querySelector('.sidebar label')).color);
+                return { body, sect, label, contrast: Math.abs(sect - label) };
+            });
+            const ok = scheme === 'dark' ? r.body < 0.2 && r.sect < 0.25 && r.label > 0.7 : r.body > 0.85 && r.sect > 0.9 && r.label < 0.2;
+            check(`Oberfläche ${scheme === 'dark' ? 'dunkel' : 'hell'} und gut lesbar`, ok && r.contrast > 0.6, JSON.stringify(r));
+            check(`Keine JavaScript-Fehler (${scheme})`, page.errors.length === 0, page.errors.join(' | '));
+            await page.context().close();
+        }
+    });
+
+    await section('Bearbeiten mit Live-Vorschau (Handy)', async () => {
+        const page = await newPage(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            await loadDemoData(false); switchTab('post'); await new Promise(x => setTimeout(x, 300));
+            const area = document.querySelector('.preview-area').getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect();
+            o.split = document.body.classList.contains('split') && area.height > 200 && side.top >= area.bottom - 2;
+            const tpl = $('capture-post-feed').getBoundingClientRect();
+            o.fits = tpl.height > 150 && tpl.bottom <= area.bottom + 1 && tpl.width <= 390;
+            setSplitFmt('story'); o.story = $('capture-post-story').getBoundingClientRect().height > 150 && !$('capture-post-feed').closest('.preview-wrapper').classList.contains('split-on');
+            setSplitFmt('feed');
+            // Live: Eingabe ändert die Vorschau sofort
+            $('seg-in-post-venue').querySelector('[data-v="auswaerts"]').click(); await new Promise(x => setTimeout(x, 100));
+            o.venue = val('in-post-venue') === 'auswaerts' && $('seg-in-post-venue').querySelector('[data-v="auswaerts"]').classList.contains('on');
+            const chip = $('chips-in-post-opponent-select').querySelectorAll('.opp-chip')[1];
+            chip.click(); await new Promise(x => setTimeout(x, 100));
+            o.opp = val('in-post-opponent-select') === chip.dataset.v && $('chips-in-post-opponent-select').querySelector('.opp-chip').dataset.v === chip.dataset.v;
+            o.recent = JSON.parse(localStorage.getItem('matchshot-recent-opp') || '[]')[0] === chip.dataset.v;
+            // Teilen-Fenster: Beitrag, Story, Videos, Text
+            const calls = []; const orig = shareImage; shareImage = (id) => calls.push(id);
+            openShareSheet(); o.sheet = !$('share-sheet').hidden && $('share-card').querySelectorAll('.share-opt').length >= 2 && !!$('share-card').querySelector('.sr-copy');
+            o.both = !!$('share-card').querySelector('.share-opt.both');
+            $('share-card').querySelector('.share-opt:not(.both)').click(); o.shared = calls[0] === 'capture-post-feed' && $('share-sheet').hidden;
+            shareImage = orig;
+            // Großansicht und zurück
+            toggleMobileView(); o.big = document.body.classList.contains('show-preview') && !document.querySelector('.preview-wrapper.split-on');
+            toggleMobileView(); o.back = !!document.querySelector('.preview-wrapper.split-on');
+            switchTab('start'); o.startNoSplit = !document.body.classList.contains('split');
+            return o; });
+        check('Handy: Vorschau oben immer sichtbar, Eingaben darunter, Beitrag/Story umschaltbar', r.split && r.fits && r.story, JSON.stringify(r));
+        check('Heim/Auswärts als Knöpfe, Gegner als Wappen (zuletzt genutzte zuerst)', r.venue && r.opp && r.recent, JSON.stringify(r));
+        check('Teilen-Fenster mit Beitrag, Story, Video und Text; Großansicht hin und zurück', r.sheet && r.both && r.shared && r.big && r.back && r.startNoSplit, JSON.stringify(r));
+        // Trennlinie: ziehen ändert die Größe (gemerkt), Knopf blendet die Vorschau aus und ein
+        await page.evaluate(() => switchTab('post')); await page.waitForTimeout(300);
+        const hb = await page.locator('#split-handle').boundingBox();
+        const h0 = await page.evaluate(() => document.querySelector('.preview-area').getBoundingClientRect().height);
+        await page.mouse.move(hb.x + 40, hb.y + hb.height / 2); await page.mouse.down(); await page.mouse.move(hb.x + 40, hb.y + 120, { steps: 6 }); await page.mouse.up();
+        await page.waitForTimeout(200);
+        const sz = await page.evaluate(() => {
+            const o = { h1: document.querySelector('.preview-area').getBoundingClientRect().height, saved: JSON.parse(localStorage.getItem('matchshot-split') || '{}').h };
+            const tpl = $('capture-post-feed').getBoundingClientRect(), area = document.querySelector('.preview-area').getBoundingClientRect();
+            o.fits = tpl.bottom <= area.bottom + 1;
+            document.querySelector('#split-handle .sh-toggle').click();
+            o.hidden = getComputedStyle(document.querySelector('.preview-area')).display === 'none' && document.querySelector('.sidebar').getBoundingClientRect().top < 120;
+            document.querySelector('#split-handle .sh-toggle').click();
+            o.shown = document.querySelector('.preview-area').getBoundingClientRect().height > 100;
+            return o; });
+        // Bereiche als Reiter: nur der gewählte Bereich ist sichtbar, Sprung von der Vorschau wählt den passenden Bereich
+        const sec = await page.evaluate(() => {
+            const vis = sel => { const e = document.querySelector(sel); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; };
+            const o = { bar: document.querySelectorAll('#sec-tabs-post button').length };
+            setSec('post', 'content'); o.c = vis('#editor-post > .sec-content') && !vis('#editor-post > .sec-design') && !vis('#editor-post > .sec-caption');
+            document.querySelector('#sec-tabs-post [data-sec="design"]').click(); o.d = vis('#editor-post > .sec-design') && !vis('#editor-post > .sec-content');
+            document.querySelector('#sec-tabs-post [data-sec="caption"]').click(); o.t = vis('#cap-text-post');
+            setSec('post', 'content'); jumpToRole('post', 'primary'); o.jump = $('editor-post').dataset.sec === 'design';
+            setSec('post', 'content');
+            return o; });
+        check('Menü: Inhalt · Aussehen · Text · Mehr als Reiter, Sprung zur Einstellung wählt den Bereich', sec.bar === 5 && sec.c && sec.d && sec.t && sec.jump, JSON.stringify(sec));
+        const swipe = await page.evaluate(() => {
+            setSplitFmt('feed');
+            const area = document.querySelector('.preview-area'), r = area.getBoundingClientRect();
+            const mk = (type, x) => { const tch = new Touch({ identifier: 1, target: area, clientX: x, clientY: r.top + 60 }); area.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [tch], changedTouches: [tch] })); };
+            mk('touchstart', r.left + 300); mk('touchend', r.left + 120);
+            const toStory = !!document.querySelector('#capture-post-story').closest('.preview-wrapper.split-on');
+            mk('touchstart', r.left + 100); mk('touchend', r.left + 300);
+            const toFeed = !!document.querySelector('#capture-post-feed').closest('.preview-wrapper.split-on');
+            return { toStory, toFeed, big: document.body.classList.contains('show-preview') }; });
+        check('Mini-Vorschau: wischen wechselt Beitrag/Story (öffnet nicht die Großansicht)', swipe.toStory && swipe.toFeed && !swipe.big, JSON.stringify(swipe));
+        check('Trennlinie: Vorschau größer ziehen (gemerkt), aus- und einblenden', sz.h1 > h0 + 80 && Math.abs(sz.saved - sz.h1) < 2 && sz.fits && sz.hidden && sz.shown, JSON.stringify({ h0, ...sz }));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
+    await section('Startseite und PC-Ansicht (Schritt 3)', async () => {
+        const page = await newPage(browser, { viewport: { width: 1440, height: 900 } });
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            await loadDemoData(false);
+            season.length = 0;
+            for (let i = 1; i <= KAL_MAX; i++) setVal(`kal-date-${i}`, '');
+            switchTab('start'); await new Promise(x => setTimeout(x, 200));
+            o.empty = $('home-next').classList.contains('empty');
+            const opp = stammdaten.opponents[1].name;
+            const d = new Date(Date.now() + 3 * 86400000), iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            setVal('kal-date-1', iso); setVal('kal-opp-1', opp); setVal('kal-time-1', '15:30'); setVal('kal-venue-1', 'auswaerts');
+            setVal('in-post-opponent-select', '');
+            switchTab('start'); await new Promise(x => setTimeout(x, 300));
+            o.next = !$('home-next').classList.contains('empty') && $('home-next').textContent.includes(opp) && $('home-next').textContent.includes('15:30');
+            homeNextAnnounce(); await new Promise(x => setTimeout(x, 200));
+            o.applied = activeTab === 'post' && val('in-post-opponent-select') === opp && val('in-post-venue') === 'auswaerts';
+            switchTab('tor'); switchTab('start'); await new Promise(x => setTimeout(x, 300));
+            o.recent = [...$('home-recent').querySelectorAll('button')].map(b => b.textContent).join('|');
+            const thumbs = [...document.querySelectorAll('#create-grid .ct-thumb')];
+            o.thumbs = thumbs.filter(x => x.shadowRoot?.querySelector('.post-template, .story-template')).length;
+            o.noDupIds = document.querySelectorAll('[id="capture-post-feed"]').length === 1;
+            o.setup = $('home-setup').textContent;
+            o.report = problemReportUrl();
+            o.reportBtn = !!$('report-btn');
+            // PC: Vorlagen links, Eingaben Mitte, Beitrag und Story nebeneinander
+            switchTab('post'); await new Promise(x => setTimeout(x, 300));
+            const bar = document.querySelector('.bottom-bar').getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect();
+            const f = $('capture-post-feed').getBoundingClientRect(), s = $('capture-post-story').getBoundingClientRect();
+            o.desk = bar.left === 0 && bar.width > 150 && bar.height > 600 && side.left >= bar.right - 1 && Math.abs(f.top - s.top) < 2 && s.left > f.right;
+            return o; });
+        check('Start: „Nächstes Spiel“ aus dem Kalender, ein Tipp füllt die Ankündigung', r.empty && r.next && r.applied, JSON.stringify(r));
+        check('Start: zuletzt bearbeitet, Vorlagen mit echter Mini-Vorschau (ohne doppelte IDs)', /Tor/.test(r.recent) && r.thumbs >= 10 && r.noDupIds, JSON.stringify(r));
+        check('Start: „Problem melden“ öffnet E-Mail mit Version und Gerät', r.reportBtn && r.report.startsWith('mailto:info@match-shot.de') && r.report.includes(encodeURIComponent('Version: ')), r.report.slice(0, 120));
+        check('PC: Vorlagen links, Eingaben in der Mitte, Beitrag und Story nebeneinander', r.desk, JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
+    await section('Komfort-Funktionen (27.5)', async () => {
+        const page = await newPage(browser, { viewport: { width: 1280, height: 900 } });
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {}, wait = ms => new Promise(x => setTimeout(x, ms));
+            await loadDemoData(false); renderAll();
+            // 1 · Spielminute aus der Anstoßzeit
+            const now = new Date(), k = new Date(now.getTime() - 30 * 60000);
+            setVal('in-post-time', `${pad(k.getHours())}:${pad(k.getMinutes())} Uhr`); setVal('in-post-date', `Samstag, ${pad(now.getDate())}.${pad(now.getMonth() + 1)}.`);
+            o.min = liveMinute(); switchTab('tor'); await wait(100); o.minBtn = !$('tor-min-now').hidden;
+            useLiveMinute(); o.minSet = val('in-tor-minute') === `${o.min}. Min`;
+            const k2 = new Date(now.getTime() - 75 * 60000); setVal('in-post-time', `${pad(k2.getHours())}:${pad(k2.getMinutes())}`); o.min2 = liveMinute();
+            setVal('in-post-date', 'Samstag, 01.01.'); o.noMin = liveMinute() === null;
+            // 2 · +1 (Heim: links; Auswärts: rechts)
+            setVal('in-post-venue', 'heim'); setScoreZero(); bumpScore(true); bumpScore(true); bumpScore(false); o.home = val('in-tor-score');
+            setVal('in-post-venue', 'auswaerts'); setScoreZero(); bumpScore(true); o.away = val('in-tor-score'); setVal('in-post-venue', 'heim');
+            // 3 · Aufstellung zuerst
+            switchTab('story'); await wait(100);
+            const st = [...document.querySelectorAll('#starter-controls select.lineup-select')].map(s => s.value).filter(v => v && v !== 'Keiner');
+            switchTab('tor'); await wait(100);
+            const grp = $('in-tor-player').querySelector('optgroup');
+            o.lineupFirst = !!grp && /Aufstellung/.test(grp.label) && grp.querySelectorAll('option').length === new Set(st).size + [...document.querySelectorAll('#bench-controls select.lineup-select')].filter(s => s.value && s.value !== 'Keiner' && !st.includes(s.value)).length;
+            o.noDup = [...$('in-tor-player').options].filter(x => x.value === st[0]).length === 1;
+            // 7 · Dateiname
+            setVal('in-post-opponent-select', stammdaten.opponents[0].name);
+            o.file = smartFileName($('capture-post-feed'));
+            o.fileStory = smartFileName($('capture-post-story'));
+            // 4 + 5 · Fortschritt und nächster Schritt
+            const d = new Date(Date.now() + 2 * 86400000); setVal('kal-date-1', `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); setVal('kal-opp-1', stammdaten.opponents[0].name);
+            localStorage.removeItem('matchshot-progress');
+            afterShared('post'); o.next = !$('action-bar').hidden && $('ab-go').textContent.includes('Kader');
+            $('ab-go').click(); o.went = activeTab === 'kader';
+            switchTab('start'); await wait(200); o.prog = $('home-next').querySelector('.hn-prog .done')?.textContent || '';
+            // 9 · Aufstellung merken und laden
+            switchTab('story'); await wait(100);
+            localStorage.removeItem(lineupKey());
+            const before = val('player-1'); saveLineup(true);
+            setVal('player-1', 'Keiner'); buildFormation(); loadLineup(0); await wait(50);
+            o.lineup = val('player-1') === before && lsGet(lineupKey(), []).length === 1 && !!$('lineup-hist-sel');
+            // 10 · Einstellung suchen
+            switchTab('post'); toggleSettingSearch('post'); runSettingSearch('post', 'Schrift'); o.hits = (window._setHits || []).length;
+            gotoSettingHit('post', 0); o.found = $('editor-post').dataset.sec === 'design';
+            // 11 · Meistgenutzte zuerst
+            for (let i = 0; i < 5; i++) countTabUse('frei');
+            setSortByUse(true); o.sorted = [...document.querySelectorAll('#tab-bar .tab-btn')].map(b => b.dataset.tab).slice(0, 3).join(',');
+            setSortByUse(false); o.unsorted = [...document.querySelectorAll('#tab-bar .tab-btn')].map(b => b.dataset.tab)[2];
+            // 13 · Speicher-Anzeige
+            scheduleSave(); o.busy = $('save-state').classList.contains('busy'); await saveSlotNow(); o.saved = !$('save-state').classList.contains('busy') && /Gespeichert/.test($('save-state').textContent);
+            // 14 · Rückgängig im Hinweis
+            switchTab('tor'); setVal('in-tor-score', '4 : 2'); await saveSlotNow();
+            clearTabContent('tor'); o.undoBar = !$('action-bar').hidden && /Rückgängig/.test($('ab-go').textContent);
+            $('ab-go').click(); await wait(300); o.undone = val('in-tor-score') === '4 : 2';
+            return o; });
+        check('Spielminute aus der Anstoßzeit (nur am Spieltag, Halbzeit beachtet)', r.min === '30' && r.minBtn && r.minSet && r.min2 === '60' && r.noMin, JSON.stringify(r));
+        check('Tor mit einem Tipp hochzählen (Heim/Auswärts richtig)', r.home === '2 : 1' && r.away === '0 : 1', JSON.stringify(r));
+        check('Torschützen: Spieler der Aufstellung zuerst, ohne doppelte Einträge', r.lineupFirst && r.noDup, JSON.stringify(r));
+        check('Dateiname mit Datum, Vorlage, Gegner und Format', /^\d{4}-\d\d-\d\d_Ankuendigung_.+_Beitrag\.png$/.test(r.file) && /_Story\.png$/.test(r.fileStory), r.file + ' ' + r.fileStory);
+        check('Nach dem Teilen „Als Nächstes“, Spieltags-Fortschritt auf der Startseite', r.next && r.went && /Ankündigung/.test(r.prog), JSON.stringify(r));
+        check('Aufstellung merken und „wie letztes Spiel“ laden', r.lineup, JSON.stringify(r));
+        check('Einstellung suchen springt zum richtigen Bereich', r.hits > 0 && r.found, JSON.stringify(r));
+        check('Meistgenutzte Vorlagen nach vorne (abschaltbar)', r.sorted.startsWith('start,stammdaten,frei') && r.unsorted !== 'frei', JSON.stringify(r));
+        check('Speicher-Anzeige und Rückgängig direkt im Hinweis', r.busy && r.saved && r.undoBar && r.undone, JSON.stringify(r));
+        // 15 · Tastenkürzel, 6 · Beitrag + Story zusammen
+        await page.evaluate(() => { switchTab('start'); document.activeElement?.blur(); });
+        await page.keyboard.press('2'); const k2 = await page.evaluate(() => activeTab);
+        await page.keyboard.press('t'); const sheet = await page.evaluate(() => !$('share-sheet').hidden && !!$('share-card').querySelector('.share-opt.both'));
+        await page.keyboard.press('Escape'); const closed = await page.evaluate(() => $('share-sheet').hidden);
+        check('Tastenkürzel: Zahl = Vorlage, T = Teilen, Esc = schließen', k2 !== 'start' && sheet && closed, JSON.stringify({ k2, sheet, closed }));
+        const both = await page.evaluate(async () => { switchTab('post'); const dl = []; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { dl.push(this.download); };
+            try { await shareBoth(['capture-post-feed', 'capture-post-story']); } finally { HTMLAnchorElement.prototype.click = orig; } return dl; });
+        check('Beitrag + Story zusammen (ohne Teilen-Menü: beide Dateien)', both.length === 2 && /_Beitrag\.png$/.test(both[0]) && /_Story\.png$/.test(both[1]), JSON.stringify(both));
+        const low = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 75; c.getContext('2d').fillRect(0, 0, 60, 75);
+            const img = document.createElement('img'); img.src = c.toDataURL(); img.style.cssText = 'width:200px;height:250px;position:absolute;'; await img.decode(); $('capture-post-feed').appendChild(img);
+            const n = lowResPhotos($('capture-post-feed')).length; img.remove(); return n; });
+        check('Warnung bei zu kleinem Foto', low === 1, String(low));
+        const sub = await page.evaluate(async () => {
+            const o = {}, vis = d => d && getComputedStyle(d).display !== 'none';
+            switchTab('post'); setSec('post', 'design');
+            const body = subTabsBody('post');
+            o.chips = body.querySelectorAll(':scope > .sub-tabs button').length;
+            setSub('post', 'colors');
+            o.only = [...body.querySelectorAll(':scope > details[data-section]')].filter(vis).map(d => d.dataset.section).join(',');
+            setSub('post', 'layout'); jumpToRole('post', 'primary'); await new Promise(x => setTimeout(x, 50));
+            o.jump = body.querySelector('details.sub-on')?.dataset.section;
+            // Freistellen je Spieler (Player of the Match)
+            switchTab('potm'); setVal('in-cutout-potm', ''); $('in-cutout-potm').checked = false;
+            const p = stammdaten.players.find(x => x.group === 'Spieler' || !x.group); const cc = document.createElement('canvas'); cc.width = cc.height = 64; cc.getContext('2d').fillRect(10, 10, 40, 40); p.cutImg = cc.toDataURL('image/png'); setVal('in-potm-player', p.name); updateAllViews();
+            const img = $('out-potm-img-feed'); o.before = img.getAttribute('src') === p.img;
+            selectElement(img); o.btn = !$('el-cut-btn').hidden && /Freistellen/.test($('el-cut-btn').textContent);
+            toggleCutSelected(); o.after = $('out-potm-img-feed').getAttribute('src') === p.cutImg || $('out-potm-img-feed').dataset.fxSrc === p.cutImg;
+            o.otherTab = getPlayerImageSrc(p.name, 'geburtstag') === p.img;
+            o.saved = collectSlotData().cutOverride?.potm?.[p.name] === true;
+            selectElement($('out-potm-img-feed')); toggleCutSelected(); o.back = !collectSlotData().cutOverride?.potm;
+            selectElement(null); delete p.cutImg; updateAllViews();
+            return o; });
+        const poll = await page.evaluate(async () => {
+            switchTab('potm'); const pl = stammdaten.players.filter(x => !x.group || x.group === 'Spieler').slice(0, 3).map(x => x.name);
+            setVal('in-potm-mode', 'poll'); pl.forEach((n, i) => setVal(`in-potm-poll-${i + 1}`, n)); setVal('in-potm-poll-4', 'Keiner'); updateAllViews();
+            const o = { cards: document.querySelectorAll('#out-potm-poll .potm-poll-card').length, feedCards: document.querySelectorAll('#out-potm-poll-feed .potm-poll-card').length,
+                single: getComputedStyle($('out-potm-img')).display === 'none' && getComputedStyle($('out-potm-text').parentElement).display === 'none', hint: !!document.querySelector('#capture-potm .poll-sticker-hint'), cap: $('cap-text-potm').value };
+            const { holder, clone } = await prepareExportClone($('capture-potm')); o.hintInExport = !!clone.querySelector('.poll-sticker-hint'); holder.remove();
+            o.saved = collectSlotData().inputs?.['in-potm-mode'] === 'poll';
+            setVal('in-potm-mode', 'single'); updateAllViews(); o.back = getComputedStyle($('out-potm-img')).display !== 'none' && getComputedStyle($('potm-poll-box')).display === 'none';
+            return o; });
+        const grid = await page.evaluate(async () => {
+            try { localStorage.removeItem('matchshot-grid'); } catch (e) {}
+            switchTab('post'); updateAllViews();
+            const c = await renderElementToCanvas(currentFeedTemplate('post')); const th = feedThumb(c); freeCanvas(c);
+            const o = { jpeg: /^data:image\/jpeg/.test(th || '') };
+            rememberFeedShot(th, 'ergebnis'); rememberFeedShot(th, 'kader'); rememberFeedShot(th, 'kader');   // 2. Mal „kader“ kurz danach ersetzt den alten Eintrag
+            o.count = gridHistory().length;
+            openShareSheet(); o.btn = !!$('share-card').querySelector('.share-grid-btn');
+            openGridPreview(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 50)));
+            o.tiles = $('share-card').querySelectorAll('.ig-tile').length; o.imgs = $('share-card').querySelectorAll('.ig-tile img').length;
+            o.live = !!$('ig-live')?.shadowRoot?.querySelector('.post-template'); o.liveNoId = !$('ig-live')?.shadowRoot?.querySelector('[id]');
+            closeShareSheet(); try { localStorage.removeItem('matchshot-grid'); } catch (e) {}
+            return o; });
+        check('Profil-Vorschau: aktueller Beitrag + geteilte Beiträge im 3×3-Raster (3:4)', grid.jpeg && grid.count === 2 && grid.btn && grid.tiles === 9 && grid.imgs === 2 && grid.live && grid.liveNoId, JSON.stringify(grid));
+        const push = await page.evaluate(async () => {
+            switchTab('start'); $('sect-push').open = true; renderPushSettings();
+            const o = { boxes: document.querySelectorAll('#push-body [data-push-slot]').length, days: document.querySelectorAll('#push-body [data-push-day]').length,
+                defaults: pushChoice().slots.join() + '|' + pushChoice().days.join(), btn: !!$('push-save-btn') };
+            try { localStorage.setItem('matchshot-push', JSON.stringify({ on: true, slots: ['woche'], days: ['sa'] })); } catch (e) {}
+            renderPushSettings(); o.on = /Eingeschaltet/.test($('push-body').textContent) && pushChoice().slots.join() === 'woche';
+            try { localStorage.removeItem('matchshot-push'); } catch (e) {}
+            openTabFromLink('ergebnis'); o.tab = activeTab; openTabFromLink('gibtsnicht'); o.tab2 = activeTab;
+            return o; });
+        check('Erinnerungen-Einstellungen: Auswahl je Gerät, Antippen öffnet Vorlage', push.boxes === 4 && push.days === 2 && push.defaults === 'ank,aufst,erg|so' && push.btn && push.on && push.tab === 'ergebnis' && push.tab2 === 'ergebnis', JSON.stringify(push));
+        const polish = await page.evaluate(() => {
+            switchTab('post'); const src = $('in-post-date'); src.value = 'Samstag, 12.12.2026'; syncDatePick(src);
+            const box = src.previousElementSibling;
+            return { copy: $('tabcopy-from-post').options.length, fmt: [...box.querySelectorAll('.dp-f option')].map(o => o.textContent).slice(0, 2).join('|'), head: $('editor-post').querySelector('h2')?.textContent.trim(), intro: document.querySelectorAll('#view-start .ic-go button').length };
+        });
+        check('Feinschliff: „Aus anderer Mannschaft“ gefüllt, Datumsformat zeigt das gewählte Datum, einheitliche Überschriften', polish.copy === 2 && polish.fmt.startsWith('Samstag, 12.12.|Sa, 12.12.') && /^📣 Ankündigung/.test(polish.head) && polish.intro === 4, JSON.stringify(polish));
+        check('Spieler des Spiels als Umfrage: 2–4 Spieler, Sticker-Fläche nur in der Vorschau, Beitragstext', poll.cards === 3 && poll.feedCards === 3 && poll.single && poll.hint && !poll.hintInExport && /🗳️/.test(poll.cap) && poll.saved && poll.back, JSON.stringify(poll));
+        check('Aussehen: Unterbereiche als zweite Reiterzeile, Sprung zur Einstellung wählt den Unterbereich', sub.chips >= 8 && sub.only === 'colors' && sub.jump === 'colors', JSON.stringify(sub));
+        check('Spieler im Bild antippen: nur dieses Foto freigestellt / mit Hintergrund (gespeichert)', sub.before && sub.btn && sub.after && sub.otherTab && sub.saved && sub.back, JSON.stringify(sub));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();
     });
 
