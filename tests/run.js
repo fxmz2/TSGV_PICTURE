@@ -1174,6 +1174,47 @@ async function makePhotos(browser) {
             const cl = await worker.cleanup(e);
             check('Sync-Server: nur Advanced mit gültiger Lizenz, Speichergrenze, Aufräumen', st.join() === '403,403,403' && evil === null && q === 413 && ms === 403 && cl === 1 && e.BUCKET.store.size === 0, JSON.stringify({ st, evil, q, ms, cl }));
         }
+        // Erinnerungen (Web-Push): Schlüssel, Anmelden, stündlicher Versand zur richtigen deutschen Uhrzeit
+        {
+            const club = 'a'.repeat(64), basis = 'b'.repeat(64), old = 'c'.repeat(64);
+            const e = { BUCKET: new FakeR2(), LICENSE_TEXT: `${club} = A = = 2099-12-31 = advanced\n${basis} = B = = 2099-12-31 = basis\n${old} = O = = 2020-01-01\n` };
+            const call = async (method, p, h, body) => worker.fetch(new Request('https://sync.match-shot.de' + p, { method, body: body ? JSON.stringify(body) : undefined, headers: { 'X-MS-Club': h || '', Origin: 'https://match-shot.de', 'Content-Type': 'application/json' } }), e);
+            const k1 = (await (await call('GET', '/v1/push/key')).json()).key, k2 = (await (await call('GET', '/v1/push/key')).json()).key;
+            const ep = 'https://fcm.googleapis.com/fcm/send/abc123', ep2 = 'https://web.push.apple.com/QWxsZQ';
+            const st = {
+                bad: (await call('POST', '/v1/push/subscribe', basis, { sub: { endpoint: 'https://evil.example/x' }, slots: ['ank'] })).status,
+                expired: (await call('POST', '/v1/push/subscribe', old, { sub: { endpoint: ep }, slots: ['ank'] })).status,
+                ok: (await call('POST', '/v1/push/subscribe', basis, { sub: { endpoint: ep }, slots: ['ank', 'erg', 'quatsch'], days: ['so'] })).status,
+                ok2: (await call('POST', '/v1/push/subscribe', club, { sub: { endpoint: ep2 }, slots: ['aufst'], days: ['sa'] })).status
+            };
+            const subs = [...e.BUCKET.store.keys()].filter(k => k.startsWith('push/subs/'));
+            const calls = [], send = async (url, init) => { calls.push({ url, init }); return new Response(null, { status: url === ep2 ? 410 : 201 }); };
+            const at = iso => Date.parse(iso);
+            const fri = await worker.sendReminders(e, at('2026-12-04T17:02:00Z'), send);          // Freitag 18:02 deutsche Zeit
+            const friCalls = calls.splice(0).map(c => c.url);
+            const sat = await worker.sendReminders(e, at('2026-12-05T10:02:00Z'), send);          // Samstag 11:02 → nur Gerät 2 (Spieltag Sa), antwortet 410
+            const sun18 = await worker.sendReminders(e, at('2026-12-06T17:02:00Z'), send);        // Sonntag 18:02 → Ergebnis für Gerät 1
+            const summer = worker.berlinTime(at('2026-07-03T16:02:00Z'));                         // Sommerzeit: 18 Uhr
+            const auth = calls[calls.length - 1]?.init.headers.Authorization || '';   // Sonntag → Gerät 1 (fcm)
+            // Unterschrift mit dem öffentlichen Schlüssel prüfen
+            const m = auth.match(/^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/);
+            const ub = x => Buffer.from(x.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+            const pub = await crypto.subtle.importKey('raw', ub(m[4]), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+            const valid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, ub(m[3]), Buffer.from(m[1] + '.' + m[2]));
+            const jwt = JSON.parse(ub(m[2]).toString());
+            const un = (await call('POST', '/v1/push/unsubscribe', basis, { endpoint: ep })).status;
+            const left = [...e.BUCKET.store.keys()].filter(k => k.startsWith('push/subs/')).length;
+            const o = { k1: k1.length, same: k1 === k2, st, subs: subs.length, fri, friCalls: friCalls.length, sat, sun18, summer, valid, aud: jwt.aud, un, left };
+            check('Erinnerungen-Server: Schlüssel, Anmelden (Basis/Advanced), Versand nach deutscher Uhrzeit, gültige Unterschrift, Abmelden',
+                k1.length === 87 && o.same && st.bad === 400 && st.expired === 403 && st.ok === 200 && st.ok2 === 200 && subs.length === 2
+                && fri.sent === 1 && friCalls[0] === ep && sat.removed === 1 && sat.sent === 0 && sun18.sent === 1 && summer.hour === 18 && summer.day === 5
+                && valid && jwt.aud === 'https://fcm.googleapis.com' && un === 200 && left === 0, JSON.stringify(o));
+            // Service Worker: Text nach Wochentag/Uhrzeit
+            const vm = require('vm'), ctx = { self: { addEventListener() {}, location: { origin: 'https://match-shot.de' } }, caches: {}, URL, Response, fetch: () => null };
+            vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), ctx);
+            const tabs = [new Date(2026, 11, 4, 18), new Date(2026, 11, 5, 11), new Date(2026, 11, 6, 18), new Date(2026, 11, 7, 18)].map(d => ctx.reminderFor(d).tab);
+            check('Erinnerung auf dem Handy öffnet die passende Vorlage (Fr Ankündigung, Spieltag Aufstellung/Ergebnis, Mo Wochenende)', tabs.join() === 'post,story,ergebnis,wochenende', tabs.join());
+        }
         const device = async () => {
             const page = await newPage(browser, { viewport: { width: 390, height: 844 } });
             await page.route('https://sync.match-shot.de/**', async route => {
@@ -1608,6 +1649,16 @@ async function makePhotos(browser) {
             closeShareSheet(); try { localStorage.removeItem('matchshot-grid'); } catch (e) {}
             return o; });
         check('Profil-Vorschau: aktueller Beitrag + geteilte Beiträge im 3×3-Raster (3:4)', grid.jpeg && grid.count === 2 && grid.btn && grid.tiles === 9 && grid.imgs === 2 && grid.live && grid.liveNoId, JSON.stringify(grid));
+        const push = await page.evaluate(async () => {
+            switchTab('start'); $('sect-push').open = true; renderPushSettings();
+            const o = { boxes: document.querySelectorAll('#push-body [data-push-slot]').length, days: document.querySelectorAll('#push-body [data-push-day]').length,
+                defaults: pushChoice().slots.join() + '|' + pushChoice().days.join(), btn: !!$('push-save-btn') };
+            try { localStorage.setItem('matchshot-push', JSON.stringify({ on: true, slots: ['woche'], days: ['sa'] })); } catch (e) {}
+            renderPushSettings(); o.on = /Eingeschaltet/.test($('push-body').textContent) && pushChoice().slots.join() === 'woche';
+            try { localStorage.removeItem('matchshot-push'); } catch (e) {}
+            openTabFromLink('ergebnis'); o.tab = activeTab; openTabFromLink('gibtsnicht'); o.tab2 = activeTab;
+            return o; });
+        check('Erinnerungen-Einstellungen: Auswahl je Gerät, Antippen öffnet Vorlage', push.boxes === 4 && push.days === 2 && push.defaults === 'ank,aufst,erg|so' && push.btn && push.on && push.tab === 'ergebnis' && push.tab2 === 'ergebnis', JSON.stringify(push));
         check('Spieler des Spiels als Umfrage: 2–4 Spieler, Sticker-Fläche nur in der Vorschau, Beitragstext', poll.cards === 3 && poll.feedCards === 3 && poll.single && poll.hint && !poll.hintInExport && /🗳️/.test(poll.cap) && poll.saved && poll.back, JSON.stringify(poll));
         check('Aussehen: Unterbereiche als zweite Reiterzeile, Sprung zur Einstellung wählt den Unterbereich', sub.chips >= 8 && sub.only === 'colors' && sub.jump === 'colors', JSON.stringify(sub));
         check('Spieler im Bild antippen: nur dieses Foto freigestellt / mit Hintergrund (gespeichert)', sub.before && sub.btn && sub.after && sub.otherTab && sub.saved && sub.back, JSON.stringify(sub));
