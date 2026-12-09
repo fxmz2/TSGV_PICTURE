@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.0</title>
+    <title>Match-Shot – Grafiken für Vereine 28.1</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3791,7 +3791,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.0";
+        const APP_VERSION = "28.1";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -11488,7 +11488,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             const m = liveMinute();
             if (!m) return;
             setVal('in-tor-minute', `${m}. Min`);
-            updateTor(); scheduleSave();
+            updateTor(); updateCaption('tor'); scheduleSave();
         }
         setInterval(() => { if (activeTab === 'tor') updateLiveMinute(); }, 30000);
 
@@ -11500,10 +11500,10 @@ Alle sind herzlich eingeladen!</textarea></div>
             sc[(us === home) ? 0 : 1]++;
             setVal('in-tor-score', `${sc[0]} : ${sc[1]}`);
             if (liveMinute()) setVal('in-tor-minute', `${liveMinute()}. Min`);
-            updateTor(); scheduleSave();
+            updateTor(); updateCaption('tor'); scheduleSave();
             toast(us ? `⚽ Tor! Spielstand ${sc[0]} : ${sc[1]} – jetzt Torschützen wählen` : `Gegentor – Spielstand ${sc[0]} : ${sc[1]}`);
         }
-        function setScoreZero() { setVal('in-tor-score', '0 : 0'); updateTor(); scheduleSave(); }
+        function setScoreZero() { setVal('in-tor-score', '0 : 0'); updateTor(); updateCaption('tor'); scheduleSave(); }
 
         /* 3 · Torschützen-Vorschläge: Spieler der Aufstellung zuerst, Stürmer ganz oben */
         const POS_ORDER = [/sturm|stürm|angriff|st\b|mittelstürmer/i, /mittel|zm|om|dm|flügel/i, /abwehr|verteid|iv|lv|rv/i, /tor|tw/i];
@@ -11848,6 +11848,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             const feed = both.find(t => t.classList.contains('post-template')), story = both.find(t => t.classList.contains('story-template'));
             if (feed && story) opts.unshift({ both: [feed.id, story.id], html: '🖼️📱 Beitrag + Story zusammen<small>beide Bilder mit einem Tipp</small>', cls: 'both' });
             window._shareOpts = opts;
+            if (editorTabs.includes(activeTab)) updateCaption(activeTab);   // Text auf den neuesten Stand (z. B. nach „+1 für uns“), selbst geänderter Text bleibt
             const cap = $(`cap-text-${activeTab}`)?.value || '';
             $('share-card').innerHTML = `<div class="grab"></div><h3>Fertig! 🎉</h3><p>Was möchtest du teilen?</p>
                 <div class="share-opts">${opts.map((o, i) => `<button type="button" class="share-opt ${o.cls}" onclick="pickShareOpt(${i})">${o.html}</button>`).join('')}</div>
