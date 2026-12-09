@@ -1,0 +1,122 @@
+// Social-Media-Reel mit dem Test-Verein (Profil aus load.js). 1080 × 1920, 30 fps.
+const path = require('path'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process');
+const { chromium } = require('playwright'), serve = require('./server');
+const DIR = __dirname, PORT = 8940, OUT = process.argv[2] || path.join(DIR, 'out', 'reel-tor.mp4');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+    const srv = await serve(PORT);
+    const ctx = await chromium.launchPersistentContext(path.join(DIR, 'profil'), { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, locale: 'de-DE', colorScheme: 'light', hasTouch: true, serviceWorkers: 'block' });
+    // Sicherheit: nichts zum Vereins-Sync hochladen
+    await ctx.route('https://sync.match-shot.de/**', r => r.request().method() === 'GET' || r.request().method() === 'OPTIONS' ? r.continue() : r.abort());
+    const pg = ctx.pages()[0] || await ctx.newPage();
+    pg.on('dialog', d => d.accept());
+    pg.on('pageerror', e => console.log('Seitenfehler:', e.message));
+    await pg.goto(`http://localhost:${PORT}/stage2.html`);
+    const app = () => pg.frames().find(f => /index\.html/.test(f.url()));
+    await wait(1500);
+    await app().waitForFunction(() => typeof appReady !== 'undefined' && appReady, null, { timeout: 30000 });
+    await wait(1200);
+    const A = (fn, arg) => app().evaluate(fn, arg), S = (fn, arg) => pg.evaluate(fn, arg);
+
+    // ---- Vorbereitung: Grafiken für Ergebnis + Montage in voller Qualität erzeugen ----
+    const assets = await A(async () => {
+        const pad = n => String(n).padStart(2, '0'), wait = ms => new Promise(r => setTimeout(r, ms));
+        const shot = async id => { const el = document.getElementById(id); switchTab(el.closest('.template-container').id.replace('view-', '')); updateAllViews(); await wait(350); const c = await renderElementToCanvas(el); const u = c.toDataURL('image/jpeg', 0.9); freeCanvas(c); return u; };
+        const t = document.getElementById('toast'); if (t) t.style.display = 'none';
+        // Ankündigung fürs nächste Wochenende
+        const now = new Date(), sun = new Date(now); sun.setDate(now.getDate() + ((7 - now.getDay()) % 7 || 7));
+        setVal('in-post-date', `Sonntag, ${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}.`); setVal('in-post-time', '15:00'); updateAllDates?.();
+        const out = {};
+        for (const id of ['capture-post-feed', 'capture-story', 'capture-ergebnis-feed', 'capture-potm-feed', 'capture-geburtstag-feed', 'capture-wochenende-feed']) out[id] = await shot(id);
+        // Tor: heute, Anstoß vor 23 Min. → „23. Minute“
+        const k = new Date(Date.now() - 23 * 60000), wd = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][now.getDay()];
+        setVal('in-post-date', `${wd}, ${pad(now.getDate())}.${pad(now.getMonth() + 1)}.`); setVal('in-post-time', `${pad(k.getHours())}:${pad(k.getMinutes())}`); updateAllDates?.();
+        const pl = stammdaten.players.filter(p => !p.group || p.group === 'Spieler').map(p => p.name);
+        window._scorer = pl.includes('Thomas Kraus') ? 'Thomas Kraus' : pl[0];
+        window._start = pl.find(n => n !== window._scorer);
+        switchTab('tor'); setVal('in-tor-player', window._scorer); setVal('in-tor-score', '1 : 0'); setVal('in-tor-minute', `${liveMinute() || 23}. Min`); setVal('in-tor-kind', 'Kopfball'); updateAllViews();
+        out.tor = await shot('capture-tor-feed');
+        // Ausgangslage für die Demo
+        switchTab('tor'); setSec('tor', 'content'); setSplitFmt('feed');
+        setVal('in-tor-player', window._start); setVal('in-tor-score', '0 : 0'); setVal('in-tor-minute', ''); updateAllViews(); updateLiveMinute?.();
+        document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+        return out;
+    });
+    await S(src => { stage.bg('hookbg', src); stage.bg('revbg', src); }, assets.tor);
+    await wait(500);
+
+    // ---- Aufnahme ----
+    const cdp = await ctx.newCDPSession(pg), frames = [];
+    cdp.on('Page.screencastFrame', async f => { frames.push({ t: f.metadata.timestamp, data: f.data }); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
+    await S(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;background:#fff;animation:pulse .5s linear infinite'; document.body.append(d); });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
+    const TOTAL = 24.5, t0 = Date.now(), prog = () => S(([p]) => stage.progress(p, 300), [Math.min(1, (Date.now() - t0) / 1000 / TOTAL)]);
+    const show = async (sel, z = 1.55) => {
+        await A(sel => document.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
+        await S(() => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0); }); await wait(60);   // Scrollen in der App darf die Bühne nicht mitschieben
+        await S(([sel, z]) => stage.zoomTo(sel, z), [sel, z]); await wait(560);
+        await S(sel => stage.fingerTo(sel), sel); await wait(480);
+    };
+    const tap = async () => { await S(() => stage.tap()); await wait(160); };
+
+    // 1 · Hook (POV)
+    await S(() => { stage.show('hook'); stage.words('hooklines'); }); await wait(900);
+    await S(() => stage.shake('hooklines')); await prog(); await wait(1500); await prog();
+    // 2 · „Schaffst du's in 10 Sek?“
+    await S(() => { stage.flash(); stage.show('hook', false); stage.show('beat'); stage.words('beatc'); }); await wait(350);
+    await S(() => stage.shake('beatc')); await wait(750); await prog();
+    // 3 · Demo
+    await S(() => { stage.flash(); stage.show('beat', false); stage.show('demo'); stage.timer(true); stage.steps(1); stage.caption('Torschütze <em>antippen</em>'); }); await wait(350);
+    await show('#in-tor-player'); await tap();
+    await A(() => { setVal('in-tor-player', window._scorer); updateTor(); updateCaption('tor'); }); await wait(650); await prog();
+    await S(() => { stage.fingerOff(); stage.zoomTo(null); }); await wait(250);
+
+    await S(() => { stage.steps(2); stage.caption('<em>+1</em> → Spielstand ✅'); });
+    await show('.tor-live .us', 1.6); await tap();
+    await A(() => bumpScore(true)); await wait(700); await prog();
+    await S(() => { stage.fingerOff(); stage.zoomTo(null); }); await wait(250);
+
+    await S(() => { stage.steps(3); stage.caption('Minute: <em>auto</em> 🤯'); });
+    await show('#tor-min-now', 1.6); await tap();
+    await A(() => { useLiveMinute(); setVal('in-tor-kind', 'Kopfball'); updateTor(); }); await wait(650); await prog();
+    await S(() => { stage.fingerOff(); stage.zoomTo(null); stage.stepsDone(); }); await wait(300);
+
+    await S(() => stage.caption('Beitrag <em>UND</em> Story 🔥'));
+    await A(() => setSplitFmt('story')); await wait(1000); await prog();
+    await A(() => setSplitFmt('feed'));
+    await S(() => { stage.caption('Teilen. <em>Fertig.</em>'); stage.fingerTo('#split-actions .sa-share'); }); await wait(500); await tap();
+    await A(() => openShareSheet()); await wait(600);
+    await S(() => { stage.timer(false); stage.fingerOff(); }); await wait(500); await prog();
+
+    // 4 · Ergebnis groß
+    await S(src => { stage.flash(); stage.caption(''); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.words('boom'); stage.hero(src); setTimeout(() => stage.confetti(), 250); }, assets.tor);
+    await wait(500); await S(() => stage.shake('boom')); await wait(2300); await prog();
+    await A(() => closeShareSheet());
+
+    // 5 · Montage
+    await S(() => { stage.flash(); stage.show('reveal', false); stage.show('montage'); stage.words('mhead'); });
+    const items = [['capture-post-feed', '📣 Ankündigung'], ['capture-story', '📋 Aufstellung', true], ['capture-ergebnis-feed', '🏆 Ergebnis'], ['capture-potm-feed', '⭐ Spieler des Spiels'], ['capture-geburtstag-feed', '🎂 Geburtstag'], ['capture-wochenende-feed', '📊 Wochenende']];
+    for (const [id, label, story] of items) { await S(([src, label, story]) => stage.slot(src, label, story), [assets[id], label, !!story]); await wait(720); await prog(); }
+    await wait(250);
+
+    // 6 · Abschluss
+    await S(() => { stage.flash(); stage.show('montage', false); stage.show('cta'); stage.progress(1, 2600); });
+    await wait(3400);
+    await cdp.send('Page.stopScreencast'); await wait(200);
+    await ctx.close(); srv.close();
+
+    // ---- Bilder → MP4 ----
+    const fd = path.join(os.tmpdir(), 'ms-reel-frames'); fs.rmSync(fd, { recursive: true, force: true }); fs.mkdirSync(fd);
+    let list = '';
+    frames.forEach((f, i) => {
+        const name = path.join(fd, `f${String(i).padStart(5, '0')}.jpg`);
+        fs.writeFileSync(name, Buffer.from(f.data, 'base64'));
+        const dur = i < frames.length - 1 ? Math.max(0.001, frames[i + 1].t - f.t) : 0.4;
+        list += `file '${name}'\nduration ${dur.toFixed(4)}\n`;
+    });
+    list += `file '${path.join(fd, `f${String(frames.length - 1).padStart(5, '0')}.jpg`)}'\n`;
+    fs.writeFileSync(path.join(fd, 'list.txt'), list);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(fd, 'list.txt'), '-vf', 'scale=1080:1920:flags=lanczos,fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', OUT]);
+    console.log('fertig:', OUT, frames.length, 'Bilder,', (frames[frames.length - 1].t - frames[0].t).toFixed(1), 's');
+})();
