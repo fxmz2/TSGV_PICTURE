@@ -76,6 +76,123 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 >
 > #amateurfußball #kreisliga #vereinsleben #fußballverein #matchday
 
+## Drehbücher je Video (Vorschläge)
+
+Aufbau jedes Reels: **Hook (0–3 s) → Demo im Handy mit Kamera-Zoom (ca. 10 s) → großes Ergebnis mit Effekt → Bonus-Szene → Schluss**.
+Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
+
+### 1 · ⚽ Tor live ✅
+- **Kern:** Tor → Post in unter 10 Sekunden
+- **Fertig:** POV-Hook, Stoppuhr, Konfetti, 3D-Karussell
+- **Story:** Umfrage-Sticker „Wie lange brauchst du für einen Tor-Post? ⏱ <1 Min / >5 Min“
+- **Karussell:** 1 „Tor gefallen. Post fertig?“ · 2 Torschütze antippen · 3 +1 Spielstand · 4 Minute automatisch · 5 Ergebnis-Grafik + „1 Monat gratis“
+- **Alternativer Hook (für Wiederholung):** „Dein Verein postet Tore erst am Montag? 😅“
+
+### 2 · 📋 Aufstellung
+- **Kern:** Startelf-Grafik in 20 Sekunden – und per Tipp als Reel
+- **Hook (ruhig):** „Startelf steht. Post in 20 Sekunden.“ · Alternativ (lustig): „POV: Der Trainer gibt die Aufstellung 30 Min vor Anpfiff raus 😰“
+- **Ablauf:** Formation wählen (Kamera-Zoom) → Spieler tippen, Feld füllt sich Position für Position → schräges Spielfeld („wie im TV“) → **Highlight: das eingebaute Aufstellungs-Reel** der App (Spieler ploppen einzeln ein) im Vollbild
+- **Effekt:** Spieler-Karten fliegen einzeln mit Glanz in die Formation, Zähler „11/11 ✅“
+- **Vorlage SC Lilaheim:** Startaufstellung mit Spielerfotos, schräges Feld, Bank + Trainer an, Kapitän markieren
+- **Story:** Quiz-Sticker „Welche Formation spielt ihr? 4-4-2 / 4-3-3 / 3-5-2“
+- **Karussell:** Formation → Spieler → schräges Feld → Bank & Trainer → fertige Story
+
+### 3 · 📅 Spieltag ankündigen
+- **Kern:** Spielplan einmal einfügen – danach jede Woche 1 Tipp
+- **Hook (lustig):** „POV: Freitag, 18 Uhr – und der Post ist schon fertig 😎“
+- **Ablauf:** Kalender: Spielplan einfügen (ganze Saison erscheint auf einmal – Liste „rauscht“ rein) → Ankündigung: „Nächsten Termin übernehmen“ → Gegner, Wappen, Datum, Uhrzeit springen rein → Heimspiel/Auswärtsspiel klappt um
+- **Effekt:** Wappen knallen von links und rechts aufeinander zu („VS“-Clash mit Blitz und Schockwelle), Countdown „noch 2 Tage“
+- **Vorlage:** Layout „Spieler“ mit großem Spielerfoto, Ankündigung fürs kommende Wochenende
+- **Story:** Countdown-Sticker zum Anpfiff (Instagram-Funktion) – zeigt Vereinen, wie man Fans ins Stadion holt
+- **Karussell:** „Jede Woche Gegner, Datum, Wappen tippen?“ → Spielplan einfügen → 1 Tipp → fertige Grafik → „Spart 10 Min pro Woche“
+
+### 4 · 🏁 Ergebnis / Halbzeit / Absage
+- **Kern:** Ein Spiel – vier Grafiken (Endergebnis, Halbzeit, Absage, Countdown)
+- **Hook (ruhig):** „Abpfiff. Ergebnis. Online. In 15 Sekunden.“ · Alternativ: „Online, bevor die anderen geduscht haben 🚿“
+- **Ablauf:** „Letztes Spiel übernehmen“ → Spielstand → Torschützen mit Minute → Ergebnis-Grafik → **Schnellwechsel** der 4 Knöpfe im Takt (Halbzeit → Absage mit Stempel → Countdown)
+- **Effekt:** Anzeigetafel zählt hoch (0:0 → 3:1 wie ein Stadion-Display), Absage-Stempel „knallt“ mit Wackler aufs Bild
+- **Vorlage:** Layout „Anzeigetafel“ oder „Riesen-Ergebnis“, Endergebnis statt Halbzeit
+- **Story:** Emoji-Slider „Wie war das Spiel? 🔥“
+- **Karussell:** die 4 Varianten nebeneinander + „Alles aus 1 Vorlage“
+
+### 5 · 📊 Wochenende – alle Mannschaften
+- **Kern:** 3 Mannschaften, 1 Post – Vorschau Freitag, Ergebnisse Sonntag
+- **Hook (ruhig):** „5 Spiele. 1 Grafik. 0 Stress.“
+- **Ablauf:** „Spiele aus den Ankündigungen übernehmen“ → Zeilen fliegen nacheinander rein → Umschalten auf „Ergebnisse“ → Spielstände rein, Felder färben sich grün/grau/rot
+- **Effekt:** Split-Screen „Freitag | Sonntag“, Farben ploppen im Beat auf
+- **Vorlage:** Wochenende mit 3–4 Mannschaften (1., 2., A-Jugend, Damen), eigenes Wappen je Spiel
+- **Story:** Umfrage „Wie viele Mannschaften habt ihr? 1–2 / 3–5 / 6+“
+- **Karussell:** Freitag-Grafik → Sonntag-Grafik → Farben erklärt → „1 Vorlage fürs ganze Wochenende“
+
+### 6 · 🗳️ Umfrage Spieler des Spiels *(neue Funktion)*
+- **Kern:** Fans stimmen ab – mehr Interaktion für den Verein
+- **Hook (lustig):** „POV: Die Fans entscheiden 🗳️“ · Alternativ: „Mehr Kommentare in 10 Sekunden? So geht's.“
+- **Ablauf:** Spieler des Spiels → „Umfrage“ → 3–4 Spieler antippen (Karten A–D erscheinen) → Story mit markierter Sticker-Fläche → (Einblendung) Instagram-Umfrage-Sticker legt sich drauf, Balken füllen sich mit Stimmen
+- **Effekt:** Stimmen-Balken laufen animiert hoch, Gewinner bekommt Krone + Konfetti → zweite Grafik „Player of the Match“ mit dem Gewinner
+- **Vorlage:** Umfrage mit 4 Spielern, freigestellte Fotos
+- **Story:** echte Umfrage „Welche Grafik wollt ihr als Nächstes sehen?“ (liefert Ideen für die nächsten Videos!)
+- **Karussell:** Umfrage-Beitrag → Story mit Sticker → Ergebnis → Gewinner-Grafik
+- **Schluss:** „Kommentiere POTM 👇“
+
+### 7 · ✨ Euer Look
+- **Kern:** Eure Farben, euer Wappen – und per Tipp ein komplett anderer Look
+- **Hook (ruhig):** „Gleiche App – komplett euer Verein.“ · Alternativ: „Welcher Look passt zu euch? 1, 2 oder 3? 👇“
+- **Ablauf:** Eine Tor-Grafik, im Beat wechselnde Design-Stile (Neon-Nacht → Zeitung → Plakat), Foto-Effekt „Leuchten“, Sticker 🔥 → Vereinsfarben-Wechsel
+- **Effekt:** Harte Schnitte im Takt, jedes Design mit Blitz-Übergang, am Ende 3er-Vergleich nebeneinander
+- **Story:** Quiz/Umfrage „Welcher Look? Neon / Zeitung / Plakat“
+- **Karussell:** 1 Grafik in 5 Looks (sehr gut zum Speichern)
+- **Schluss:** Kommentar-Aufruf „1, 2 oder 3?“
+
+### 8 · 🤝 Sponsoren
+- **Kern:** Sponsoren auf jeder Grafik – Argument fürs nächste Sponsorengespräch
+- **Hook (lustig):** „POV: Der Sponsor fragt, wann sein Logo endlich kommt 😅“
+- **Ablauf:** Logoleiste verschieben → „Präsentiert von“ bei Tor/Spieler des Spiels → Danke-Vorlage mit Logo im Kreis
+- **Effekt:** Logo fliegt über alle Grafiken der Montage (Ankündigung, Tor, POTM) – „überall dabei“; Zähler „+12 Sichtbarkeiten pro Woche“
+- **Vorlage:** Sponsoren Burger House, Bier, Hirsch sichtbar einbauen
+- **Story:** Link-Sticker + „Schick das eurem Vorstand“
+- **Karussell:** 5 Stellen, an denen Sponsoren auftauchen
+- **Schluss:** „Schick das eurem Vorstand 📲“
+
+### 9 · 🔔 Erinnerungen + Profil-Vorschau *(neue Funktionen)*
+- **Kern:** Nie wieder vergessen zu posten – und ein Feed, der wie aus einem Guss aussieht
+- **Hook (ruhig):** „Nie wieder vergessen zu posten.“ · Alternativ (lustig): „Montag, 9 Uhr: ‚Habt ihr eigentlich das Ergebnis gepostet?‘ 💀“
+- **Ablauf:** Handy-Sperrbildschirm mit Mitteilung „📣 Spieltag am Wochenende?“ (nachgebaut) → Antippen → Vorlage öffnet sich → teilen → **Profil-Vorschau**: 3×3-Raster füllt sich Kachel für Kachel
+- **Effekt:** Mitteilung fällt mit Vibration ins Bild, Raster baut sich wie Tetris auf, Zoom-out auf ein komplettes Profil
+- **Story:** Umfrage „Hast du schon mal vergessen zu posten? 🙈 Ja / Nie“
+- **Karussell:** Mitteilung → Vorlage → Profil-Raster vorher (bunt durcheinander) / nachher (einheitlich)
+
+### 10 · 🆕 Neuzugang / Spielervorstellung
+- **Kern:** Spieler vorstellen wie die Profis – ganzer Kader in einem Rutsch
+- **Hook (lustig):** „Transfer-Bombe im Amateurfußball 💣“ · im Stil „HERE WE GO!“
+- **Ablauf:** Spieler antippen → Position/Nummer automatisch → „Kommt von“ + Wappen → **„Viele auf einmal“** → Montage aller Kader-Grafiken in Hochgeschwindigkeit
+- **Effekt:** „OFFICIAL“-Stempel, Wappen-Wechsel alter Verein → SC Lilaheim mit Wisch-Effekt, Schnellfeuer-Montage 0,2 s pro Spieler
+- **Story:** Quiz „Wer ist der Neue? A / B / C“ (Gesicht verschwommen)
+- **Karussell:** 5 Spielervorstellungen als Kader-Reihe
+
+### 11 · 🔄 Vereins-Sync / 3 Mannschaften
+- **Kern:** Der ganze Verein arbeitet mit denselben Daten
+- **Hook (ruhig):** „Der ganze Verein. Eine App.“ · Alternativ: „Jeder hat andere Spielerfotos auf dem Handy? 😵“
+- **Ablauf:** Zwei Handys nebeneinander: Handy 1 lädt hoch → Passwort per WhatsApp (unkenntlich) → Handy 2 holt → Spielerliste füllt sich → Mannschaftswechsel 1. / 2. / A-Jugend per Tipp
+- **Effekt:** Daten fliegen als Lichtstrahl von Handy zu Handy, Schloss-Symbol 🔒 „verschlüsselt“
+- **Wichtig:** Wegwerf-Passwort verwenden / unkenntlich machen
+- **Story:** Link-Sticker + „Schick das deinem Trainer-Kollegen“
+- **Karussell:** Hochladen → Teilen → Holen → alle haben alles → 3 Mannschaften
+
+### 12 · 🎬 Übersicht – Das alles kann Match-Shot
+- **Kern:** 14 Vorlagen, 1 App, euer Verein
+- **Hook (ruhig):** „14 Vorlagen. 1 App. 30 Sekunden.“
+- **Ablauf:** Schnellfeuer-Montage aller Vorlagen im Beat (je 0,4 s), dazwischen kurze Handy-Einblendungen, Abschluss mit der Grafik-Wand
+- **Effekt:** Kacheln der Startseite zoomen nacheinander zur fertigen Grafik auf, Zähler 1 … 14
+- **Story:** Link-Sticker „1 Monat gratis“
+- **Karussell:** 10 Vorlagen als Übersicht (Speicher-Magnet)
+- **Gut als angepinntes Reel** im Profil (oben fixieren)
+
+### Ideen für später
+- **„Vorher / Nachher“-Serie:** Handgemachte Canva-Grafik (verschwommen, ohne Namen) vs. Match-Shot – rechtlich ohne Fremdnamen
+- **„Rate das Ergebnis“**: Story-Quiz mit der Ergebnis-Grafik
+- **Saison-Rückblick im Dezember/Juni:** alle Grafiken der Saison als Montage
+- **Angepinnte Reels:** 1 · Tor live, 12 · Übersicht, 6 · Umfrage
+
 ## Fortschritt
 - [x] 1 · Tor live – Reel
 - [ ] 1 · Tor live – Titelbild, Story, Karussell
