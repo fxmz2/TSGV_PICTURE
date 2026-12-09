@@ -64,6 +64,20 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 4. Felix postet zur geplanten Zeit (Musik in Instagram hinzufügen)
 5. Nach 48 Std.: kurz Zahlen notieren (Aufrufe, Speichern, Teilen, Profilbesuche) → wir lernen, welcher Hook zieht
 
+## Video 1b · Comic „Schon online?!“ – Beitragstext
+
+> Tor in der 23. Minute – und auf Insta ist es schon online? 😳⚽
+>
+> Beim SC Lilaheim schon. Torschütze antippen, +1, Minute kommt automatisch – fertig sind Beitrag UND Story. In unter 10 Sekunden.
+>
+> Markiere den Social-Media-Wart deines Vereins 👇😉
+>
+> 👉 1 Monat gratis testen – Link in Bio
+>
+> #amateurfußball #kreisliga #vereinsleben #fußballverein #matchday
+
+**Idee für die Serie:** Comic-Intros mit den beiden Fans (Leon mit Mütze, Max in Lila) als wiederkehrende Figuren – z. B. Absage („Fällt das Spiel aus?“), Aufstellung („Wer spielt heute?“), Sponsor („Ist das unser Bäcker auf dem Post?“).
+
 ## Video 2 · Aufstellung – Beitragstext
 
 > Startelf steht. Post in 20 Sekunden. ⏱⚽
@@ -207,6 +221,7 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 
 ## Fortschritt
 - [x] 1 · Tor live – Reel
+- [x] 1b · Tor live mit Comic-Intro (zwei Fans am Platz) – `marketing/video/record4.js`
 - [ ] 1 · Tor live – Titelbild, Story, Karussell
 - [x] 2 · Aufstellung – Reel (`marketing/video/record3.js`)
 - [ ] 3 · Spieltag ankündigen

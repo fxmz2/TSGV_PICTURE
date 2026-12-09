@@ -239,7 +239,7 @@ let timerT0 = 0, timerIv = 0, slotFlip = false;
   const cv = $('dust'), c = cv.getContext('2d');
   const P = Array.from({ length: 46 }, () => ({ x: Math.random() * 720, y: Math.random() * 1280, r: 1 + Math.random() * 3.2, v: .4 + Math.random() * 1.3, a: .25 + Math.random() * .55, s: Math.random() * 6 }));
   let last = performance.now(), vt = 0;
-  (function f(now) { const k = Math.min(4, (now - last) / 16.67) * window.TS; last = now; vt += k * 16.67; c.clearRect(0, 0, 720, 1280);
+  (function f() { const now = performance.now(), k = Math.min(4, (now - last) / 16.67) * window.TS; last = now; vt += k * 16.67; c.clearRect(0, 0, 720, 1280);
     P.forEach(p => { p.y -= p.v * k; p.x += Math.sin(vt / 900 + p.s) * .4 * k; if (p.y < -10) { p.y = 1290; p.x = Math.random() * 720; }
       const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); g.addColorStop(0, `rgba(230,210,255,${p.a})`); g.addColorStop(1, 'rgba(230,210,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.r * 4, 0, 7); c.fill(); });
     requestAnimationFrame(f); })(performance.now());
@@ -307,8 +307,8 @@ window.stage = {
     const cv = $('confetti'), ctx = cv.getContext('2d'), cols = ['#9d4dff', '#c99bff', '#ffffff', '#f0a35e', '#ffd166', '#ff5e8a'];
     const P = Array.from({ length: 170 }, () => ({ x: 540 + (Math.random() - .5) * 200, y: 820, vx: (Math.random() - .5) * 46, vy: -Math.random() * 52 - 18, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .4, w: 14 + Math.random() * 16, h: 8 + Math.random() * 10, c: cols[Math.random() * cols.length | 0] }));
     let last = performance.now(), vt = 0;
-    (function step(now) {
-      const k = Math.min(4, (now - last) / 16.67) * window.TS; last = now; vt += k * 16.67;
+    (function step() {
+      const now = performance.now(), k = Math.min(4, (now - last) / 16.67) * window.TS; last = now; vt += k * 16.67;
       ctx.clearRect(0, 0, 1080, 1920);
       P.forEach(p => { p.vy += 1.5 * k; p.vx *= Math.pow(.985, k); p.x += p.vx * k; p.y += p.vy * k; p.r += p.vr * k; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore(); });
       if (vt < 3200) requestAnimationFrame(step); else ctx.clearRect(0, 0, 1080, 1920);
