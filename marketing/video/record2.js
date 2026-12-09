@@ -2,7 +2,8 @@
 const path = require('path'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright'), serve = require('./server');
 const DIR = __dirname, PORT = 8940, OUT = process.argv[2] || path.join(DIR, 'out', 'reel-tor.mp4');
-const wait = ms => new Promise(r => setTimeout(r, ms));
+let SLOW = 1;   // während der Aufnahme 4 = Zeitlupe, danach wird beschleunigt
+const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
 
 (async () => {
     const srv = await serve(PORT);
@@ -50,8 +51,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const cdp = await ctx.newCDPSession(pg), frames = [];
     cdp.on('Page.screencastFrame', async f => { frames.push({ t: f.metadata.timestamp, data: f.data }); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
     await S(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;background:#fff;animation:pulse .5s linear infinite'; document.body.append(d); });
+    SLOW = 8; await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW }); await S(ts => { window.TS = ts; }, 1 / SLOW);
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
-    const TOTAL = 24.5, t0 = Date.now(), prog = () => S(([p]) => stage.progress(p, 300), [Math.min(1, (Date.now() - t0) / 1000 / TOTAL)]);
+    const TOTAL = 27, t0 = Date.now(), prog = () => S(([p]) => stage.progress(p, 300), [Math.min(1, (Date.now() - t0) / 1000 / SLOW / TOTAL)]);
     const show = async (sel, z = 1.55) => {
         await A(sel => document.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
         await S(() => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0); }); await wait(60);   // Scrollen in der App darf die Bühne nicht mitschieben
@@ -64,10 +66,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await S(() => { stage.show('hook'); stage.words('hooklines'); }); await wait(900);
     await S(() => stage.shake('hooklines')); await prog(); await wait(1500); await prog();
     // 2 · „Schaffst du's in 10 Sek?“
+    await S(() => { stage.anim('hooklines', 'zout'); }); await wait(260);
     await S(() => { stage.flash(); stage.show('hook', false); stage.show('beat'); stage.words('beatc'); }); await wait(350);
-    await S(() => stage.shake('beatc')); await wait(750); await prog();
+    await S(() => { stage.anim('beatc', 'glitch'); stage.shake('beatc'); }); await wait(650); await prog();
+    await S(() => stage.anim('beatc', 'zout')); await wait(250);
     // 3 · Demo
-    await S(() => { stage.flash(); stage.show('beat', false); stage.show('demo'); stage.timer(true); stage.steps(1); stage.caption('Torschütze <em>antippen</em>'); }); await wait(350);
+    await S(() => { stage.show('beat', false); stage.show('demo'); stage.anim('cam', 'zin'); stage.timer(true); stage.steps(1); stage.caption('Torschütze <em>antippen</em>'); }); await wait(350);
     await show('#in-tor-player'); await tap();
     await A(() => { setVal('in-tor-player', window._scorer); updateTor(); updateCaption('tor'); }); await wait(650); await prog();
     await S(() => { stage.fingerOff(); stage.zoomTo(null); }); await wait(250);
@@ -86,23 +90,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await A(() => setSplitFmt('story')); await wait(1000); await prog();
     await A(() => setSplitFmt('feed'));
     await S(() => { stage.caption('Teilen. <em>Fertig.</em>'); stage.fingerTo('#split-actions .sa-share'); }); await wait(500); await tap();
-    await A(() => openShareSheet()); await wait(600);
-    await S(() => { stage.timer(false); stage.fingerOff(); }); await wait(500); await prog();
+    await A(() => openShareSheet()); await wait(450);
+    await S(() => { stage.timer(false); stage.fingerOff(); }); await wait(650); await prog();
+    await S(() => { stage.caption(''); document.getElementById('cam').style.transformOrigin = '180px 190px'; document.getElementById('cam').classList.remove('zin'); stage.dive(true); }); await wait(380);
 
     // 4 · Ergebnis groß
-    await S(src => { stage.flash(); stage.caption(''); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.words('boom'); stage.hero(src); setTimeout(() => stage.confetti(), 250); }, assets.tor);
-    await wait(500); await S(() => stage.shake('boom')); await wait(2300); await prog();
+    await S(src => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.words('boom'); stage.anim('boom', 'glitch'); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); }, assets.tor);
     await A(() => closeShareSheet());
+    await wait(450); await S(() => stage.shake('boom')); await wait(2000); await prog();
 
-    // 5 · Montage
-    await S(() => { stage.flash(); stage.show('reveal', false); stage.show('montage'); stage.words('mhead'); });
+    // 5 · Montage: Farbbalken-Wischer → 3D-Karussell
+    await S(() => stage.wipe()); await wait(420);
     const items = [['capture-post-feed', '📣 Ankündigung'], ['capture-story', '📋 Aufstellung', true], ['capture-ergebnis-feed', '🏆 Ergebnis'], ['capture-potm-feed', '⭐ Spieler des Spiels'], ['capture-geburtstag-feed', '🎂 Geburtstag'], ['capture-wochenende-feed', '📊 Wochenende']];
-    for (const [id, label, story] of items) { await S(([src, label, story]) => stage.slot(src, label, story), [assets[id], label, !!story]); await wait(720); await prog(); }
+    await S(it => { stage.show('reveal', false); stage.show('montage'); stage.words('mhead'); stage.carousel(it); }, items.map(([id, l, st]) => [assets[id], l, !!st]));
+    await wait(900); await prog();
+    for (let k = 1; k < items.length; k++) { await S(k => stage.carGo(k), k); await wait(k < 3 ? 760 : 620); await prog(); }
     await wait(250);
 
-    // 6 · Abschluss
-    await S(() => { stage.flash(); stage.show('montage', false); stage.show('cta'); stage.progress(1, 2600); });
-    await wait(3400);
+    // 6 · Abschluss: Karte fliegt in die Kamera → Wand aller Grafiken → Logo-Slam
+    await S(n => { stage.carBoom(n); stage.show('wallL'); document.getElementById('wall').classList.add('on'); }, items.length - 1); await wait(380);
+    await S(() => { stage.flash(); stage.ring(); stage.show('montage', false); stage.show('cta'); stage.progress(1, 2800); }); await wait(3800);
     await cdp.send('Page.stopScreencast'); await wait(200);
     await ctx.close(); srv.close();
 
@@ -117,6 +124,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     });
     list += `file '${path.join(fd, `f${String(frames.length - 1).padStart(5, '0')}.jpg`)}'\n`;
     fs.writeFileSync(path.join(fd, 'list.txt'), list);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(fd, 'list.txt'), '-vf', 'scale=1080:1920:flags=lanczos,fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', OUT]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(fd, 'list.txt'), '-vf', `setpts=PTS/${SLOW},scale=1080:1920:flags=lanczos,fps=60,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', OUT]);
     console.log('fertig:', OUT, frames.length, 'Bilder,', (frames[frames.length - 1].t - frames[0].t).toFixed(1), 's');
 })();
