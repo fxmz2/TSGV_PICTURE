@@ -43,7 +43,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
         return out;
     });
-    await S(src => { stage.bg('hookbg', src); stage.bg('revbg', src); }, assets.tor);
+    await S(src => { stage.bg('hookbg', src); stage.bg('revbg', src); stage.bg('bgimg', src); }, assets.tor);
     await wait(500);
 
     // ---- Aufnahme ----
