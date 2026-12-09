@@ -1,0 +1,73 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=360">
+<style>
+@font-face { font-family: MS; src: url('/vendor/fonts/montserrat-latin-900-normal.woff2') format('woff2'); font-weight: 900; }
+@font-face { font-family: MS; src: url('/vendor/fonts/montserrat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 360px; height: 640px; overflow: hidden; }
+body { font-family: MS, Arial, sans-serif; color: #fff; position: relative;
+  background: radial-gradient(circle at 50% 42%, #1f5cf060 0, transparent 46%), radial-gradient(circle at 12% 95%, #f0a35e22 0, transparent 40%), linear-gradient(170deg, #0b1d3a 0%, #081428 55%, #050c1a 100%); }
+.stripes { position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 15px, #ffffff06 15px 18px); }
+/* Handy */
+.phone { position: absolute; left: 50%; top: 136px; width: 375px; height: 720px; transform: translateX(-50%) scale(0.66); transform-origin: top center;
+  border-radius: 46px; padding: 12px; background: #111; box-shadow: 0 0 0 3px #2b3445, 0 30px 80px #000c, 0 0 60px #1f5cf040; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.phone iframe { width: 351px; height: 696px; border: 0; border-radius: 36px; background: #fff; display: block; }
+.phone.zoom { transform: translateX(-50%) scale(0.74); }
+/* Bildunterschrift oben */
+.cap { position: absolute; left: 18px; right: 18px; top: 78px; height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cap div { font-weight: 900; font-size: 21px; line-height: 1.12; text-shadow: 0 3px 12px #0008; opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.3); }
+.cap div.on { opacity: 1; transform: none; }
+.cap b { color: #f0a35e; }
+.cap .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg,#f0a35e,#f07a3e); font-size: 15px; margin-right: 7px; vertical-align: 3px; color: #fff; }
+/* Finger */
+.finger { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #ffffffd9; box-shadow: 0 0 0 3px #f07a3e, 0 6px 16px #0008; z-index: 20; opacity: 0;
+  transition: left .55s cubic-bezier(.4,0,.2,1), top .55s cubic-bezier(.4,0,.2,1), opacity .25s, transform .12s; pointer-events: none; }
+.finger.on { opacity: 1; }
+.finger.down { transform: scale(.78); }
+.ripple { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #f07a3e; z-index: 19; pointer-events: none; animation: rip .5s ease-out forwards; }
+@keyframes rip { to { transform: scale(2.6); opacity: 0; } }
+/* Vollbild-Karten (Anfang/Ende) */
+.card { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 90px 28px 150px;
+  background: radial-gradient(circle at 50% 40%, #1f5cf070 0, transparent 50%), linear-gradient(170deg, #0b1d3a 0%, #081428 60%, #050c1a 100%); opacity: 0; transition: opacity .45s; pointer-events: none; }
+.card.on { opacity: 1; }
+.card .big { font-weight: 900; font-size: 46px; line-height: 1; letter-spacing: -1px; transform: scale(.8); transition: transform .6s cubic-bezier(.2,.9,.3,1.4); }
+.card.on .big { transform: none; }
+.card .sub { font-weight: 900; font-size: 22px; margin-top: 16px; line-height: 1.2; }
+.card .sub b { color: #f0a35e; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 50px; height: 50px; border-radius: 13px; box-shadow: 0 0 0 2px #ffffff18, 0 8px 24px #1f5cf080; }
+.brand div { font-size: 34px; font-weight: 900; letter-spacing: -.5px; }
+.brand span { color: #4f8bff; }
+.cta { margin-top: 22px; background: linear-gradient(135deg, #f0a35e, #f07a3e); border-radius: 18px; padding: 14px 18px; font-size: 25px; font-weight: 900; line-height: 1.08; box-shadow: 0 12px 34px #f07a3e55; }
+.res img { width: 268px; border-radius: 14px; box-shadow: 0 0 0 2px #ffffff22, 0 24px 60px #000c, 0 0 80px #1f5cf055; transform: scale(.7) rotate(-4deg); opacity: 0; transition: transform .7s cubic-bezier(.2,.9,.3,1.25), opacity .4s; }
+.res.on img { transform: none; opacity: 1; }
+.res .sub { margin: 0 0 16px; font-size: 21px; }
+.url { margin-top: 18px; background: #fff; color: #0b1d3a; font-weight: 900; font-size: 22px; padding: 7px 16px; border-radius: 12px; }
+</style></head><body><div class="stripes"></div>
+<div class="cap"><div id="cap"></div></div>
+<div class="phone" id="phone"><iframe id="app" src="/index.html"></iframe></div>
+<div class="finger" id="finger"></div>
+<div class="card" id="intro"><div class="big">TOOOR! ⚽</div><div class="sub">Die Tor-Grafik in<br><b>10 Sekunden</b> fertig</div></div>
+<div class="card res" id="result"><div class="sub">Fertig – so sieht's aus 🔥</div><img id="result-img" alt=""></div>
+<div class="card" id="outro"><div class="brand"><img src="/icons/icon-512.png" alt=""><div>Match-<span>Shot</span></div></div>
+  <div class="sub" style="font-size:19px; font-weight:700; opacity:.9;">Profi-Grafiken für euren Verein –<br>direkt am Handy.</div>
+  <div class="cta">Jetzt 1 Monat<br>kostenlos testen</div><div class="url">match-shot.de</div></div>
+<script>
+const $ = id => document.getElementById(id);
+window.stage = {
+  caption(html) { const c = $('cap'); c.classList.remove('on'); setTimeout(() => { c.innerHTML = html; if (html) c.classList.add('on'); }, html && c.innerHTML ? 180 : 0); },
+  card(id, on) { $(id).classList.toggle('on', on); },
+  zoom(on) { $('phone').classList.toggle('zoom', on); },
+  // Rechteck eines Elements in der App → Position auf der Bühne
+  pos(sel) {
+    const f = $('app'), d = f.contentDocument, el = d.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect(), fr = f.getBoundingClientRect(), s = fr.width / f.offsetWidth;
+    return { x: fr.left + (r.left + r.width / 2) * s, y: fr.top + (r.top + r.height / 2) * s };
+  },
+  fingerTo(sel) { const p = this.pos(sel); if (!p) return false; const g = $('finger');
+    if (!g.classList.contains('on')) { g.style.transition = 'none'; g.style.left = p.x + 'px'; g.style.top = (p.y + 60) + 'px'; g.offsetWidth; g.style.transition = ''; }
+    g.classList.add('on'); g.style.left = p.x + 'px'; g.style.top = p.y + 'px'; return true; },
+  tap() { const g = $('finger'); g.classList.add('down'); const r = document.createElement('div'); r.className = 'ripple'; r.style.left = g.style.left; r.style.top = g.style.top; document.body.appendChild(r); setTimeout(() => { g.classList.remove('down'); r.remove(); }, 520); },
+  fingerOff() { $('finger').classList.remove('on'); }
+};
+</script></body></html>
