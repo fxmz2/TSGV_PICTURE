@@ -4,7 +4,7 @@
 @font-face { font-family: MS; src: url('/vendor/fonts/montserrat-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
 @font-face { font-family: KA; src: url('/vendor/fonts/kanit-latin-800-italic.woff2') format('woff2'); font-weight: 800; font-style: italic; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 360px; height: 640px; overflow: hidden; background: #070b16; }
+html, body { width: 360px; height: 640px; overflow: clip; background: #070b16; }
 body { font-family: MS, Arial, sans-serif; color: #fff; position: relative; }
 .layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; }
 .layer.on { opacity: 1; }
@@ -226,6 +226,7 @@ body { font-family: MS, Arial, sans-serif; color: #fff; position: relative; }
 <div id="wipe"><i></i><i></i><i></i></div><div id="flash"></div>
 <script>
 const $ = id => document.getElementById(id);
+addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, true);
 window.TS = 1;   // Zeitlupen-Faktor (Aufnahme: 0.25), JS-Animationen laufen danach
 const T = ms => ms / window.TS;
 let timerT0 = 0, timerIv = 0, slotFlip = false;

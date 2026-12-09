@@ -64,6 +64,18 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 4. Felix postet zur geplanten Zeit (Musik in Instagram hinzufügen)
 5. Nach 48 Std.: kurz Zahlen notieren (Aufrufe, Speichern, Teilen, Profilbesuche) → wir lernen, welcher Hook zieht
 
+## Video 2 · Aufstellung – Beitragstext
+
+> Startelf steht. Post in 20 Sekunden. ⏱⚽
+>
+> Formation wählen, Spieler antippen, Feld schräg wie im TV – und mit einem Tipp wird daraus ein fertiges Reel, in dem jeder Spieler einzeln aufploppt 🎬
+>
+> Mit Spielerfotos oder Trikots, 11er, 9er oder 7er – für jede Mannschaft im Verein.
+>
+> 🔖 Speichern für den nächsten Spieltag · 1 Monat gratis testen – Link in Bio
+>
+> #amateurfußball #startelf #aufstellung #kreisliga #matchday
+
 ## Video 1 · Tor live – Beitragstext
 
 > POV: Tor in der 23. Minute – und alle warten auf den Post 👀⚽
@@ -196,7 +208,7 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 ## Fortschritt
 - [x] 1 · Tor live – Reel
 - [ ] 1 · Tor live – Titelbild, Story, Karussell
-- [ ] 2 · Aufstellung
+- [x] 2 · Aufstellung – Reel (`marketing/video/record3.js`)
 - [ ] 3 · Spieltag ankündigen
 - [ ] 4 · Ergebnis / Halbzeit / Absage
 - [ ] 5 · Wochenende
