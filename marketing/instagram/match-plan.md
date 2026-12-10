@@ -114,6 +114,13 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 >
 > #amateurfußball #kreisliga #vereinsleben #fußballverein #matchday
 
+## Qualitäts-Regeln für jedes Video (Feedback Felix, 10.12.)
+1. **Ehrliche Aussagen:** keine Tipp-Zahlen („1 Tipp“, „3 Tipps“), die nicht stimmen. Besser: „Spielplan 1× einfügen – ab dann übernehmen“, „3 Schritte“, „unter 20 Sekunden“ (nur wenn die Stoppuhr im Video das zeigt).
+2. **Bildausschnitte:** Spielerfotos lieber als Oberkörper/ganzer Spieler (freigestellt) statt Riesenkopf – je Grafik prüfen, Ausschnitt variieren.
+3. **Abwechslung:** in jedem Video andere Spieler in den Grafiken (bisher: Tor = Thomas Kraus, Ankündigung = Andreas Müller, Spieler des Spiels/Geburtstag = Stefan Fuchs).
+4. **Jede Grafik muss gut aussehen:** Überlappungen (Titel über Liste, Datum über Wappen …) vor der Aufnahme in der App korrigieren – nur in der Video-Kopie, der Sync-Stand bleibt unverändert. Werkzeug: `marketing/video/lab.js` (rendert Varianten nebeneinander zum Auswählen).
+5. **Neue Vorlagen:** Sobald die 3–4 zusätzlichen Designs hochgeladen sind, je Video ein anderes Design verwenden.
+
 ## Drehbücher je Video (Vorschläge)
 
 Aufbau jedes Reels: **Hook (0–3 s) → Demo im Handy mit Kamera-Zoom (ca. 10 s) → großes Ergebnis mit Effekt → Bonus-Szene → Schluss**.
