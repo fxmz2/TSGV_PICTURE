@@ -1,0 +1,40 @@
+/* ===== Markenlook: Navy + Elektrisch-Blau + Orange ===== */
+.bg { background: linear-gradient(165deg, #0a1633 0%, #0b1d3a 45%, #0f2a66 100%) !important; }
+.bg .kb { opacity: .16; }
+.bstripes { position: absolute; left: -60%; top: -60%; width: 220%; height: 220%; background: repeating-linear-gradient(125deg, transparent 0 34px, #1f5cf02e 34px 48px, transparent 48px 86px, #ffffff0a 86px 92px); animation: bslide 9s linear infinite; }
+@keyframes bslide { to { transform: translate(-92px, 0); } }
+.a1 { background: radial-gradient(circle, #1f5cf0 0, #1f5cf000 68%) !important; opacity: .7 !important; }
+.a2 { background: radial-gradient(circle, #f07a3e 0, #f07a3e00 68%) !important; opacity: .32 !important; }
+.a3 { background: radial-gradient(circle, #4f8bff 0, #4f8bff00 68%) !important; opacity: .4 !important; }
+.dots { position: absolute; inset: 0; background-image: radial-gradient(#ffffff26 1px, transparent 1.6px); background-size: 14px 14px; -webkit-mask-image: linear-gradient(180deg, #000 0, transparent 35%, transparent 70%, #000 100%); mask-image: linear-gradient(180deg, #000 0, transparent 35%, transparent 70%, #000 100%); opacity: .6; }
+#hook .blur { opacity: .28 !important; }
+/* ===== Mini-Intro ===== */
+#intro { z-index: 45; background: #1f5cf0; overflow: hidden; }
+#intro .ist { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; background: repeating-linear-gradient(125deg, transparent 0 26px, #0b1d3a55 26px 44px, transparent 44px 70px, #ffffff1c 70px 76px); animation: bslide 2.2s linear infinite; }
+.mq { position: absolute; left: 0; white-space: nowrap; font: 800 italic 64px/1 KA, MS, sans-serif; color: transparent; -webkit-text-stroke: 2px #ffffff40; letter-spacing: 1px; }
+.mq1 { top: 40px; animation: mqL 3s linear infinite; } .mq2 { top: 270px; animation: mqR 3s linear infinite; -webkit-text-stroke-color: #0b1d3a66; } .mq3 { top: 500px; animation: mqL 3.4s linear infinite; }
+@keyframes mqL { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes mqR { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.istage { position: absolute; inset: 0; transform-origin: 180px 262px; }
+.istage.out { animation: iOut .42s cubic-bezier(.7,0,.9,.4) forwards; }
+@keyframes iOut { to { transform: scale(5.5); filter: brightness(2.2); opacity: 0; } }
+.ilogo { position: absolute; left: 50%; top: 190px; width: 148px; height: 148px; margin-left: -74px; transform: translateY(-560px); }
+.ilogo img { width: 100%; height: 100%; border-radius: 34px; box-shadow: 0 0 0 5px #fff, 0 14px 0 #0b1d3a, 0 24px 50px #0008; }
+.ilogo.in { animation: drop .62s cubic-bezier(.3,0,.5,1) forwards; }
+@keyframes drop { 0% { transform: translateY(-560px) rotate(-14deg); } 62% { transform: translateY(0) scale(1.18, .78) rotate(4deg); } 78% { transform: translateY(-18px) scale(.94, 1.08) rotate(-2deg); } 100% { transform: none; } }
+.ilogo.wig { animation: wig 1.2s ease-in-out infinite; }
+@keyframes wig { 50% { transform: rotate(-4deg) scale(1.03); } }
+.iword { position: absolute; left: 0; right: 0; top: 362px; text-align: center; font: 800 italic 52px/1 KA, MS, sans-serif; color: #fff; text-shadow: 4px 4px 0 #0b1d3a, -1px -1px 0 #0b1d3a; }
+.iword span { display: inline-block; opacity: 0; transform: translateY(40px) scale(.3) rotate(-20deg); }
+.iword .o { color: #ff9a3c; }
+.iword.go span { animation: ltr .42s cubic-bezier(.2,.9,.3,1.6) forwards; animation-delay: var(--d); }
+@keyframes ltr { to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+.itag { position: absolute; left: 50%; top: 430px; transform: translateX(-50%) rotate(-4deg) scale(0); background: #ff9a3c; color: #0b1d3a; font: 900 17px MS; padding: 8px 14px; border-radius: 12px; border: 3px solid #0b1d3a; box-shadow: 4px 4px 0 #0b1d3a; white-space: nowrap; }
+.itag.in { animation: tag .45s cubic-bezier(.2,.9,.3,1.7) forwards; }
+@keyframes tag { to { transform: translateX(-50%) rotate(-4deg) scale(1); } }
+.spk { position: absolute; font: 30px sans-serif; color: #fff; opacity: 0; transform: scale(0) rotate(0); text-shadow: 0 0 12px #fff; }
+.spk.in { animation: spk .5s cubic-bezier(.2,.9,.3,1.6) forwards, twk .8s .5s ease-in-out infinite; }
+@keyframes spk { to { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes twk { 50% { opacity: .35; transform: scale(.7) rotate(45deg); } }
+.iring { position: absolute; left: 50%; top: 264px; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 5px solid #fff; opacity: 0; }
+.iring.go { animation: ring .7s cubic-bezier(.1,.7,.2,1) forwards; }

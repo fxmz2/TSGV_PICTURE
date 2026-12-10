@@ -1,4 +1,5 @@
 profil/
 profil.bak/
 out/reel-*.mp4
-out/erg-*.mp4
+out/erg*.mp4
+out/Video*.mp4
