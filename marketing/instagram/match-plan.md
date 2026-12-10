@@ -64,6 +64,18 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 4. Felix postet zur geplanten Zeit (Musik in Instagram hinzufügen)
 5. Nach 48 Std.: kurz Zahlen notieren (Aufrufe, Speichern, Teilen, Profilbesuche) → wir lernen, welcher Hook zieht
 
+## Video 3 · Spieltag ankündigen – Beitragstext
+
+> POV: Freitag, 18 Uhr – und der Spieltags-Post ist schon fertig 😎
+>
+> Spielplan einmal einfügen – Match-Shot erkennt alle Spiele. Ab dann jede Woche nur noch „Nächsten Termin übernehmen“: Gegner, Wappen, Datum, Anstoß und Heim/Auswärts sind sofort drin. Countdown und „Nächste Spiele“ gleich dazu.
+>
+> 📲 Schick das eurem Social-Media-Wart!
+>
+> 👉 1 Monat gratis testen – Link in Bio
+>
+> #amateurfußball #spieltag #heimspiel #kreisliga #vereinsleben
+
 ## Video 1b · Comic „Schon online?!“ – Beitragstext
 
 > Tor in der 23. Minute – und auf Insta ist es schon online? 😳⚽
@@ -224,7 +236,7 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 - [x] 1b · Tor live mit Comic-Intro (zwei Fans am Platz) – `marketing/video/record4.js`
 - [ ] 1 · Tor live – Titelbild, Story, Karussell
 - [x] 2 · Aufstellung – Reel (`marketing/video/record3.js`)
-- [ ] 3 · Spieltag ankündigen
+- [x] 3 · Spieltag ankündigen – Reel (`marketing/video/record5.js`)
 - [ ] 4 · Ergebnis / Halbzeit / Absage
 - [ ] 5 · Wochenende
 - [ ] 6 · Umfrage Spieler des Spiels
