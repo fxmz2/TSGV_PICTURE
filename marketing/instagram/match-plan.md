@@ -120,6 +120,9 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 3. **Abwechslung:** in jedem Video andere Spieler in den Grafiken (bisher: Tor = Thomas Kraus, Ankündigung = Andreas Müller, Spieler des Spiels/Geburtstag = Stefan Fuchs).
 4. **Jede Grafik muss gut aussehen:** Überlappungen (Titel über Liste, Datum über Wappen …) vor der Aufnahme in der App korrigieren – nur in der Video-Kopie, der Sync-Stand bleibt unverändert. Werkzeug: `marketing/video/lab.js` (rendert Varianten nebeneinander zum Auswählen).
 5. **Neue Vorlagen:** Sobald die 3–4 zusätzlichen Designs hochgeladen sind, je Video ein anderes Design verwenden.
+6. **Jede Grafik individuell gestalten – alle Funktionen nutzen:** passendes Layout (Spieler, Plakat, Geteilt, Anzeigetafel, Riesen-Ergebnis …), Design-Stile und ✨ Extras (Leuchten, Duoton, Sticker, Muster, schräge Kästen, Neon-Ränder, Riesen-Text), Schriften und Schrift-Effekte, Wappen-Form, „Präsentiert von“ mit Sponsor, Spielerfotos freigestellt in wechselnden Ausschnitten (Oberkörper, ganzer Spieler, 2–3 Spieler zusammen).
+7. **Logischer Aufbau:** Hook (Alltags-Situation) → Versprechen → Schritte in der echten Reihenfolge der App → fertiges Ergebnis groß → Bonus (verwandte Möglichkeiten) → Call to Action.
+8. **Roter Faden:** Alle Videos erzählen denselben Spieltag – SC Lilaheim gegen FC Blauhöhe am Sonntag (Ankündigung → Aufstellung → Tor → Ergebnis → Spieler des Spiels).
 
 ## Drehbücher je Video (Vorschläge)
 
