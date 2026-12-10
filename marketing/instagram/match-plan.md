@@ -64,6 +64,25 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 4. Felix postet zur geplanten Zeit (Musik in Instagram hinzufügen)
 5. Nach 48 Std.: kurz Zahlen notieren (Aufrufe, Speichern, Teilen, Profilbesuche) → wir lernen, welcher Hook zieht
 
+## Video 4 · Ergebnis – Beitragstexte (je Version)
+
+**V1 kurz:**
+> Abpfiff → online. 🔥 Endergebnis, Torschützen, Beitrag + Story – direkt aus der Kabine.
+> ▶ Demo testen – ohne Anmeldung · Kommentiere DEMO 👇
+> #amateurfußball #endergebnis #kreisliga #matchday #vereinsleben
+
+**V2 POV:**
+> POV: Abpfiff, 3:1 – und das Ergebnis ist schon online, bevor die anderen geduscht haben 🚿⚽
+> Endergebnis antippen, Spielstand rein, Torschützen ergänzen – fertig. Halbzeit, Spielabsage und Countdown kommen aus derselben Vorlage.
+> Kommentiere DEMO 👇 und du bekommst den Link · Demo ohne Anmeldung auf match-shot.de
+> #amateurfußball #endergebnis #kreisliga #matchday #heimsieg
+
+**V3 Provokation:**
+> Ergebnis erst am Montag posten? 😅 Muss nicht sein.
+> Mit Match-Shot steht das Endergebnis samt Torschützen in Sekunden – als Beitrag und Story, in euren Vereinsfarben.
+> Kommentiere DEMO 👇 · Demo testen ohne Anmeldung – Link in Bio
+> #amateurfußball #vereinsleben #kreisliga #socialmedia #fußballverein
+
 ## Video 3 · Spieltag ankündigen – Beitragstext
 
 > POV: Freitag, 18 Uhr – und der Spieltags-Post ist schon fertig 😎
@@ -268,7 +287,7 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 - [ ] 1 · Tor live – Titelbild, Story, Karussell
 - [x] 2 · Aufstellung – Reel (`marketing/video/record3.js`)
 - [x] 3 · Spieltag ankündigen – Reel (`marketing/video/record5.js`)
-- [ ] 4 · Ergebnis / Halbzeit / Absage
+- [x] 4 · Ergebnis / Halbzeit / Absage – 3 Versionen (`marketing/video/record6.js`, `run6.sh`)
 - [ ] 5 · Wochenende
 - [ ] 6 · Umfrage Spieler des Spiels
 - [ ] 7 · Euer Look

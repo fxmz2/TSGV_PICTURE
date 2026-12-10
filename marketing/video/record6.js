@@ -100,7 +100,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     const HOOK_B = [{ cls: 'pov', text: 'Ehrlich jetzt?' }, { cls: 'big', text: 'Ergebnis erst am *Montag?* 😅' }, { cls: 'mid', text: 'Das geht *schneller.* Viel schneller.' }];
 
     const body = async (short) => {
-        await S(() => { stage.show('beat', false); stage.show('hook', false); stage.show('demo'); stage.anim('cam', 'zin'); stage.timer(true); stage.steps(1); stage.caption('Endergebnis <em>antippen</em>'); }); await wait(450);
+        await S(sh => { stage.show('beat', false); stage.show('hook', false); stage.show('demo'); stage.anim('cam', 'zin'); if (!sh) stage.timer(true); stage.steps(1); stage.caption('Endergebnis <em>antippen</em>'); }, short); await wait(450);
         if (!short) { await show('[data-erg-mode="ergebnis"]'); await tap(); }
         await A(() => { setErgMode('ergebnis'); setVal('in-ergebnis-title', 'ENDERGEBNIS'); updateErgebnis(); updateAllViews(); }); await wait(short ? 500 : 650); await prog();
         if (!short) await out();
@@ -117,10 +117,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
         await S(() => { stage.caption('Teilen. <em>Fertig.</em>'); stage.fingerTo('#split-actions .sa-share'); }); await wait(500); await tap();
         await A(() => openShareSheet()); await wait(450);
         const secs = await S(() => document.getElementById('timer').textContent.replace(/[^\d,]/g, ''));
-        await S(() => { stage.timer(false); stage.fingerOff(); }); await wait(500); await prog();
+        await S(sh => { if (!sh) stage.timer(false); stage.fingerOff(); }, short); await wait(500); await prog();
         await S(() => { stage.caption(''); document.getElementById('cam').style.transformOrigin = '180px 190px'; document.getElementById('cam').classList.remove('zin'); stage.dive(true); }); await wait(380);
         // Ergebnis groß
-        await S(([src, secs]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: '*3:1* – online ✅' }], 0, .1); stage.words('boom'); stage.anim('boom', 'glitch'); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); setTimeout(() => stage.cd(`⏱ in <em>${secs} Sek.</em> gepostet`), T(700)); }, [info.final, secs]);
+        await S(([src, secs, short]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: '*3:1* – online ✅' }], 0, .1); stage.words('boom'); stage.anim('boom', 'glitch'); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); setTimeout(() => stage.cd(short ? '✅ Beitrag <em>+</em> Story fertig' : `⏱ in <em>${secs} Sek.</em> gepostet`), T(700)); }, [info.final, secs, short]);
         await A(() => closeShareSheet());
         await wait(450); await S(() => stage.shake('boom')); await wait(short ? 1500 : 2100); await prog();
         return secs;
