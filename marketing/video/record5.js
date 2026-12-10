@@ -34,6 +34,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
         window._origErg = val('in-erg-mode');
         setVal('season-input', window._plan.join('\n')); await importSeason();
         switchTab('post'); setVal('in-post-title', ''); applyNextKalenderToPost(); updateAllViews();
+        // Bildausschnitt: Oberkörper statt Riesenkopf, freigestellt, anderer Spieler (im Labor ausgewählt)
+        const placeXp = async (TPL, name, sc) => {
+            const tpl = $(TPL), tab = tpl.closest('.template-container').id.replace('view-', '');
+            if ($(`in-cutout-${tab}`)) $(`in-cutout-${tab}`).checked = true;
+            setVal(`in-xp1-${tab}`, name); renderExtraPlayers(tab); updateAllViews(); await wait(250);
+            const xp = $(`xp-${TPL}-1`); setElScale(xp, sc); setElOffset(xp, 0, 0); await wait(60);
+            const k = tpl.getBoundingClientRect().width / tpl.offsetWidth, r = xp.querySelector('.xp-img').getBoundingClientRect(), t = tpl.getBoundingClientRect();
+            setElOffset(xp, tpl.offsetWidth + 10 - (r.right - t.left) / k, tpl.offsetHeight + 8 - (r.bottom - t.top) / k);
+            scheduleSave();
+        };
+        await placeXp('capture-post-feed', 'Andreas Müller', 3.0); await wait(400);
         const out = { own: getClubLogoSrc(), opp: (findOpponent(A1) || {}).img || '', oppName: A1, ownName: own, date: val('in-post-date'), time: val('in-post-time') };
         out.post = await shot('capture-post-feed');
         out.story = $('capture-post-story') ? await shot('capture-post-story') : null;
@@ -108,7 +119,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     await out(); await wait(900); await prog();
 
     // Ankündigung: nächsten Termin übernehmen
-    await S(() => { stage.steps(3); stage.caption('Jede Woche: <em>1 Tipp</em> 👆'); });
+    await S(() => { stage.steps(3); stage.caption('Ab dann: <em>übernehmen</em>'); });
     await A(() => { switchTab('post'); setSec('post', 'content'); setSplitFmt('feed'); document.querySelector('.sidebar')?.scrollTo(0, 0); }); await wait(1100);
     await show('button[onclick="applyNextKalenderToPost()"]', 1.5); await tap();
     await A(() => { applyNextKalenderToPost(); updateAllViews(); }); await wait(300);

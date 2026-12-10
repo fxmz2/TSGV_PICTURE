@@ -90,7 +90,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
         await A(sel => { const e = document.querySelector(sel); revealInEditor?.(e); e?.scrollIntoView({ block: 'center', behavior: 'instant' }); }, sel);
         await S(() => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0); }); await wait(60);
         await S(([sel, z]) => stage.zoomTo(sel, z), [sel, z]); await wait(560);
-        await S(sel => stage.fingerTo(sel), sel); await wait(480);
+        await S(sel => stage.fingerTo(sel), sel); await wait(420);
+        await S(sel => stage.fingerTo(sel), sel); await wait(160);   // nachzielen
     };
     const tap = async () => { await S(() => stage.tap()); await wait(160); };
     const out = async () => { await S(() => { stage.fingerOff(); stage.zoomTo(null); }); await wait(280); };
@@ -131,7 +132,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     await S(() => { stage.caption('Und jetzt: <em>als Reel</em> 🎬'); stage.fingerTo('#split-actions .sa-share'); }); await wait(500); await tap();
     await A(() => { openShareSheet(); const o = [...document.querySelectorAll('#share-card .share-opt.video')]; (o.find(x => /Spielfeld Story|Story/.test(x.textContent)) || o[0])?.setAttribute('id', 'vid-story-opt'); }); await wait(1000);
     const vsel = '#vid-story-opt';
-    await S(sel => stage.fingerTo(sel), vsel); await wait(500); await tap();
+    await S(sel => stage.fingerTo(sel), vsel); await wait(450); await S(sel => stage.fingerTo(sel), vsel); await wait(200); await tap();
     await S(() => { stage.timer(false); stage.fingerOff(); }); await wait(450); await prog();
     await S(() => { stage.caption(''); document.getElementById('cam').style.transformOrigin = '180px 300px'; document.getElementById('cam').classList.remove('zin'); stage.dive(true); }); await wait(380);
 
