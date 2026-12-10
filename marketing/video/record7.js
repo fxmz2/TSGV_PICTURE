@@ -5,7 +5,7 @@ const path = require('path'), fs = require('fs'), os = require('os'), { execFile
 const { chromium } = require('playwright'), serve = require('./server');
 const DIR = __dirname, PORT = 8940, PART = process.argv[2] || 'body', P0 = parseFloat(process.argv[3] || '0');
 const PROBE = PART === '--probe', OUT = path.join(DIR, 'out', `erg7-${PART}.mp4`);
-const TOTAL = PART === 'short' ? 14 : 27;
+const TOTAL = PART === 'short' ? 14 : 29;
 let SLOW = 1;
 const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
 
@@ -91,7 +91,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     const teaser = async () => {
         await S(() => { stage.white('out'); stage.intro(); }); await wait(1450);
         await S(() => stage.introOut()); await wait(320);
-        await S(src => { stage.flash(); stage.show('intro', false); stage.show('teaser'); stage.teaser(src); }, info.final); await wait(850);
+        await S(() => { stage.flash(); stage.show('intro', false); });   // direkt in den Hook – kein Zwischenbild
     };
     const hook = async (lines, beat = true) => {
         await S(l => { stage.teaserAway(); stage.lines('hooklines', l); stage.show('hook'); stage.words('hooklines'); }, lines); await wait(380);
@@ -135,13 +135,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     const ending = async (montage) => {
         if (montage) {
             await S(() => stage.wipe()); await wait(420);
-            const items = [[info.half, '⏸️ Halbzeit'], [info.cancel, '❌ Spielabsage'], [info.cd, '⏳ Countdown'], [info.final, '🏁 Endergebnis']];
-            await S(it => { stage.show('reveal', false); stage.show('montage'); stage.lines('mhead', [{ cls: '', text: 'Eine Vorlage – *4* *Grafiken* 👇' }], 0, .1); document.getElementById('mhead').style.fontSize = '27px'; stage.words('mhead'); stage.carousel(it); }, items);
+            const items = [[info.half, '⏸️ Für die Halbzeit'], [info.cancel, '❌ Für Spielabsagen'], [info.cd, '⏳ Countdown bis Anpfiff'], [info.final, '🏁 Fürs Endergebnis']];
+            await S(() => { stage.legend(['⏸️ Halbzeit', '❌ Absage', '⏳ Countdown', '🏁 Ergebnis']); stage.legendOn(0); });
+            await S(it => { stage.show('reveal', false); stage.show('montage'); stage.lines('mhead', [{ cls: '', text: 'Eine Vorlage – *4* *Grafiken* 👇' }], 0, .1); document.getElementById('mhead').style.fontSize = '25px'; stage.words('mhead'); stage.carousel(it); }, items);
             await wait(900); await prog();
-            for (let k = 1; k < items.length; k++) { await S(k => stage.carGo(k), k); await wait(700); await prog(); }
-            await wait(200);
-            await S(nn => { stage.carBoom(nn); stage.show('wallL'); document.getElementById('wall').classList.add('on'); }, items.length - 1); await wait(380);
-            await S(() => { stage.flash(); stage.ring(); stage.show('montage', false); stage.show('cta'); stage.progress(1, 3000); }); await wait(3400);
+            for (let k = 1; k < items.length; k++) { await S(k => { stage.carGo(k); stage.legendOn(k); }, k); await wait(800); await prog(); }
+            await wait(250);
+            // „… und 13 weitere Vorlagen“
+            await S(nn => { stage.carBoom(nn); stage.show('wallL'); document.getElementById('wall').classList.add('on'); }, items.length - 1); await wait(300);
+            await S(names => { stage.flash(); stage.show('montage', false); stage.more(13, names); }, ['📣 Ankündigung', '📋 Aufstellung', '⚽ Tor', '👥 Kader', '⭐ Spieler des Spiels', '📅 Spielplan', '🎂 Geburtstag', '🆕 Neuzugang', '🤝 Sponsor', '📊 Wochenende', '📸 Teamfoto', '📐 Eckball-Taktik', '✏️ Freie Vorlage']);
+            await wait(2300); await prog();
+            await S(() => { stage.flash(); stage.ring(); stage.show('more', false); stage.show('cta'); stage.progress(1, 3000); }); await wait(3400);
         } else {
             await S(it => { stage.carousel(it); stage.show('wallL'); document.getElementById('wall').classList.add('on'); }, [[info.final, ''], [info.half, ''], [info.cancel, ''], [info.cd, '']]);
             await S(() => { stage.flash(); stage.ring(); stage.show('reveal', false); stage.show('cta'); stage.progress(1, 2600); }); await wait(2900);

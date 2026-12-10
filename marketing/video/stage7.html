@@ -238,6 +238,18 @@ body { font-family: MS, Arial, sans-serif; color: #fff; position: relative; }
 .iring { position: absolute; left: 50%; top: 264px; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 5px solid #fff; opacity: 0; }
 .iring.go { animation: ring .7s cubic-bezier(.1,.7,.2,1) forwards; }
 
+.legend { position: absolute; left: 6px; right: 6px; top: 120px; display: flex; justify-content: center; gap: 4px; z-index: 4; }
+.legend span { font: 800 10.5px MS; color: #fff; background: #ffffff1c; border: 1.5px solid #ffffff33; padding: 4px 6px; border-radius: 999px; white-space: nowrap; transition: .25s; }
+.legend span.on { background: #ff9a3c; color: #0b1d3a; border-color: #fff; transform: scale(1.1); box-shadow: 0 0 16px #ff9a3c88; }
+#montage #carousel { top: 322px; }
+#more { z-index: 33; }
+.mbig { position: absolute; left: 0; right: 0; top: 112px; text-align: center; text-shadow: 0 6px 30px #000c; }
+.mbig b { display: block; font: 800 italic 92px/1 KA, MS, sans-serif; color: #ff9a3c; -webkit-text-stroke: 2px #0b1d3a; }
+.mbig span { display: block; font: 900 26px MS; margin-top: 2px; }
+.mchips { position: absolute; left: 18px; right: 40px; top: 252px; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.mchips span { font: 800 14px MS; background: #fff; color: #0b1d3a; padding: 7px 11px; border-radius: 999px; box-shadow: 0 6px 18px #0007; opacity: 0; transform: scale(.3) rotate(-8deg); }
+.mchips span.in { animation: mc .38s cubic-bezier(.2,.9,.3,1.6) forwards; }
+@keyframes mc { to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
 #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 60; pointer-events: none; }
 #flash.go { animation: flash .38s ease-out; }
 @keyframes flash { 0% { opacity: 0; } 18% { opacity: .92; } 100% { opacity: 0; } }
@@ -269,7 +281,8 @@ body { font-family: MS, Arial, sans-serif; color: #fff; position: relative; }
 
 <div class="layer" id="montage"><div class="blur" id="monbg"></div>
   <div class="mhead" id="mhead"></div>
-  <div id="carousel"></div><div class="chip2" id="chip2"></div></div>
+  <div class="legend" id="legend"></div><div id="carousel"></div><div class="chip2" id="chip2"></div></div>
+<div class="layer" id="more"><div class="mbig"><b id="mnum">+0</b><span>weitere Vorlagen</span></div><div class="mchips" id="mchips"></div></div>
 
 <div class="layer" id="wallL"><div id="wall"><div class="wallin" id="wallin"></div></div></div>
 
@@ -370,6 +383,14 @@ window.stage = {
   teaserAway() { const t = $('tz'); t.classList.remove('slam'); t.classList.add('away'); },
   white(dir) { const w = $('white'); w.className = ''; w.offsetWidth; w.classList.add(dir); },
   cd(html) { $('cdchip').innerHTML = html; $('cdchip').classList.add('on'); },
+  legend(arr) { $('legend').innerHTML = arr.map(t => `<span>${t}</span>`).join(''); },
+  legendOn(i) { [...$('legend').children].forEach((e, k) => e.classList.toggle('on', k === i)); },
+  more(n, names) {
+    this.show('more'); const el = $('mnum'), t0 = performance.now();
+    (function f() { const k = Math.min(1, (performance.now() - t0) * window.TS / 900); el.textContent = '+' + Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })();
+    $('mchips').innerHTML = names.map((x, i) => `<span style="--r:${[-3, 2, -1, 3, -2, 1][i % 6]}deg">${x}</span>`).join('');
+    [...$('mchips').children].forEach((c, i) => setTimeout(() => c.classList.add('in'), T(250 + i * 70)));
+  },
   confetti() {
     const cv = $('confetti'), ctx = cv.getContext('2d'), cols = ['#1f5cf0', '#4f8bff', '#ffffff', '#ff9a3c', '#ffd166', '#f07a3e'];
     const P = Array.from({ length: 170 }, () => ({ x: 540 + (Math.random() - .5) * 200, y: 820, vx: (Math.random() - .5) * 46, vy: -Math.random() * 52 - 18, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .4, w: 14 + Math.random() * 16, h: 8 + Math.random() * 10, c: cols[Math.random() * cols.length | 0] }));
