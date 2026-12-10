@@ -114,6 +114,20 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 >
 > #amateurfußball #kreisliga #vereinsleben #fußballverein #matchday
 
+## Strategie-Entscheidungen (Marketing-Runde, 10.12.)
+| Frage | Entscheidung |
+|---|---|
+| Kernbotschaft | **Zeit sparen + Profi-Look** („Nie wieder Sonntagabend basteln – und euer Verein sieht aus wie ein Profiklub“) |
+| Timing | **Jetzt starten** (trotz Winterpause) |
+| Beweise | Noch keine Kunden → keine Kundenstimmen; Beweis über echte App-Aufnahmen + Stoppuhr |
+| Nach dem Klick | **Demo ohne Code** auf match-shot.de → im Schluss betonen: „Demo testen – ohne Anmeldung“ |
+| Kommentar-Aktion | **Ja:** „Kommentiere DEMO 👇“ → Link per DM |
+| Test-Reels | **Ja – je Video 3 Versionen** (verschiedene Hooks/Schnitte) → mehr Content + Test, welche zieht |
+| Content-Mix | Fokus **Produkt**, später Unterhaltung (Comics) und Tipps dazu |
+| Kooperationen | Noch nicht |
+| Werbebudget | Entscheidet Felix selbst |
+| Erfolgsmaßstab | **Anzahl Testzugänge** (Demo-Starts) |
+
 ## Qualitäts-Regeln für jedes Video (Feedback Felix, 10.12.)
 1. **Ehrliche Aussagen:** keine Tipp-Zahlen („1 Tipp“, „3 Tipps“), die nicht stimmen. Besser: „Spielplan 1× einfügen – ab dann übernehmen“, „3 Schritte“, „unter 20 Sekunden“ (nur wenn die Stoppuhr im Video das zeigt).
 2. **Bildausschnitte:** Spielerfotos lieber als Oberkörper/ganzer Spieler (freigestellt) statt Riesenkopf – je Grafik prüfen, Ausschnitt variieren.
