@@ -79,11 +79,11 @@ body { font-family: MS, Arial, sans-serif; color: #fff; position: relative; }
 .cap .t em { font-style: normal; background: #f0a35e; color: #1a0f00; padding: 0 5px; border-radius: 5px; }
 .cap > div { opacity: 0; transform: translateY(10px) rotate(-2deg) scale(.9); transition: opacity .2s, transform .35s cubic-bezier(.2,.9,.3,1.4); }
 .cap > div.on { opacity: 1; transform: rotate(-2deg); }
-.finger { position: fixed; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #ffffffe6; box-shadow: 0 0 0 3px #f0a35e, 0 6px 18px #000a; z-index: 45; opacity: 0;
+.finger { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #ffffffe6; box-shadow: 0 0 0 3px #f0a35e, 0 6px 18px #000a; z-index: 45; opacity: 0;
   transition: left .45s cubic-bezier(.4,0,.2,1), top .45s cubic-bezier(.4,0,.2,1), opacity .2s, transform .12s; pointer-events: none; }
 .finger.on { opacity: 1; }
 .finger.down { transform: scale(.75); }
-.ripple { position: fixed; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid #f0a35e; z-index: 44; pointer-events: none; animation: rip .5s ease-out forwards; }
+.ripple { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid #f0a35e; z-index: 44; pointer-events: none; animation: rip .5s ease-out forwards; }
 @keyframes rip { to { transform: scale(2.8); opacity: 0; } }
 
 /* ---------- Ergebnis ---------- */
@@ -258,7 +258,8 @@ window.stage = {
     const f = $('app'), el = f.contentDocument.querySelector(sel);
     if (!el) return null;
     const r = el.getBoundingClientRect(), fr = f.getBoundingClientRect(), s = fr.width / f.offsetWidth;
-    return { x: fr.left + (r.left + r.width / 2) * s, y: fr.top + (r.top + r.height / 2) * s };
+    const Z = document.documentElement.getBoundingClientRect().width / 360 || 1;   // Bühne ggf. per CSS-zoom vergrößert (scharfe Aufnahme)
+    return { x: (fr.left + (r.left + r.width / 2) * s) / Z, y: (fr.top + (r.top + r.height / 2) * s) / Z };
   },
   zoomTo(sel, z = 1.5) { const cam = $('cam'); if (!sel) { cam.classList.remove('zoom'); return; } const p = this.pos(sel); if (!p) return; cam.style.transform = ''; cam.style.transformOrigin = `${p.x}px ${Math.min(560, Math.max(120, p.y))}px`; cam.classList.add('zoom'); },
   fingerTo(sel) { const p = this.pos(sel); if (!p) return false; const g = $('finger');

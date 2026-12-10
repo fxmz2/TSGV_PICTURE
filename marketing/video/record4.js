@@ -7,10 +7,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
 
 (async () => {
     const srv = await serve(PORT);
-    const ctx = await chromium.launchPersistentContext(path.join(DIR, 'profil'), { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, locale: 'de-DE', colorScheme: 'light', hasTouch: true, serviceWorkers: 'block' });
+    const ctx = await chromium.launchPersistentContext(path.join(DIR, 'profil'), { viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1, locale: 'de-DE', colorScheme: 'light', hasTouch: true, serviceWorkers: 'block' });
     await ctx.route('https://sync.match-shot.de/**', r => ['GET', 'OPTIONS'].includes(r.request().method()) ? r.continue() : r.abort());
     const pg = ctx.pages()[0] || await ctx.newPage();
     pg.on('dialog', d => d.accept());
+    await pg.addInitScript(() => { if (location.pathname.includes('stage')) document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.zoom = 3; }); });   // Bühne 3× → echte 1080×1920
     pg.on('pageerror', e => console.log('Seitenfehler:', e.message));
     await pg.goto(`http://localhost:${PORT}/stage4.html`);
     const app = () => pg.frames().find(f => /index\.html/.test(f.url()));
@@ -21,7 +22,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
 
     const assets = await A(async () => {
         const pad = n => String(n).padStart(2, '0'), wait = ms => new Promise(r => setTimeout(r, ms));
-        const shot = async id => { const el = document.getElementById(id); switchTab(el.closest('.template-container').id.replace('view-', '')); updateAllViews(); await wait(350); const c = await renderElementToCanvas(el); const u = c.toDataURL('image/jpeg', 0.9); freeCanvas(c); return u; };
+        const shot = async id => { const el = document.getElementById(id); switchTab(el.closest('.template-container').id.replace('view-', '')); updateAllViews(); await wait(350); const c = await renderElementToCanvas(el); const u = c.toDataURL('image/jpeg', 0.95); freeCanvas(c); return u; };
         const t = document.getElementById('toast'); if (t) t.style.display = 'none';
         const now = new Date(), sun = new Date(now); sun.setDate(now.getDate() + ((7 - now.getDay()) % 7 || 7));
         setVal('in-post-date', `Sonntag, ${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}.`); setVal('in-post-time', '15:00'); updateAllDates?.();
@@ -43,10 +44,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     await wait(500);
 
     const cdp = await ctx.newCDPSession(pg), frames = [];
-    cdp.on('Page.screencastFrame', async f => { frames.push({ t: f.metadata.timestamp, data: f.data }); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
+    const FD = path.join(os.tmpdir(), 'ms-reel-frames-' + path.basename(OUT, '.mp4')); fs.rmSync(FD, { recursive: true, force: true }); fs.mkdirSync(FD, { recursive: true });
+    cdp.on('Page.screencastFrame', async f => { const name = path.join(FD, `f${String(frames.length).padStart(5, '0')}.jpg`); frames.push({ t: f.metadata.timestamp, name }); fs.writeFileSync(name, Buffer.from(f.data, 'base64')); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
     await S(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;background:#fff;animation:pulse .5s linear infinite'; document.body.append(d); });
-    SLOW = 8; await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW }); await S(ts => { window.TS = ts; }, 1 / SLOW);
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
+    SLOW = 16; await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW }); await S(ts => { window.TS = ts; }, 1 / SLOW);
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
     const TOTAL = 34, t0 = Date.now(), prog = () => S(([p]) => stage.progress(p, 300), [Math.min(1, (Date.now() - t0) / 1000 / SLOW / TOTAL)]);
     const show = async (sel, z = 1.55) => {
         await A(sel => document.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
@@ -119,16 +121,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
     await cdp.send('Page.stopScreencast'); await wait(200);
     await ctx.close(); srv.close();
 
-    const fd = path.join(os.tmpdir(), 'ms-reel-frames'); fs.rmSync(fd, { recursive: true, force: true }); fs.mkdirSync(fd);
+    const fd = FD;
     let list = '';
-    frames.forEach((f, i) => {
-        const name = path.join(fd, `f${String(i).padStart(5, '0')}.jpg`);
-        fs.writeFileSync(name, Buffer.from(f.data, 'base64'));
-        const dur = i < frames.length - 1 ? Math.max(0.001, frames[i + 1].t - f.t) : 0.4 * SLOW;
-        list += `file '${name}'\nduration ${dur.toFixed(4)}\n`;
-    });
-    list += `file '${path.join(fd, `f${String(frames.length - 1).padStart(5, '0')}.jpg`)}'\n`;
+    frames.forEach((f, i) => { const dur = i < frames.length - 1 ? Math.max(0.001, frames[i + 1].t - f.t) : 0.05 * SLOW; list += `file '${f.name}'\nduration ${dur.toFixed(4)}\n`; });
+    list += `file '${frames[frames.length - 1].name}'\n`;
     fs.writeFileSync(path.join(fd, 'list.txt'), list);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(fd, 'list.txt'), '-vf', `setpts=PTS/${SLOW},scale=1080:1920:flags=lanczos,fps=60,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', OUT]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(fd, 'list.txt'), '-vf', `setpts=PTS/${SLOW},scale=1080:1920:flags=lanczos,fps=60,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-movflags', '+faststart', OUT]);
     console.log('fertig:', OUT, frames.length, 'Bilder,', ((frames[frames.length - 1].t - frames[0].t) / SLOW).toFixed(1), 's');
 })();
