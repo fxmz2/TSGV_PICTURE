@@ -15,3 +15,4 @@ Braucht Zugriff auf match-shot.de und sync.match-shot.de sowie ffmpeg.
 Die Bühne wird in **echter 1080 × 1920-Auflösung** aufgebaut (Fenster 1080 × 1920, Bühne per CSS-`zoom: 3`), damit der Screencast volle Auflösung liefert – vorher kamen nur 360 × 640 an und wurden hochgerechnet (unscharf).
 Die App im Handy rechnet dadurch mit Pixeldichte 3. Aufnahme in **16× Zeitlupe**, Einzelbilder gehen sofort auf die Platte, Ausgabe 60 fps.
 Positionen auf der Bühne: `stage.pos()` teilt durch den Zoom-Faktor; Finger und Welle sind `position: absolute` (nicht `fixed`).
+Damit die volle Auflösung flüssig bleibt: keine Dauer-Weichzeichner/Mischmodi auf ganzer Fläche – Hintergrundbilder werden einmal per Canvas weichgezeichnet (`stage.bg`), Farbwolken sind Verläufe, kein Filmkorn.
