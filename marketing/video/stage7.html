@@ -359,7 +359,7 @@ window.stage = {
   dive(on) { $('cam').classList.toggle('dive', on); },
   carousel(items) {
     window._car = items; $('carousel').innerHTML = items.map(([src, label, story], i) => `<div class="c3 ${story ? 'story' : 'feed'}" id="c3-${i}"><img src="${src}" alt=""><div class="gl"></div></div>`).join('');
-    $('wallin').innerHTML = Array.from({ length: 28 }, (_, i) => `<img src="${items[i % items.length][0]}" alt="">`).join('');
+    if (!window._wallSet) $('wallin').innerHTML = Array.from({ length: 28 }, (_, i) => `<img src="${items[i % items.length][0]}" alt="">`).join('');
     this.carGo(0, true);
   },
   carGo(a, first) {
@@ -383,6 +383,7 @@ window.stage = {
   teaserAway() { const t = $('tz'); t.classList.remove('slam'); t.classList.add('away'); },
   white(dir) { const w = $('white'); w.className = ''; w.offsetWidth; w.classList.add(dir); },
   cd(html) { $('cdchip').innerHTML = html; $('cdchip').classList.add('on'); },
+  wall(srcs) { window._wallSet = true; const L = [...srcs, ...srcs.slice(5), ...srcs.slice(0, 5)]; $('wallin').innerHTML = Array.from({ length: 28 }, (_, i) => `<img src="${L[i % L.length]}" alt="">`).join(''); },
   legend(arr) { $('legend').innerHTML = arr.map(t => `<span>${t}</span>`).join(''); },
   legendOn(i) { [...$('legend').children].forEach((e, k) => e.classList.toggle('on', k === i)); },
   more(n, names) {

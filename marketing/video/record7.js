@@ -40,6 +40,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
         const setGoals = n => { for (let i = 1; i <= rows; i++) { const g = window._goals[i - 1]; setVal(`erg-scorer-${i}`, g && i <= n ? g[0] : 'Keiner'); setVal(`erg-minute-${i}`, g && i <= n ? g[1] : ''); } };
         window._setGoals = setGoals;
         const out = {};
+        // Wand im Hintergrund: je Reiter eine Grafik (Spieltag Sonntag, 15:00)
+        { const pad = n => String(n).padStart(2, '0'), now = new Date(), sun = new Date(now); sun.setDate(now.getDate() + ((7 - now.getDay()) % 7 || 7));
+          setVal('in-post-date', `Sonntag, ${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}.`); setVal('in-post-time', '15:00 Uhr'); updateAllDates?.(); }
+        out.wall = [];
+        for (const id of ['capture-post-feed', 'capture-story', 'capture-tor-feed', 'capture-kader-feed', 'capture-potm-feed', 'capture-eckball', 'capture-kalender-feed', 'capture-geburtstag-feed', 'capture-neuzugang-feed', 'capture-sponsor-feed', 'capture-wochenende-feed', 'capture-teamfoto-feed', 'capture-frei-feed']) {
+            const el = $(id); if (!el) continue;
+            switchTab(el.closest('.template-container').id.replace('view-', '')); updateAllViews(); await wait(300);
+            try { const c = await renderElementToCanvas(el); out.wall.push(c.toDataURL('image/jpeg', 0.8)); freeCanvas(c); } catch (e) {}
+        }
+        switchTab('ergebnis');
         // Endergebnis 3:1 – Riesen-Ergebnis
         applyLayout('ergebnis', 'bigscore'); setErgMode('ergebnis'); setVal('in-ergebnis-title', 'ENDERGEBNIS'); setVal('in-ergebnis-score', '3 : 1'); setVal('in-ergebnis-text', 'Heimsieg!'); setGoals(3); updateErgebnis();
         out.final = await shot();
@@ -63,6 +73,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
         await ctx.close(); srv.close(); return;
     }
     await S(src => { stage.bg('hookbg', src); stage.bg('revbg', src); stage.bg('bgimg', src); }, info.final);
+    await S(w => stage.wall(w), info.wall);
     await S(() => stage.lines('beatc', [{ cls: 'mid', text: 'So geht\'s' }, { cls: 'huge', text: '*IN* *SEKUNDEN* 👇' }]));
     await S(() => { document.querySelector('#beatc .huge').style.fontSize = '50px'; });
     await wait(500);
