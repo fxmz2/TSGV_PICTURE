@@ -1545,7 +1545,7 @@ async function makePhotos(browser) {
             const k2 = new Date(now.getTime() - 75 * 60000); setVal('in-post-time', `${pad(k2.getHours())}:${pad(k2.getMinutes())}`); o.min2 = liveMinute();
             setVal('in-post-date', 'Samstag, 01.01.'); o.noMin = liveMinute() === null;
             // 2 · +1 (Heim: links; Auswärts: rechts)
-            setVal('in-post-venue', 'heim'); setScoreZero(); bumpScore(true); bumpScore(true); bumpScore(false); o.home = val('in-tor-score');
+            setVal('in-post-venue', 'heim'); captionDirty.tor = false; setScoreZero(); bumpScore(true); bumpScore(true); bumpScore(false); o.home = val('in-tor-score'); o.capScore = $('cap-text-tor').value.includes('2 : 1');
             setVal('in-post-venue', 'auswaerts'); setScoreZero(); bumpScore(true); o.away = val('in-tor-score'); setVal('in-post-venue', 'heim');
             // 3 · Aufstellung zuerst
             switchTab('story'); await wait(100);
@@ -1585,7 +1585,7 @@ async function makePhotos(browser) {
             $('ab-go').click(); await wait(300); o.undone = val('in-tor-score') === '4 : 2';
             return o; });
         check('Spielminute aus der Anstoßzeit (nur am Spieltag, Halbzeit beachtet)', r.min === '30' && r.minBtn && r.minSet && r.min2 === '60' && r.noMin, JSON.stringify(r));
-        check('Tor mit einem Tipp hochzählen (Heim/Auswärts richtig)', r.home === '2 : 1' && r.away === '0 : 1', JSON.stringify(r));
+        check('Tor mit einem Tipp hochzählen (Heim/Auswärts richtig, Beitragstext zieht mit)', r.home === '2 : 1' && r.away === '0 : 1' && r.capScore, JSON.stringify(r));
         check('Torschützen: Spieler der Aufstellung zuerst, ohne doppelte Einträge', r.lineupFirst && r.noDup, JSON.stringify(r));
         check('Dateiname mit Datum, Vorlage, Gegner und Format', /^\d{4}-\d\d-\d\d_Ankuendigung_.+_Beitrag\.png$/.test(r.file) && /_Story\.png$/.test(r.fileStory), r.file + ' ' + r.fileStory);
         check('Nach dem Teilen „Als Nächstes“, Spieltags-Fortschritt auf der Startseite', r.next && r.went && /Ankündigung/.test(r.prog), JSON.stringify(r));
