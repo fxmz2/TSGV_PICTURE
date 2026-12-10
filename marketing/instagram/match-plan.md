@@ -163,6 +163,7 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 6. **Jede Grafik individuell gestalten – alle Funktionen nutzen:** passendes Layout (Spieler, Plakat, Geteilt, Anzeigetafel, Riesen-Ergebnis …), Design-Stile und ✨ Extras (Leuchten, Duoton, Sticker, Muster, schräge Kästen, Neon-Ränder, Riesen-Text), Schriften und Schrift-Effekte, Wappen-Form, „Präsentiert von“ mit Sponsor, Spielerfotos freigestellt in wechselnden Ausschnitten (Oberkörper, ganzer Spieler, 2–3 Spieler zusammen).
 7. **Logischer Aufbau:** Hook (Alltags-Situation) → Versprechen → Schritte in der echten Reihenfolge der App → fertiges Ergebnis groß → Bonus (verwandte Möglichkeiten) → Call to Action.
 8. **Roter Faden:** Alle Videos erzählen denselben Spieltag – SC Lilaheim gegen FC Blauhöhe am Sonntag (Ankündigung → Aufstellung → Tor → Ergebnis → Spieler des Spiels).
+9. **Nichts überdeckt etwas (Feedback Felix, 10.12.):** Texte im Video liegen nie über der App – die App läuft in einem eigenen Bereich unter den Texten, beim Zoomen wird der angetippte Knopf in die Mitte dieses Bereichs geschoben (`stage9.html`). In den Grafiken verdeckt kein Spieler einen Namen, keine Liste ein Wappen. Jede Grafik vorher mit `marketing/video/lab9.js` prüfen (Probeaufnahme: `./r9.sh <video> --probe`).
 
 ## Drehbücher je Video (Vorschläge)
 
@@ -288,7 +289,10 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 - [x] 2 · Aufstellung – Reel (`marketing/video/record3.js`)
 - [x] 3 · Spieltag ankündigen – Reel (`marketing/video/record5.js`)
 - [x] 4 · Ergebnis / Halbzeit / Absage – 3 Versionen (`marketing/video/record6.js`, `run6.sh`)
-- [ ] 5 · Wochenende
+- [x] Neuer Look (Logo-Intro, Markenfarben, nichts überdeckt): Videos 1–5 je 3 Versionen – `marketing/video/record9.js`, `run9.sh`
+- [x] Tutorial „So einfach geht Match-Shot“ (86 s) – `marketing/video/record8.js`
+- [ ] 1b · Comic – wird überarbeitet (gefällt noch nicht)
+- [x] 5 · Wochenende (3 Versionen, `record9.js wochenende`)
 - [ ] 6 · Umfrage Spieler des Spiels
 - [ ] 7 · Euer Look
 - [ ] 8 · Sponsoren
