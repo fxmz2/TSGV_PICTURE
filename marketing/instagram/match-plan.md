@@ -128,6 +128,13 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 | Werbebudget | Entscheidet Felix selbst |
 | Erfolgsmaßstab | **Anzahl Testzugänge** (Demo-Starts) |
 
+## Video-Aufbau (Entscheidung 10.12.)
+- **Erste Sekunde:** fertige Grafik blitzt groß auf (Ergebnis zuerst) → dann POV-/Situations-Text
+- **3 Versionen je Video:** ① kurz (ca. 12 s: Hook + Ergebnis + Schluss) ② 25 s mit POV-Hook ③ 25 s mit Provokations-Hook
+- **Kamera:** Handy-Rahmen, bei jedem Tippen starker Zoom (Knöpfe und Texte gut lesbar)
+- **Text:** wenige große Aussagen + Schritt-Punkte 1-2-3 + Stoppuhr, Ansprache mit **du**
+- **Schluss:** Logo + „Demo testen – ohne Anmeldung“ + „Kommentiere DEMO 👇“, Ende läuft nahtlos in den Anfang über (**Loop**)
+
 ## Qualitäts-Regeln für jedes Video (Feedback Felix, 10.12.)
 1. **Ehrliche Aussagen:** keine Tipp-Zahlen („1 Tipp“, „3 Tipps“), die nicht stimmen. Besser: „Spielplan 1× einfügen – ab dann übernehmen“, „3 Schritte“, „unter 20 Sekunden“ (nur wenn die Stoppuhr im Video das zeigt).
 2. **Bildausschnitte:** Spielerfotos lieber als Oberkörper/ganzer Spieler (freigestellt) statt Riesenkopf – je Grafik prüfen, Ausschnitt variieren.
