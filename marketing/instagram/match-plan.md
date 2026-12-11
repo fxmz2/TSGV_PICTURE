@@ -291,7 +291,7 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 - [x] 4 · Ergebnis / Halbzeit / Absage – 3 Versionen (`marketing/video/record6.js`, `run6.sh`)
 - [x] Neuer Look (Logo-Intro, Markenfarben, nichts überdeckt): Videos 1–5 je 3 Versionen – `marketing/video/record9.js`, `run9.sh`
 - [x] Tutorial „So einfach geht Match-Shot“ (86 s) – `marketing/video/record8.js`
-- [ ] 1b · Comic – wird überarbeitet (gefällt noch nicht)
+- [x] Comic-Version (Leon & Max) für Videos 1–5 – `marketing/video/record10.js`, `run10.sh` (Comic-Intro + Hauptteil aus record9)
 - [x] 5 · Wochenende (3 Versionen, `record9.js wochenende`)
 - [ ] 6 · Umfrage Spieler des Spiels
 - [ ] 7 · Euer Look
