@@ -5,7 +5,7 @@
 const path = require('path'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright'), serve = require('./server');
 const DIR = __dirname, PORT = 8940, VID = process.argv[2], PART = process.argv[3] || 'body', P0 = parseFloat(process.argv[4] || '0');
-const PROBE = PART === '--probe', OUT = path.join(DIR, `v9-${VID}-${PART}.mp4`);
+const PROBE = PART === '--probe', OUT = path.join(DIR, `v9-${VID}-${PART}${process.argv.includes('--fast') ? '-fast' : ''}.mp4`);
 let SLOW = 1;
 const wait = ms => new Promise(r => setTimeout(r, ms * SLOW));
 const ALL = { post: '📣 Ankündigung', story: '📋 Aufstellung', tor: '⚽ Tor', ergebnis: '🏁 Ergebnis', kader: '👥 Kader', potm: '⭐ Spieler des Spiels', kalender: '📅 Spielplan', geburtstag: '🎂 Geburtstag', neuzugang: '🆕 Neuzugang', sponsor: '🤝 Sponsor', wochenende: '📊 Wochenende', teamfoto: '📸 Teamfoto', eckball: '📐 Eckball-Taktik', frei: '✏️ Freie Vorlage' };
@@ -30,6 +30,8 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
     const wall = await A(async () => {
         const wait = ms => new Promise(r => setTimeout(r, ms));
         const t = document.getElementById('toast'); if (t) t.style.display = 'none';
+        document.querySelectorAll('details').forEach(d => { if (/Vereins-Sync/.test(d.querySelector('summary')?.textContent || '')) d.style.display = 'none'; });   // Sync-Kennung nie im Video
+        { const v = $('app-version-label'); const f = v?.parentElement; if (f) f.style.visibility = 'hidden'; }   // Fußzeile (Platzhalter) nicht im Video
         window._wait = wait;
         window._shot = async (id, q = 0.95) => { const el = $(id); switchTab(el.closest('.template-container').id.replace('view-', '')); updateAllViews(); await wait(380); const c = await renderElementToCanvas(el); const u = c.toDataURL('image/jpeg', q); freeCanvas(c); return u; };
         window._placeXp = async (TPL, name, sc) => {   // Spieler freigestellt, Oberkörper unten rechts
@@ -44,6 +46,9 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
         window._sun = sun;
         setVal('in-post-venue', 'heim'); setVal('in-post-opponent-select', 'FC Blauhöhe'); updatePostFields?.(); updateMatchup?.();
         setVal('in-post-date', `Sonntag, ${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}.`); setVal('in-post-time', '15:00 Uhr'); updateAllDates?.();
+        if ($('in-spon-text')) { setVal('in-spon-text', 'für eure tolle Unterstützung!'); updateSponsorPost?.(); }   // passt in die Breite
+        { switchTab('tor'); applyLayout('tor', 'classic'); const imf = $('img-tor-player-feed'); if (imf) { imf.style.left = '175px'; imf.style.top = '245px'; setElScale(imf, 0.92); } const ims = $('img-tor-player'); if (ims) { ims.style.left = '175px'; ims.style.top = '405px'; setElScale(ims, 0.9); } }   // Name frei
+        { switchTab('kalender'); const L = $('out-kal-list-feed'); if (L) { const o = getElOffset(L); setElOffset(L, o.x, o.y - 55); } ['4', '5', '6'].forEach(k => setVal('kal-date-' + k, '')); updateKalender?.(); }   // 3 Spiele, Spieler verdecken nichts
         const out = [];
         for (const id of ['capture-post-feed', 'capture-story', 'capture-tor-feed', 'capture-kader-feed', 'capture-potm-feed', 'capture-eckball', 'capture-kalender-feed', 'capture-geburtstag-feed', 'capture-neuzugang-feed', 'capture-sponsor-feed', 'capture-wochenende-feed', 'capture-teamfoto-feed', 'capture-frei-feed', 'capture-ergebnis-feed']) {
             if (!$(id)) continue;
@@ -384,7 +389,371 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
         shortItems: i => [[i.res, ''], [i.pre, ''], [i.resS, '', true], [i.preS, '', true]]
     };
 
+    // ======================= Videos 6–12 =======================
+    const HK = (pov, big, mid) => [{ cls: 'pov', text: pov }, { cls: 'big', text: big }, { cls: 'mid', text: mid }];
+    const start = async (short, cap, timer = true) => { await S(([sh, cap, tm]) => { stage.show('beat', false); stage.show('hook', false); stage.show('demo'); stage.anim('cam', 'zin'); if (!sh && tm) stage.timer(true); stage.steps(1); stage.caption(cap); }, [short, cap, timer]); await wait(450); };
+    const point = async sel => { await S(sel => stage.fingerTo(sel), sel); await wait(380); await S(sel => stage.fingerTo(sel), sel); await wait(120); };
+    const cap = (n, c) => S(([n, c]) => { if (n === 'done') stage.stepsDone(); else if (n) stage.steps(n); stage.caption(c); }, [n, c]);
+    const boomTo = (text, src, story, chip) => S(([text, src, story, chip]) => { stage.flash(); stage.ring(); stage.show('reveal'); stage.lines('boom', [{ cls: '', text }], 0, .1); document.getElementById('boom').style.fontSize = (n => n > 19 ? '25px' : n > 17 ? '27px' : n > 13 ? '32px' : '')(text.replace(/[*]/g, '').length); stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroStory(story); stage.hero(src); if (chip) setTimeout(() => stage.cd(chip), T(600)); }, [text, src, story, chip]);
+    const hideAll = () => S(() => ['poll', 'trioL', 'lock', 'rapid', 'sync', 'grid', 'reveal', 'demo'].forEach(x => stage.show(x, false)));
+
+    // ---------- 6 · Umfrage Spieler des Spiels ----------
+    V.potm = {
+        total: 34, theme: 'sunset',
+        hookA: HK('POV:', '*Die* *Fans* entscheiden 🗳️', 'Wer war euer *Spieler* *des* *Spiels?*'),
+        hookB: HK('Ehrlich jetzt?', 'Null *Kommentare* unterm Post? 🦗', 'Lass die Fans *abstimmen.*'),
+        short: [{ cls: 'big', text: 'Fans *stimmen* *ab* 🗳️' }, { cls: 'mid', text: 'Umfrage-Grafik in *Sekunden*' }],
+        beat: [{ cls: 'mid', text: 'So geht\'s' }, { cls: 'huge', text: '*IN* *SEKUNDEN* 👇' }],
+        prep: () => A(async () => {
+            const out = {};
+            switchTab('potm'); if ($('in-cutout-potm')) $('in-cutout-potm').checked = true;
+            setVal('in-pb-sponsor-potm', ''); updateTabDesign?.('potm');
+            applyStyle('potm', 'kraeftig');
+            window._poll = ['Stefan Fuchs', 'Thomas Kraus', 'Andreas Müller', 'Ralf Schneider'];
+            setVal('in-potm-mode', 'poll'); window._poll.forEach((n, k) => setVal(`in-potm-poll-${k + 1}`, n)); setVal('in-potm-poll-q', 'WER WAR EUER SPIELER DES SPIELS?'); updatePotm();
+            out.pollF = await window._shot('capture-potm-feed'); out.pollS = await window._shot('capture-potm');
+            setVal('in-potm-mode', 'single'); setVal('in-potm-player', 'Stefan Fuchs'); setVal('in-potm-text', '46 % der Stimmen'); updatePotm();
+            out.win = await window._shot('capture-potm-feed'); out.winS = await window._shot('capture-potm');
+            for (let k = 1; k <= 4; k++) setVal(`in-potm-poll-${k}`, 'Keiner');
+            setVal('in-potm-player', 'Thomas Kraus'); setVal('in-potm-text', '2 Tore'); updatePotm(); updateAllViews();
+            switchTab('potm'); setSec('potm', 'content'); setSplitFmt('feed');
+            document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+            return out;
+        }),
+        bg: i => i.pollF,
+        probeSel: ['#seg-in-potm-mode button[data-v="poll"]', '#in-potm-poll-1'],
+        async body(short, i, h) {
+            const { show, tap, out, prog } = h;
+            await start(short, 'Art: <em>Umfrage</em> 🗳️');
+            if (!short) { await show('#seg-in-potm-mode button[data-v="poll"]', 1.6); await tap(); }
+            await A(() => { setVal('in-potm-mode', 'poll'); updatePotm(); updateAllViews(); }); await wait(short ? 450 : 650); await prog();
+            if (!short) await out();
+            await S(() => { stage.steps(2); stage.caption('<em>4</em> Spieler antippen ⚡'); stage.count(0, 4); });
+            if (!short) { await show('#in-potm-poll-1', 1.5); await tap(); }
+            for (let k = 0; k < 4; k++) { await A(k => { setVal(`in-potm-poll-${k + 1}`, window._poll[k]); updatePotm(); }, k); await S(k => stage.count(k + 1, 4), k); if (k === 0 && !short) await out(); await wait(short ? 200 : 330); }
+            await A(() => updateAllViews()); await wait(300); await prog();
+            await S(() => { stage.steps(3); stage.caption('Story mit Platz für den <em>Sticker</em> ✅'); stage.count(null); });
+            await A(() => setSplitFmt('story')); await wait(short ? 800 : 1200); await prog();
+            await S(() => stage.stepsDone());
+            await h.share('Die Fans *entscheiden* 🗳️', i.pollS, true);
+            await S(() => { stage.flash(); stage.show('reveal', false); stage.poll('Die *Fans* stimmen ab 🗳️', 'WER WAR EUER SPIELER DES SPIELS?', [['A · Stefan Fuchs', 46], ['B · Thomas Kraus', 27], ['C · Andreas Müller', 18], ['D · Ralf Schneider', 9]]); }); await wait(550);
+            await S(() => stage.pollGo()); await wait(1500); await S(() => stage.pollWin(0)); await wait(short ? 900 : 1300); await prog();
+            await S(() => stage.show('poll', false)); await boomTo('*Player* *of* *the* *Match* 👑', i.win, false, '👑 Stefan Fuchs · <em>46 %</em>'); await wait(short ? 1500 : 2100); await prog();
+        },
+        mont: i => ({ head: 'Eine Umfrage – *4* *Grafiken* 👇', legend: ['🗳️ Umfrage', '📱 Story', '👑 Gewinner', '📱 Story'], items: [[i.pollF, '🗳️ Umfrage als Beitrag'], [i.pollS, '📱 Story mit Sticker-Platz', true], [i.win, '👑 Danach: der Gewinner'], [i.winS, '📱 Gewinner als Story', true]], more: others('potm') }),
+        shortItems: i => [[i.win, ''], [i.pollS, '', true], [i.pollF, ''], [i.winS, '', true]]
+    };
+
+    // ---------- 7 · Euer Look ----------
+    V.look = {
+        total: 33, theme: 'electric',
+        hookA: HK('POV:', 'Dein Verein. *Dein* *Look.*', 'Ein Tipp aufs Design – und alles sieht *anders* aus 🎨'),
+        hookB: HK('Ehrlich jetzt?', 'Jede Grafik sieht *anders* aus? 😬', 'Einheitlich – und trotzdem *euer* *Stil.*'),
+        short: [{ cls: 'big', text: '*6* Looks. *1* Grafik.' }, { cls: 'mid', text: 'Welcher passt zu euch? 👇' }],
+        beat: [{ cls: 'mid', text: 'Neuer Look?' }, { cls: 'huge', text: '*ANTIPPEN.* 👇' }],
+        prep: () => A(async () => {
+            const out = {};
+            switchTab('tor'); if ($('in-cutout-tor')) $('in-cutout-tor').checked = true;
+            window.liveMinute = () => 23;
+            setVal('in-tor-player', 'Thomas Kraus'); setVal('in-tor-score', '1 : 0'); setVal('in-tor-minute', '23. Min'); setVal('in-tor-kind', 'Kopfball');
+            applyLayout('tor', 'classic'); const imf = $('img-tor-player-feed'); imf.style.left = '175px'; imf.style.top = '245px'; setElScale(imf, 0.92);
+            const T = stammdaten.templates.filter(t => templateFits(t, 'feed')).map(t => t.id);
+            window._bgs = T;
+            const combos = [[T[0], 'neonnacht'], [T[1], 'zeitung'], [T[2], 'retro'], [T[3], 'trikot'], ['diagonal', 'kraeftig'], ['farbe', 'comic']];
+            for (let k = 0; k < combos.length; k++) { applyStyle('tor', combos[k][1]); selectBg('tor', 'feed', combos[k][0]); updateAllViews(); await window._wait(300); out['L' + k] = await window._shot('capture-tor-feed'); }
+            applyStyle('tor', 'neonnacht'); selectBg('tor', 'feed', T[0]); updateAllViews();
+            setSec('tor', 'design'); window._styleSub = 'styles'; window._bgSub = 'design';
+            setSec('tor', 'content'); setSplitFmt('feed');
+            document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+            return out;
+        }),
+        bg: i => i.L0,
+        probeSel: ['#editor-tor > .sec-tabs button[data-sec="design"]'],
+        async body(short, i, h) {
+            const { show, tap, out, prog } = h;
+            await start(short, 'Auf <em>Aussehen</em> tippen 🎨');
+            if (!short) { await show('#editor-tor > .sec-tabs button[data-sec="design"]', 1.5); await tap(); }
+            await A(() => { setSec('tor', 'design'); setSub?.('tor', window._styleSub); document.querySelector('.sidebar')?.scrollTo(0, 0); }); await wait(short ? 400 : 600); await prog();
+            if (!short) await out();
+            await cap(2, 'Design-Stil <em>antippen</em> ✨');
+            if (!short) { await show(`[onclick="applyStyle('tor', 'zeitung')"]`, 1.45); await tap(); }
+            await A(() => { applyStyle('tor', 'zeitung'); selectBg('tor', 'feed', window._bgs[1]); updateAllViews(); }); await S(() => stage.flash()); await wait(short ? 500 : 750);
+            if (!short) { await point(`[onclick="applyStyle('tor', 'retro')"]`); await tap(); }
+            await A(() => { applyStyle('tor', 'retro'); updateAllViews(); }); await S(() => stage.flash()); await wait(short ? 500 : 750); await prog();
+            if (!short) await out();
+            await cap(3, 'Hintergrund <em>wechseln</em> 🖼️');
+            await A(() => { setSub?.('tor', window._bgSub); document.querySelector('.sidebar')?.scrollTo(0, 0); }); await wait(300);
+            const bsel = await A(() => `#thumb-grid-tor-feed [data-bg="${window._bgs[2]}"]`);
+            if (!short) { await show(bsel, 1.45); await tap(); }
+            await A(() => { selectBg('tor', 'feed', window._bgs[2]); updateAllViews(); }); await S(() => stage.flash()); await wait(short ? 500 : 800); await prog();
+            if (!short) await out();
+            await S(() => stage.stepsDone());
+            await h.share('*Dein* *Look.* ✅', i.L2, false);
+            await S(() => stage.show('reveal', false));
+            await S(l => stage.trio('Welcher Look passt zu *euch?*', l, 'Kommentiere <span class="kw">1</span>, <span class="kw">2</span> oder <span class="kw">3</span> 👇'), [i.L0, i.L1, i.L4]); await wait(short ? 1800 : 2600); await prog();
+            await S(() => stage.show('trioL', false));
+        },
+        mont: i => ({ head: 'Noch mehr *Looks* 👇', legend: ['👕 Trikot', '💥 Comic', '💪 Kräftig', '📰 Zeitung'], items: [[i.L3, '👕 Trikot + eigener Hintergrund'], [i.L5, '💥 Comic + Farbfläche'], [i.L4, '💪 Kräftig + Diagonale'], [i.L1, '📰 Zeitung + Stadion']], more: ['🏟️ Klassisch', '✨ Modern', '💪 Kräftig', '📼 Retro', '◻️ Minimal', '⚡ Leuchten', '🌃 Neon-Nacht', '📰 Zeitung', '👕 Trikot', '💥 Comic'], moreLabel: 'Design-Stile' }),
+        shortItems: i => [[i.L2, ''], [i.L0, ''], [i.L1, ''], [i.L5, '']]
+    };
+
+    // ---------- 8 · Sponsoren ----------
+    V.sponsor = {
+        total: 30, theme: 'night',
+        hookA: HK('POV:', 'Der Sponsor fragt, wann sein *Logo* kommt 😅', 'Antwort: *auf* *jeder* *Grafik.*'),
+        hookB: HK('Ehrlich jetzt?', 'Sponsor-Logos *vergessen?* 🙈', 'Ab jetzt sind sie *überall* dabei.'),
+        short: [{ cls: 'big', text: 'Sponsoren *überall* *dabei* 🤝' }, { cls: 'mid', text: 'Danke-Post in *Sekunden*' }],
+        beat: [{ cls: 'mid', text: 'So geht\'s' }, { cls: 'huge', text: '*IN* *SEKUNDEN* 👇' }],
+        prep: () => A(async () => {
+            const out = {};
+            switchTab('sponsor'); setVal('in-spon-select', 'Burger House'); setVal('in-spon-text', 'für eure tolle Unterstützung!'); setVal('in-spon-extra', 'Hauptsponsor 2026/27'); setVal('in-spon-shape', 'circle'); updateSponsorPost(); updateAllViews();
+            out.spon = await window._shot('capture-sponsor-feed'); out.sponS = await window._shot('capture-sponsor');
+            // „Präsentiert von“ auf anderen Grafiken
+            switchTab('tor'); if ($('in-cutout-tor')) $('in-cutout-tor').checked = true; window.liveMinute = () => 23;
+            setVal('in-tor-player', 'Thomas Kraus'); setVal('in-tor-score', '1 : 0'); setVal('in-tor-minute', '23. Min'); setVal('in-tor-kind', 'Kopfball');
+            applyLayout('tor', 'classic'); const imf = $('img-tor-player-feed'); imf.style.left = '175px'; imf.style.top = '245px'; setElScale(imf, 0.92);
+            applyStyle('tor', 'kraeftig'); setVal('in-pb-sponsor-tor', 'Burger House'); updateTabDesign?.('tor'); updateAllViews();
+            out.tor = await window._shot('capture-tor-feed');
+            switchTab('potm'); setVal('in-potm-mode', 'single'); setVal('in-potm-player', 'Stefan Fuchs'); setVal('in-potm-text', '2 Tore · 1 Vorlage'); setVal('in-pb-sponsor-potm', 'Burger House'); updateTabDesign?.('potm'); updatePotm();
+            out.potm = await window._shot('capture-potm-feed');
+            switchTab('neuzugang'); setVal('in-new-mode', 'neuzugang'); onNewModeChange?.(); setVal('in-new-player', 'Bernd Weber'); setVal('in-new-from-select', 'TSV Grünwald'); updateNeuzugang();
+            out.neu = await window._shot('capture-neuzugang-feed');
+            // Ausgangslage
+            switchTab('sponsor'); setVal('in-spon-select', 'Bier'); setVal('in-spon-extra', ''); setVal('in-spon-shape', 'rounded'); updateSponsorPost(); updateAllViews();
+            setSec('sponsor', 'content'); setSplitFmt('feed');
+            document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+            return out;
+        }),
+        bg: i => i.spon,
+        probeSel: ['#in-spon-select', '#in-spon-extra', '#in-spon-shape'],
+        async body(short, i, h) {
+            const { show, tap, out, prog } = h;
+            await start(short, 'Sponsor <em>auswählen</em> 🤝');
+            if (!short) { await show('#in-spon-select'); await tap(); }
+            await A(() => { setVal('in-spon-select', 'Burger House'); updateSponsorPost(); updateAllViews(); }); await wait(short ? 500 : 700); await prog();
+            if (!short) await out();
+            await cap(2, 'Text <em>ergänzen</em> ✍️');
+            if (!short) { await show('#in-spon-extra', 1.6); await tap(); }
+            const t = 'Hauptsponsor 2026/27';
+            for (let k = 2; k <= t.length; k += 2) { await A(v => { setVal('in-spon-extra', v); updateSponsorPost(); }, t.slice(0, k)); await wait(short ? 40 : 70); }
+            await A(() => { setVal('in-spon-extra', 'Hauptsponsor 2026/27'); updateSponsorPost(); updateAllViews(); }); await wait(400); await prog();
+            if (!short) await out();
+            await cap(3, 'Logo im <em>Kreis</em> ⭕');
+            if (!short) { await show('#in-spon-shape', 1.5); await tap(); }
+            await A(() => { setVal('in-spon-shape', 'circle'); updateSponsorPost(); updateAllViews(); }); await wait(short ? 500 : 800); await prog();
+            if (!short) await out();
+            await S(() => stage.stepsDone());
+            await h.share('Danke, *Burger* *House!* 🍔', i.spon, false);
+        },
+        mont: i => ({ head: 'Sponsoren – *überall* *dabei* 👇', legend: ['⚽ Tor', '⭐ POTM', '🆕 Neuzugang', '🙏 Danke'], items: [[i.tor, '⚽ „Präsentiert von“ beim Tor'], [i.potm, '⭐ … beim Spieler des Spiels'], [i.neu, '🆕 Logo-Leiste: Neuzugang'], [i.sponS, '🙏 Danke-Post als Story', true]], more: others('sponsor') }),
+        shortItems: i => [[i.spon, ''], [i.tor, ''], [i.potm, ''], [i.neu, '']]
+    };
+
+    // ---------- 9 · Erinnerungen + Profil-Vorschau ----------
+    V.erinnerung = {
+        total: 33, theme: '',
+        hookA: HK('POV:', 'Montag, 9 Uhr: „Habt ihr das *Ergebnis* gepostet?“ 💀', 'Nie wieder *vergessen.*'),
+        hookB: HK('Ehrlich jetzt?', 'Schon wieder *vergessen* zu posten? 🙈', 'Match-Shot *erinnert* dich.'),
+        short: [{ cls: 'big', text: 'Nie wieder *vergessen* 🔔' }, { cls: 'mid', text: 'Erinnerung *+* Profil-Vorschau' }],
+        beat: [{ cls: 'mid', text: 'Der Trick:' }, { cls: 'huge', text: '*ERINNERUNGEN* 👇' }],
+        prep: () => A(async (wall) => {
+            const pad = n => String(n).padStart(2, '0'), sun = new Date(window._sun); sun.setHours(0, 0, 0, 0);
+            const own = club.name, A1 = 'FC Blauhöhe', B1 = 'TSV Grünwald';
+            const plan = [[0, '15:00', own, A1], [1, '14:00', B1, own], [11, '15:00', own, B1]];
+            setVal('season-input', plan.map(([w, time, hh, g]) => { const d = new Date(sun); d.setDate(sun.getDate() + 7 * w); return `So, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}  ${time}  ${hh} - ${g}`; }).join('\n')); await importSeason();
+            switchTab('post'); setVal('in-post-title', ''); applyNextKalenderToPost(); updateAllViews();
+            await window._placeXp('capture-post-feed', 'Andreas Müller', 3.0); await window._wait(300);
+            const out = { post: await window._shot('capture-post-feed'), crest: getClubLogoSrc() };
+            const fri = new Date(sun); fri.setDate(sun.getDate() - 2);
+            out.fri = `${['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][fri.getDay()]}, ${fri.getDate()}. ${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][fri.getMonth()]}`;
+            // Profil-Vorschau: bisher geteilte Beiträge (Video-Kopie)
+            try { localStorage.removeItem(GRID_KEY); } catch (e) {}
+            const thumb = src => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * im.height / im.width); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; im.src = src; });
+            const th = []; for (const img of wall.slice(2, 10)) th.push(await thumb(img));
+            th.reverse().forEach((img, k) => rememberFeedShot(img, 'w' + k));
+            out.gridImgs = wall.slice(2, 10);
+            // Erinnerungen: noch aus
+            localStorage.setItem(PUSH_KEY, JSON.stringify({ on: false, slots: ['ank', 'aufst', 'erg', 'woche'], days: ['so'] })); renderPushSettings();
+            // Ankündigung zurück auf alten Stand
+            setVal('in-post-venue', 'auswaerts'); setVal('in-post-opponent-select', B1); setVal('in-post-date', 'Sonntag, 08.11.'); setVal('in-post-time', '15:00 Uhr');
+            updatePostFields?.(); updateAllDates?.(); updateMatchup?.(); updateAllViews();
+            switchTab('start'); const d = $('push-body')?.closest('details'); if (d) d.open = true;
+            document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+            return out;
+        }, wall),
+        bg: i => i.post,
+        probeSel: ['#push-save-btn', 'button[onclick="applyNextKalenderToPost()"]'],
+        async body(short, i, h) {
+            const { show, tap, out, prog } = h;
+            await start(short, 'Erinnerungen <em>einschalten</em> 🔔', false);
+            if (!short) { await show('#push-save-btn', 1.45); await tap(); }
+            await A(() => { localStorage.setItem(PUSH_KEY, JSON.stringify({ on: true, slots: ['ank', 'aufst', 'erg', 'woche'], days: ['so'] })); renderPushSettings(); toast('🔔 Erinnerungen eingeschaltet'); }); await wait(short ? 700 : 1100); await prog();
+            if (!short) await out();
+            // Freitag, 18 Uhr: Mitteilung
+            await S(d => { stage.fingerOff(); stage.steps(2); stage.caption('Freitag, 18 Uhr: <em>Erinnerung</em> 📲'); stage.flash(); stage.show('demo', false); stage.lock(d, '18:00'); }, i.fri); await wait(600);
+            await S(() => stage.notify('📣 Spieltag am Wochenende?', 'Jetzt die Ankündigung erstellen – SC Lilaheim gegen FC Blauhöhe.')); await wait(1300); await prog();
+            await S(() => stage.fingerAt(stage.lockPos())); await wait(450); await tap();
+            await S(() => stage.lockOpen()); await wait(380);
+            await A(() => { switchTab('post'); setSec('post', 'content'); setSplitFmt('feed'); document.querySelector('.sidebar')?.scrollTo(0, 0); });
+            await S(sh => { stage.flash(); stage.show('lock', false); stage.fingerOff(); stage.show('demo'); stage.anim('cam', 'zin'); if (!sh) stage.timer(true); stage.caption('Nächsten Termin <em>übernehmen</em>'); }, short); await wait(500);
+            if (!short) { await show('button[onclick="applyNextKalenderToPost()"]', 1.5); await tap(); }
+            await A(() => { applyNextKalenderToPost(); updateAllViews(); }); await wait(short ? 600 : 900); await prog();
+            if (!short) await out();
+            await cap(3, 'Teilen → <em>Profil-Vorschau</em> 🧩');
+            await S(() => stage.fingerTo('#split-actions .sa-share')); await wait(500); await tap();
+            await A(() => openShareSheet()); await wait(600);
+            if (!short) { await point('#share-card .share-grid-btn'); await tap(); }
+            await A(() => openGridPreview()); await wait(400);
+            await S(() => { stage.fingerOff(); stage.zoomTo('#share-card .ig-grid', 1.25); }); await wait(short ? 1100 : 1700); await prog();
+            await S(sh => { if (!sh) stage.timer(false); stage.zoomTo(null); stage.stepsDone(); }, short); await wait(400);
+            await S(() => { stage.caption(''); const c = document.getElementById('cam'); c.style.transformOrigin = '180px 400px'; c.classList.remove('zin'); stage.dive(true); }); await wait(380);
+            await A(() => closeShareSheet());
+            await S(([i, imgs]) => { stage.flash(); stage.steps(0); stage.show('demo', false); stage.grid('Alles aus *einem* *Guss* ✅', i.crest, 'sc_lilaheim', [i.post, ...imgs]); }, [{ crest: i.crest, post: i.post }, i.gridImgs]); await wait(short ? 1900 : 2600); await prog();
+            await S(() => stage.show('grid', false)); await boomTo('Nie wieder *vergessen* 🔔', i.post, false, '🔔 Erinnerung → <em>Post</em> → fertig'); await wait(short ? 1400 : 2000); await prog();
+        },
+        mont: i => ({ head: 'Erinnerung für *jeden* *Post* 👇', legend: ['📣 Fr 18 Uhr', '📋 11 Uhr', '🏆 18 Uhr', '📊 Mo 18 Uhr'], items: [[i.post, '📣 Freitag 18 Uhr: Ankündigung'], [wall[1], '📋 Spieltag 11 Uhr: Aufstellung', true], [wall[13], '🏆 Spieltag 18 Uhr: Ergebnis'], [wall[10], '📊 Montag 18 Uhr: Wochenende']], more: others(), moreLabel: 'Vorlagen in der App' }),
+        shortItems: i => [[i.post, ''], [wall[13], ''], [wall[10], ''], [wall[1], '', true]]
+    };
+
+    // ---------- 10 · Neuzugang / Spielervorstellung ----------
+    V.neuzugang = {
+        total: 33, theme: 'electric',
+        hookA: HK('POV:', 'Transfer-*Bombe* im Amateurfußball 💣', '*HERE* *WE* *GO!* – und der Post ist schon raus.'),
+        hookB: HK('Ehrlich jetzt?', 'Neue Spieler *nie* vorgestellt? 🤷', 'Stell sie vor – *wie* *die* *Profis.*'),
+        short: [{ cls: 'big', text: '*HERE* *WE* *GO!* 🆕' }, { cls: 'mid', text: 'Neuzugang-Grafik in *Sekunden*' }],
+        beat: [{ cls: 'mid', text: 'So geht\'s' }, { cls: 'huge', text: '*IN* *SEKUNDEN* 👇' }],
+        prep: () => A(async () => {
+            const out = {};
+            switchTab('neuzugang'); if ($('in-cutout-neuzugang')) $('in-cutout-neuzugang').checked = true;
+            applyStyle('neuzugang', 'neonnacht');
+            setVal('in-new-mode', 'neuzugang'); onNewModeChange?.(); setVal('in-new-title', 'NEUZUGANG'); setVal('in-new-player', 'Bernd Weber'); setVal('in-new-from-select', 'TSV Grünwald'); setVal('in-new-from-text', '');
+            $('in-new-show-number').checked = true; updateNumberInputs?.(); updateNeuzugang(); updateAllViews();
+            out.neu = await window._shot('capture-neuzugang-feed'); out.neuS = await window._shot('capture-neuzugang');
+            setVal('in-new-mode', 'vorstellung'); onNewModeChange?.(); setVal('in-new-title', 'UNSER TEAM'); setVal('in-new-text', 'Lerne unser Team kennen!');
+            window._vor = window._vorNames;
+            out.vor = [];
+            for (const n of window._vor) { setVal('in-new-player', n); updateNeuzugang(); out.vor.push(await window._shot('capture-neuzugang-feed')); }
+            // Ausgangslage
+            setVal('in-new-mode', 'neuzugang'); onNewModeChange?.(); setVal('in-new-title', 'NEUZUGANG'); setVal('in-new-text', 'Herzlich willkommen im Team!');
+            setVal('in-new-player', 'Keiner'); setVal('in-new-from-select', ''); $('in-new-show-number').checked = false; updateNumberInputs?.(); updateNeuzugang(); updateAllViews();
+            setSec('neuzugang', 'content'); setSplitFmt('feed');
+            document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+            return out;
+        }),
+        bg: i => i.neu,
+        probeSel: ['#in-new-player', '#in-new-from-select', '#in-new-show-number', 'button[onclick="openBulkDialog()"]'],
+        async body(short, i, h) {
+            const { show, tap, out, prog } = h;
+            await start(short, 'Spieler <em>antippen</em> 🆕');
+            if (!short) { await show('#in-new-player'); await tap(); }
+            await A(() => { setVal('in-new-player', 'Bernd Weber'); updateNeuzugang(); updateAllViews(); }); await wait(short ? 500 : 700); await prog();
+            if (!short) await out();
+            await cap(2, 'Kommt von: <em>Wappen</em> automatisch');
+            if (!short) { await show('#in-new-from-select', 1.5); await tap(); }
+            await A(() => { setVal('in-new-from-select', 'TSV Grünwald'); updateNeuzugang(); updateAllViews(); }); await wait(short ? 500 : 700); await prog();
+            if (!short) await out();
+            await cap(3, 'Nummer & Position: <em>aus</em> <em>den</em> <em>Daten</em> ✅');
+            if (!short) { await show('#in-new-show-number', 1.5); await tap(); }
+            await A(() => { $('in-new-show-number').checked = true; updateNumberInputs?.(); updateNeuzugang(); updateAllViews(); }); await wait(short ? 500 : 800); await prog();
+            if (!short) await out();
+            await S(() => { stage.stepsDone(); stage.caption('Ganzer Kader? <em>Auf</em> <em>einmal</em> 👥'); });
+            if (!short) { await show('button[onclick="openBulkDialog()"]', 1.5); await tap(); await A(() => openBulkDialog()); await out(); await wait(1300); await A(() => closeBulkDialog()); await wait(250); }
+            else { await wait(700); }
+            await h.share('*HERE* *WE* *GO!* ✍️', i.neu, false);
+            await S(() => stage.stamp('OFFICIAL ✅')); await wait(short ? 900 : 1300);
+            await S(v => { stage.stampOff(); stage.flash(); stage.show('reveal', false); stage.rapid(v, 430); }, i.vor.map((s, k) => [s, '👋 ' + ['Ralf Schneider', 'Klaus Huber', 'Dieter Schmid', 'Wolfgang Schuster', 'Thomas Kraus'][k]])); await wait(430 * i.vor.length + 300); await prog();
+            await S(() => stage.show('rapid', false));
+        },
+        mont: i => ({ head: 'Neuzugang – *4* *Grafiken* 👇', legend: ['🆕 Neuzugang', '📱 Story', '👋 Vorstellung', '👋 Vorstellung'], items: [[i.neu, '🆕 Neuzugang mit „Kommt von“'], [i.neuS, '📱 … und als Story', true], [i.vor[0], '👋 Spielervorstellung'], [i.vor[1], '👋 Für jeden im Kader']], more: others('neuzugang') }),
+        shortItems: i => [[i.neu, ''], [i.neuS, '', true], [i.vor[0], ''], [i.vor[1], '']]
+    };
+
+    // ---------- 11 · Vereins-Sync / 3 Mannschaften ----------
+    V.sync = {
+        total: 31, theme: 'night',
+        hookA: HK('POV:', 'Jeder Trainer hat *andere* Spielerfotos 😵', 'Ab jetzt: *ein* *Stand* für alle.'),
+        hookB: HK('Ehrlich jetzt?', 'Fotos per *WhatsApp* hin und her? 📲', 'Der ganze Verein – *eine* *App.*'),
+        short: [{ cls: 'big', text: 'Ganzer Verein. *Eine* *App.*' }, { cls: 'mid', text: '3 Mannschaften – *ein* *Stand*' }],
+        beat: [{ cls: 'mid', text: 'So geht\'s' }, { cls: 'huge', text: '*VEREINS-SYNC* 👇' }],
+        prep: () => A(async () => {
+            const out = {}, wait = window._wait;
+            const small = src => new Promise(res => { if (!src) return res(''); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 72; const x = c.getContext('2d'); const s = Math.max(72 / im.width, 72 / im.height); x.drawImage(im, (72 - im.width * s) / 2, 0, im.width * s, im.height * s); res(c.toDataURL('image/jpeg', .85)); }; im.onerror = () => res(''); im.src = src; });
+            out.players = [];
+            for (const n of ['Stefan Fuchs', 'Thomas Kraus', 'Andreas Müller', 'Ralf Schneider', 'Bernd Weber', 'Klaus Huber']) { const p = stammdaten.players.find(x => x.name === n); out.players.push([n, await small(p?.cutImg || p?.img)]); }
+            out.crest = getClubLogoSrc();
+            prefs.versionNames = { v1: '1. Herren', v2: '2. Herren', v3: 'A-Jugend' }; await savePrefs?.(); updateTeamChip?.();
+            switchTab('post'); await window._placeXp('capture-post-feed', 'Andreas Müller', 3.0); updateAllViews(); await wait(300);
+            out.t1 = await window._shot('capture-post-feed');
+            const T = [['v2', 'TSV Grünwald', 'auswaerts', 'Sonntag, ' + val('in-post-date').replace(/^[^,]*, /, ''), '12:30 Uhr', 'Ralf Schneider'], ['v3', 'FC Blauhöhe', 'auswaerts', 'Samstag, ' + (d => { const x = new Date(window._sun); x.setDate(x.getDate() - 1); return `${String(x.getDate()).padStart(2, '0')}.${String(x.getMonth() + 1).padStart(2, '0')}.`; })(), '11:00 Uhr', 'Klaus Huber']];
+            for (const [v, opp, venue, date, time, pl] of T) {
+                await switchVersion(v); await wait(600); switchTab('post');
+                setVal('in-post-venue', venue); setVal('in-post-opponent-select', opp); setVal('in-post-date', date); setVal('in-post-time', time); setVal('in-post-title', '');
+                updatePostFields?.(); updateAllDates?.(); updateMatchup?.(); updateAllViews();
+                await window._placeXp('capture-post-feed', pl, 3.0); await wait(300);
+                out[v === 'v2' ? 't2' : 't3'] = await window._shot('capture-post-feed'); scheduleSave?.(); await wait(400);
+            }
+            await switchVersion('v1'); await wait(600); switchTab('post'); setSec('post', 'content'); setSplitFmt('feed'); updateTeamChip?.();
+            document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0);
+            return out;
+        }),
+        bg: i => i.t1,
+        probeSel: ['#team-chip'],
+        async body(short, i, h) {
+            const { show, tap, out, prog } = h;
+            await S(([p, c]) => { stage.show('beat', false); stage.show('hook', false); stage.sync('', p, c); stage.steps(1); stage.caption('Einer pflegt <em>Spieler</em> & <em>Fotos</em>'); stage.syncLab('📤 Hochladen', null); }, [i.players, i.crest]); await wait(short ? 1100 : 1600); await prog();
+            await S(() => { stage.steps(2); stage.caption('<em>Verschlüsselt</em> geteilt 🔒'); stage.syncGo(); }); await wait(short ? 1500 : 2000); await prog();
+            await S(() => { stage.steps(3); stage.caption('Alle haben <em>alles</em> ✅'); stage.syncLab('✅ Aktuell', '📥 Geholt – fertig'); }); await wait(short ? 1100 : 1600); await prog();
+            await S(() => { stage.flash(); stage.show('sync', false); stage.show('demo'); stage.anim('cam', 'zin'); stage.stepsDone(); stage.caption('3 Mannschaften – <em>ein</em> <em>Tipp</em> ⚡'); }); await wait(600);
+            for (const [k, v] of [[1, 'v2'], [2, 'v3']]) {
+                if (!short) { await show('#team-chip', 1.6); await tap(); }
+                await A(() => toggleTeamMenu()); await wait(short ? 350 : 900);   // Menü fertig aufklappen lassen, dann zielen
+                if (!short) { await point(`#team-menu button:nth-of-type(${k + 1})`); await tap(); }
+                await A(v => pickTeam(v), v); await wait(short ? 700 : 1000);
+                if (!short) await out();
+                await prog();
+            }
+            await A(() => pickTeam('v1')); await wait(300);
+            await S(() => { stage.caption(''); const c = document.getElementById('cam'); c.style.transformOrigin = '180px 400px'; c.classList.remove('zin'); stage.dive(true); }); await wait(380);
+            await S(l => { stage.flash(); stage.steps(0); stage.show('demo', false); stage.trio('Jede Mannschaft – *eigene* *Posts*', l, '1. Herren · 2. Herren · A-Jugend'); }, [i.t1, i.t2, i.t3]); await wait(short ? 1900 : 2600); await prog();
+            await S(() => stage.show('trioL', false));
+        },
+        mont: i => ({ head: 'Ein Verein – *3* *Mannschaften* 👇', legend: ['1. Herren', '2. Herren', 'A-Jugend'], items: [[i.t1, '⚽ 1. Herren: Heimspiel'], [i.t2, '⚽ 2. Herren: Auswärts'], [i.t3, '⚽ A-Jugend: Samstag']], more: others() }),
+        shortItems: i => [[i.t1, ''], [i.t2, ''], [i.t3, ''], [wall[13], '']]
+    };
+
+    // ---------- 12 · Übersicht ----------
+    const WALL_LABELS = ['📣 Ankündigung', '📋 Aufstellung', '⚽ Tor', '👥 Kader', '⭐ Spieler des Spiels', '📐 Eckball-Taktik', '📅 Spielplan', '🎂 Geburtstag', '🆕 Neuzugang', '🤝 Sponsor', '📊 Wochenende', '📸 Teamfoto', '✏️ Freie Vorlage', '🏁 Ergebnis'];
+    V.uebersicht = {
+        total: 24, theme: 'sunset',
+        hookA: HK('POV:', '*14* Vorlagen. *1* App.', 'Alles für deinen Verein – *hier* *im* *Überblick* 👇'),
+        hookB: HK('Ehrlich jetzt?', 'Noch *5* Apps für eure Grafiken? 🤯', 'Eine *reicht.*'),
+        short: [{ cls: 'big', text: '*14* Vorlagen. *1* App.' }, { cls: 'mid', text: 'Alles für deinen Verein ⚽' }],
+        beat: [{ cls: 'mid', text: 'Das alles' }, { cls: 'huge', text: '*KANN* *MATCH-SHOT* 👇' }],
+        prep: () => A(() => { switchTab('post'); setSec('post', 'content'); setSplitFmt('feed'); document.querySelector('.sidebar')?.scrollTo(0, 0); window.scrollTo(0, 0); return {}; }),
+        bg: () => wall[0],
+        probeSel: ['.tab-btn[data-tab="tor"]'],
+        async body(short, i, h) {
+            const { tap, prog } = h;
+            await S(() => { stage.show('beat', false); stage.show('hook', false); stage.show('demo'); stage.anim('cam', 'zin'); stage.caption('Alles in <em>einer</em> App 📱'); }); await wait(500);
+            for (const t of ['tor', 'ergebnis', 'potm']) {
+                const sel = `.tab-btn[data-tab="${t}"]`;
+                await A(sel => document.querySelector(sel)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }), sel); await S(() => window.scrollTo(0, 0));
+                await point(sel); await tap(); await A(t => { switchTab(t); updateAllViews(); }, t); await wait(short ? 450 : 650);
+            }
+            await prog();
+            await S(() => { stage.fingerOff(); stage.caption(''); const c = document.getElementById('cam'); c.style.transformOrigin = '180px 400px'; c.classList.remove('zin'); stage.dive(true); }); await wait(380);
+            const items = wall.map((s, k) => [s, WALL_LABELS[k] || '', k === 1]);
+            const ms = short ? 300 : 420;
+            await S(([it, ms]) => { stage.flash(); stage.show('demo', false); stage.rapid(it, ms); }, [items, ms]); await wait(ms * items.length + 250); await prog();
+            await S(() => { stage.show('rapid', false); });
+        },
+        mont: () => null,
+        shortItems: () => [[wall[0], ''], [wall[2], ''], [wall[13], ''], [wall[4], '']]
+    };
+
     const cfg = V[VID]; if (!cfg) { console.log('Unbekanntes Video:', VID); process.exit(1); }
+    await S(t => stage.theme(t), cfg.theme || '');
+    if (VID === 'neuzugang') await A(n => { window._vorNames = n; }, ['Ralf Schneider', 'Klaus Huber', 'Dieter Schmid', 'Wolfgang Schuster', 'Thomas Kraus']);
     const info = await cfg.prep();
     console.log('Vorbereitung', VID, JSON.stringify(Object.fromEntries(Object.entries(info).map(([k, v]) => [k, typeof v === 'string' ? (v.length > 80 ? v.slice(0, 22) + '…' + v.length : v) : v]))));
     if (PROBE) {
@@ -405,7 +774,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
     const FD = path.join(os.tmpdir(), 'ms-reel-frames-' + path.basename(OUT, '.mp4')); fs.rmSync(FD, { recursive: true, force: true }); fs.mkdirSync(FD, { recursive: true });
     cdp.on('Page.screencastFrame', async f => { const name = path.join(FD, `f${String(frames.length).padStart(5, '0')}.jpg`); frames.push({ t: f.metadata.timestamp, name }); fs.writeFileSync(name, Buffer.from(f.data, 'base64')); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
     await S(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;background:#fff;animation:pulse .5s linear infinite'; document.body.append(d); });
-    SLOW = 16; await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW }); await S(ts => { window.TS = ts; }, 1 / SLOW);
+    SLOW = process.argv.includes('--fast') ? 3 : 16; await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW }); await S(ts => { window.TS = ts; }, 1 / SLOW);
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
     const TOTAL = PART === 'short' ? 14 : cfg.total;
     const t0 = Date.now(), prog = () => S(([p]) => stage.progress(p, 300), [Math.min(1, P0 / TOTAL + (Date.now() - t0) / 1000 / SLOW / TOTAL)]);
@@ -426,7 +795,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
         const secs = await S(() => document.getElementById('timer').textContent.replace(/[^\d,]/g, ''));
         await S(sh => { if (!sh) stage.timer(false); stage.fingerOff(); }, short); await wait(500); await prog();
         await S(() => { stage.caption(''); const c = document.getElementById('cam'); c.style.transformOrigin = '180px 400px'; c.classList.remove('zin'); stage.dive(true); }); await wait(380);
-        await S(([src, secs, short, boom, story]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: boom }], 0, .1); document.getElementById('boom').style.fontSize = (n => n > 17 ? '27px' : n > 13 ? '32px' : '')(boom.replace(/[*]/g, '').length); stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroStory(story); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); setTimeout(() => stage.cd(short ? '✅ Beitrag <em>+</em> Story fertig' : `⏱ in <em>${secs} Sek.</em> gepostet`), T(700)); }, [src, secs, short, boom, story]);
+        await S(([src, secs, short, boom, story]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: boom }], 0, .1); document.getElementById('boom').style.fontSize = (n => n > 19 ? '25px' : n > 17 ? '27px' : n > 13 ? '32px' : '')(boom.replace(/[*]/g, '').length); stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroStory(story); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); setTimeout(() => stage.cd(short ? '✅ Beitrag <em>+</em> Story fertig' : `⏱ in <em>${secs} Sek.</em> gepostet`), T(700)); }, [src, secs, short, boom, story]);
         await A(() => closeShareSheet());
         await wait(450); await S(() => stage.shake('boom')); await wait(short ? 1500 : 2100); await prog();
         return secs;
@@ -452,16 +821,19 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
         if (montage) {
             const m = cfg.mont(info);
             await S(() => stage.wipe()); await wait(420);
+            await S(() => ['poll', 'trioL', 'lock', 'rapid', 'sync', 'grid'].forEach(x => stage.show(x, false)));
+            if (!m) { await S(() => { stage.flash(); stage.ring(); stage.show('reveal', false); stage.show('wallL'); document.getElementById('wall').classList.add('on'); stage.show('cta'); stage.progress(1, 3000); }); await wait(3400); await S(() => stage.white('in')); await wait(320); return; }
             await S(m => { stage.legend(m.legend.slice(0, m.items.length)); stage.legendOn(0); }, m);
             await S(m => { stage.show('reveal', false); stage.show('montage'); stage.lines('mhead', [{ cls: '', text: m.head }], 0, .1); document.getElementById('mhead').style.fontSize = '25px'; stage.words('mhead'); stage.carousel(m.items); }, m);
             await wait(900); await prog();
             for (let k = 1; k < m.items.length; k++) { await S(k => { stage.carGo(k); stage.legendOn(k); }, k); await wait(800); await prog(); }
             await wait(250);
             await S(nn => { stage.carBoom(nn); stage.show('wallL'); document.getElementById('wall').classList.add('on'); }, m.items.length - 1); await wait(300);
-            await S(names => { stage.flash(); stage.show('montage', false); stage.more(names.length, names); }, m.more);
+            await S(([names, lab]) => { stage.flash(); stage.show('montage', false); stage.moreLabel(lab || 'weitere Vorlagen'); stage.more(names.length, names); }, [m.more, m.moreLabel]);
             await wait(2300); await prog();
             await S(() => { stage.flash(); stage.ring(); stage.show('more', false); stage.show('cta'); stage.progress(1, 3000); }); await wait(3400);
         } else {
+            await S(() => ['poll', 'trioL', 'lock', 'rapid', 'sync', 'grid'].forEach(x => stage.show(x, false)));
             await S(it => { stage.carousel(it); stage.show('wallL'); document.getElementById('wall').classList.add('on'); }, cfg.shortItems(info));
             await S(() => { stage.flash(); stage.ring(); stage.show('reveal', false); stage.show('cta'); stage.progress(1, 2600); }); await wait(2900);
         }

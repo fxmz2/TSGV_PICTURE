@@ -163,6 +163,8 @@ Danach: Wiederholung der Gewinner (die 2–3 besten Videos mit neuem Hook) + Eck
 6. **Jede Grafik individuell gestalten – alle Funktionen nutzen:** passendes Layout (Spieler, Plakat, Geteilt, Anzeigetafel, Riesen-Ergebnis …), Design-Stile und ✨ Extras (Leuchten, Duoton, Sticker, Muster, schräge Kästen, Neon-Ränder, Riesen-Text), Schriften und Schrift-Effekte, Wappen-Form, „Präsentiert von“ mit Sponsor, Spielerfotos freigestellt in wechselnden Ausschnitten (Oberkörper, ganzer Spieler, 2–3 Spieler zusammen).
 7. **Logischer Aufbau:** Hook (Alltags-Situation) → Versprechen → Schritte in der echten Reihenfolge der App → fertiges Ergebnis groß → Bonus (verwandte Möglichkeiten) → Call to Action.
 8. **Roter Faden:** Alle Videos erzählen denselben Spieltag – SC Lilaheim gegen FC Blauhöhe am Sonntag (Ankündigung → Aufstellung → Tor → Ergebnis → Spieler des Spiels).
+10. **Keine internen Daten im Bild:** Bereich „Vereins-Sync“ (Sync-Kennung) und die Fußzeile werden bei jeder Aufnahme ausgeblendet; Code und Passwort nie zeigen.
+11. **Jedes Video ein neuer Look:** Bühnen-Themes (Navy, Sonnenuntergang, Elektroblau, Nacht-Raster) und je Video andere Design-Stile/Hintergründe der App.
 9. **Nichts überdeckt etwas (Feedback Felix, 10.12.):** Texte im Video liegen nie über der App – die App läuft in einem eigenen Bereich unter den Texten, beim Zoomen wird der angetippte Knopf in die Mitte dieses Bereichs geschoben (`stage9.html`). In den Grafiken verdeckt kein Spieler einen Namen, keine Liste ein Wappen. Jede Grafik vorher mit `marketing/video/lab9.js` prüfen (Probeaufnahme: `./r9.sh <video> --probe`).
 
 ## Drehbücher je Video (Vorschläge)
@@ -293,10 +295,10 @@ Story = 15-s-Fassung + interaktiver Sticker. Karussell = 5 Bilder 4:5.
 - [x] Tutorial „So einfach geht Match-Shot“ (86 s) – `marketing/video/record8.js`
 - [x] Comic-Version (Leon & Max) für Videos 1–5 – `marketing/video/record10.js`, `run10.sh` (Comic-Intro + Hauptteil aus record9)
 - [x] 5 · Wochenende (3 Versionen, `record9.js wochenende`)
-- [ ] 6 · Umfrage Spieler des Spiels
-- [ ] 7 · Euer Look
-- [ ] 8 · Sponsoren
-- [ ] 9 · Erinnerungen + Profil-Vorschau
-- [ ] 10 · Neuzugang
-- [ ] 11 · Vereins-Sync / 3 Mannschaften
-- [ ] 12 · Übersicht
+- [x] 6 · Umfrage Spieler des Spiels (3 Versionen, Look: Sonnenuntergang)
+- [x] 7 · Euer Look (3 Versionen, Look: Elektroblau)
+- [x] 8 · Sponsoren (3 Versionen, Look: Nacht-Raster)
+- [x] 9 · Erinnerungen + Profil-Vorschau (3 Versionen)
+- [x] 10 · Neuzugang (3 Versionen, Look: Elektroblau)
+- [x] 11 · Vereins-Sync / 3 Mannschaften (3 Versionen, Look: Nacht-Raster)
+- [x] 12 · Übersicht (3 Versionen, Look: Sonnenuntergang) – `record9.js`, `run12.sh`
