@@ -64,6 +64,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
         beat: [{ cls: 'mid', text: 'So geht\'s' }, { cls: 'huge', text: '*LIVE* *VOM* *PLATZ* 👇' }],
         prep: () => A(async () => {
             const pad = n => String(n).padStart(2, '0'), now = new Date(), out = {};
+            window.liveMinute = () => 23;   // Aufnahme läuft in Zeitlupe → Minute fest auf 23 (passt zur fertigen Grafik)
             const pl = stammdaten.players.filter(p => !p.group || p.group === 'Spieler').map(p => p.name);
             window._scorer = pl.includes('Thomas Kraus') ? 'Thomas Kraus' : pl[0];
             window._start = pl.find(n => n !== window._scorer);
@@ -105,7 +106,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
             await S(() => { stage.stepsDone(); stage.caption('Beitrag <em>UND</em> Story 🔥'); });
             await A(() => setSplitFmt('story')); await wait(short ? 700 : 950); await prog();
             await A(() => setSplitFmt('feed')); await wait(150);
-            return h.share('⚽ *1:0* – online ✅', i.main, false);
+            return h.share('*1:0* – online ✅', i.main, false);
         },
         mont: i => ({ head: 'Ein Tor – *4* *Looks* 👇', legend: ['📰 Zeitung', '💪 Kräftig', '✨ Modern', '📱 Story'], items: [[i.zeitung, '📰 Design-Stil Zeitung'], [i.kraeftig, '💪 Design-Stil Kräftig'], [i.modern, '✨ Design-Stil Modern'], [i.mainS, '📱 Auch als Story', true]], more: others('tor') }),
         shortItems: i => [[i.main, ''], [i.mainS, '', true], [i.zeitung, ''], [i.kraeftig, '']]
@@ -185,7 +186,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
             const secs = await S(() => document.getElementById('timer').textContent.replace(/[^\d,]/g, ''));
             await S(sh => { if (!sh) stage.timer(false); stage.fingerOff(); }, short); await wait(450); await prog();
             await S(() => { stage.caption(''); const c = document.getElementById('cam'); c.style.transformOrigin = '180px 400px'; c.classList.remove('zin'); stage.dive(true); }); await wait(380);
-            await S(([url, short, secs]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: 'Startelf – *als* *Reel* 🎬' }], 0, .1); document.getElementById('boom').style.fontSize = '36px'; stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroVideo(url); setTimeout(() => stage.cd(short ? '✅ Bild <em>+</em> Reel fertig' : `⏱ in <em>${secs} Sek.</em> erstellt`), T(900)); setTimeout(() => stage.confetti(), T(3000)); }, [i.reel, short, secs]);
+            await S(([url, short, secs]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: 'Startelf *als* *Reel* 🎬' }], 0, .1); document.getElementById('boom').style.fontSize = '30px'; stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroVideo(url); setTimeout(() => stage.cd(short ? '✅ Bild <em>+</em> Reel fertig' : `⏱ in <em>${secs} Sek.</em> erstellt`), T(900)); setTimeout(() => stage.confetti(), T(3000)); }, [i.reel, short, secs]);
             await A(() => closeShareSheet());
             await wait(450); await S(() => stage.shake('boom')); await wait(short ? 3000 : 3500); await prog();
         },
@@ -270,7 +271,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
             await S(([src, n]) => { stage.flash(); stage.ring(); stage.show('vs', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: 'Post *steht.* ✅' }], 0, .1); stage.words('boom'); stage.anim('boom', 'glitch'); stage.hero(src); setTimeout(() => stage.cd(`⏳ Noch <em>${n} ${n === 1 ? 'Tag' : 'Tage'}</em> bis Anpfiff`), T(650)); }, [i.post, i.days]);
             await wait(450); await S(() => stage.shake('boom')); await wait(short ? 1600 : 2200); await prog();
         },
-        mont: i => ({ head: 'Ein Spielplan – *4* *Grafiken* 👇', legend: ['📣 Spiel', '📅 Spielplan', '⏳ Countdown', '📊 Alle Teams'], items: [[i.post, '📣 Ankündigung fürs Spiel'], [i.kal, '📅 Die nächsten Spiele'], [i.cd, '⏳ Countdown bis Anpfiff'], [i.wk, '📊 Alle Mannschaften am Wochenende']], more: others('post', 'kalender', 'wochenende') }),
+        mont: i => ({ head: 'Ein Spielplan – *4* *Grafiken* 👇', legend: ['📣 Spiel', '📅 Spielplan', '⏳ Countdown', '📊 Alle Teams'], items: [[i.post, '📣 Ankündigung fürs Spiel'], [i.kal, '📅 Die nächsten Spiele'], [i.cd, '⏳ Countdown bis Anpfiff'], [i.wk, '📊 Alle Mannschaften']], more: others('post', 'kalender', 'wochenende') }),
         shortItems: i => [[i.post, ''], [i.kal, ''], [i.cd, ''], [i.wk, '']]
     };
 
@@ -312,7 +313,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
             await A(() => { setErgMode('ergebnis'); setVal('in-ergebnis-title', 'ENDERGEBNIS'); updateErgebnis(); updateAllViews(); }); await wait(short ? 500 : 650); await prog();
             if (!short) await out();
             await S(() => { stage.steps(2); stage.caption('Spielstand: <em>3:1</em>'); });
-            if (!short) { await show('#in-ergebnis-score', 1.7); await tap(); }
+            if (!short) { await show('#in-ergebnis-score + .score-pick', 1.7); await tap(); }
             await typeScore('3 : 1'); await A(() => { setVal('in-ergebnis-text', 'Heimsieg!'); updateErgebnis(); }); await wait(short ? 350 : 500); await prog();
             if (!short) await out();
             await S(() => { stage.steps(3); stage.caption('Torschützen <em>ergänzen</em> ⚽'); });
@@ -373,7 +374,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
             await A(() => { setWkMode('ergebnis'); setVal('in-wk-sub', 'VOM WOCHENENDE'); updateWochenende(); updateAllViews(); }); await wait(short ? 450 : 650); await prog();
             if (!short) await out();
             await S(() => { stage.steps(3); stage.caption('Ergebnisse <em>eintragen</em> ⚽'); });
-            if (!short) { await show('#wk-score-1', 1.6); await tap(); }
+            if (!short) { await show('#wk-score-1 + .score-pick', 1.6); await tap(); }
             for (let k = 1; k <= 3; k++) { await A(k => { setVal(`wk-score-${k}`, window._wk[k - 1].score); updateWochenende(); }, k); await wait(short ? 260 : 380); }
             if (!short) await out();
             await A(() => updateAllViews()); await S(() => { stage.stepsDone(); stage.caption('Sieg, Remis, Niederlage: <em>farbig</em> 🟢⚪🔴'); }); await wait(short ? 900 : 1300); await prog();
@@ -425,7 +426,7 @@ const others = (...ex) => Object.entries(ALL).filter(([k]) => !ex.includes(k)).m
         const secs = await S(() => document.getElementById('timer').textContent.replace(/[^\d,]/g, ''));
         await S(sh => { if (!sh) stage.timer(false); stage.fingerOff(); }, short); await wait(500); await prog();
         await S(() => { stage.caption(''); const c = document.getElementById('cam'); c.style.transformOrigin = '180px 400px'; c.classList.remove('zin'); stage.dive(true); }); await wait(380);
-        await S(([src, secs, short, boom, story]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: boom }], 0, .1); stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroStory(story); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); setTimeout(() => stage.cd(short ? '✅ Beitrag <em>+</em> Story fertig' : `⏱ in <em>${secs} Sek.</em> gepostet`), T(700)); }, [src, secs, short, boom, story]);
+        await S(([src, secs, short, boom, story]) => { stage.flash(); stage.ring(); stage.steps(0); stage.show('demo', false); stage.show('reveal'); stage.lines('boom', [{ cls: '', text: boom }], 0, .1); document.getElementById('boom').style.fontSize = (n => n > 17 ? '27px' : n > 13 ? '32px' : '')(boom.replace(/[*]/g, '').length); stage.words('boom'); stage.anim('boom', 'glitch'); stage.heroStory(story); stage.hero(src); setTimeout(() => stage.confetti(), T(200)); setTimeout(() => stage.cd(short ? '✅ Beitrag <em>+</em> Story fertig' : `⏱ in <em>${secs} Sek.</em> gepostet`), T(700)); }, [src, secs, short, boom, story]);
         await A(() => closeShareSheet());
         await wait(450); await S(() => stage.shake('boom')); await wait(short ? 1500 : 2100); await prog();
         return secs;
