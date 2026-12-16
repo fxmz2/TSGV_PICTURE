@@ -6,8 +6,8 @@ zusammen ein durchgehendes Panorama (Instagram zeigt Beiträge im Raster als 3:4
 - `pin.html` + `render.js` erzeugen die Bilder (`node render.js` → `out/`).
 - Die Grafiken in `img/` kommen aus den Video-Probeläufen (`marketing/video/r9.sh <video> --probe`) und bleiben
   wegen der Spielerfotos **nicht** im Repository. Schriften: `vendor/fonts` nach `fonts/` kopieren.
-- **Reihenfolge beim Posten:** zuerst Beitrag 3 (Aktion), dann 2 (Vorlagen), zuletzt 1 (Start hier) – dann stehen sie
-  im Raster links → rechts richtig. Danach alle drei anpinnen.
+- **Reihenfolge:** zuerst Beitrag 3 (Aktion) posten, dann 2 (Vorlagen), zuletzt 1 (Start hier). Beim Anpinnen ebenso 3 → 2 → 1
+  anpinnen – der zuletzt angepinnte Beitrag steht links. Stimmt die Reihenfolge nicht: alle abpinnen und umgekehrt neu anpinnen.
 - **Nach dem 31.01.2027:** Beitrag 3 (Start-Aktion) abpinnen bzw. durch ein neues Titelbild ersetzen.
 
 ## Texte
