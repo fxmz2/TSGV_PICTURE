@@ -1,0 +1,279 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: MS; src: url('fonts/montserrat-latin-900-normal.woff2'); font-weight: 900; }
+@font-face { font-family: MS; src: url('fonts/montserrat-latin-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: KA; src: url('fonts/kanit-latin-800-italic.woff2'); font-weight: 800; font-style: italic; }
+@font-face { font-family: AN; src: url('fonts/anton-latin-400-normal.woff2'); }
+@font-face { font-family: PM; src: url('fonts/permanent-marker-latin-400-normal.woff2'); }
+@font-face { font-family: GR; src: url('fonts/graduate-latin-400-normal.woff2'); }
+:root { --navy: #0b1d3a; --navy2: #0f2a66; --blue: #1f5cf0; --lblue: #4f8bff; --or: #ff9a3c; --or2: #f07a3e; --cream: #fff6e8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #222; font-family: MS, sans-serif; color: #fff; }
+.o { color: var(--or); }
+/* ---------- gemeinsamer Hintergrund ---------- */
+.bgx { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 20% 10%, #1f5cf055 0, transparent 50%), radial-gradient(ellipse at 90% 95%, #f07a3e44 0, transparent 45%), linear-gradient(165deg, #0a1633 0%, #0b1d3a 45%, #0f2a66 100%); }
+.bgx::before { content: ""; position: absolute; inset: -40%; background: repeating-linear-gradient(125deg, transparent 0 70px, #1f5cf02a 70px 100px, transparent 100px 180px, #ffffff0a 180px 192px); }
+.bgx::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#ffffff22 1.6px, transparent 2.4px); background-size: 26px 26px; -webkit-mask-image: linear-gradient(180deg, #000 0, transparent 30%, transparent 75%, #000 100%); mask-image: linear-gradient(180deg, #000 0, transparent 30%, transparent 75%, #000 100%); }
+
+/* ================= TRIPTYCHON (3 angepinnte Kacheln) ================= */
+.tri { position: relative; width: 3104px; height: 1350px; overflow: hidden; }
+.tri .mq { position: absolute; left: -100px; white-space: nowrap; font: 800 italic 250px/1 KA; color: transparent; -webkit-text-stroke: 3px #ffffff14; letter-spacing: 6px; }
+.tri .mq.m1 { top: 40px; } .tri .mq.m2 { top: 1080px; -webkit-text-stroke-color: #4f8bff22; }
+.swoosh { position: absolute; left: -200px; top: 760px; width: 3600px; height: 120px; transform: rotate(-8deg); transform-origin: 0 50%; background: linear-gradient(90deg, transparent 0, #f07a3e 12%, #ff9a3c 50%, #f07a3e 88%, transparent 100%); box-shadow: 0 0 80px #f07a3e99; opacity: .9; }
+.swoosh.s2 { top: 820px; height: 26px; background: linear-gradient(90deg, transparent, #fff 30%, #fff 70%, transparent); box-shadow: 0 0 40px #fff8; opacity: .55; }
+.ball { position: absolute; width: 150px; height: 150px; }
+.trail { position: absolute; height: 18px; border-radius: 9px; background: linear-gradient(90deg, transparent, #ffffffaa); transform-origin: 100% 50%; }
+.tile { position: absolute; top: 0; width: 1012px; height: 1350px; }
+.t1 { left: 34px; } .t2 { left: 1046px; } .t3 { left: 2058px; }
+.pill { display: inline-block; font: 900 30px MS; padding: 12px 26px; border-radius: 999px; background: var(--or); color: var(--navy); box-shadow: 0 8px 0 #0b1d3a, 0 14px 40px #0008; letter-spacing: 1px; }
+.pill.w { background: #fff; }
+/* Kachel 1 */
+.t1 .pill { position: absolute; left: 70px; top: 150px; transform: rotate(-4deg); }
+.logo { position: absolute; left: 70px; top: 300px; width: 270px; height: 270px; border-radius: 64px; box-shadow: 0 0 0 10px #fff, 0 22px 0 var(--navy), 0 40px 80px #000a; transform: rotate(-6deg); }
+.wm { position: absolute; left: 60px; top: 610px; font: 800 italic 168px/0.9 KA; letter-spacing: -2px; text-shadow: 8px 8px 0 var(--navy), 0 20px 60px #000a; }
+.wm span { display: block; }
+.claim { position: absolute; left: 70px; top: 950px; width: 860px; font: 900 52px/1.15 MS; text-shadow: 0 6px 24px #000c; }
+.claim em { font-style: normal; background: #fff; color: var(--navy); padding: 0 10px; border-radius: 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.swipe { position: absolute; bottom: 70px; font: 700 30px MS; opacity: .92; display: flex; gap: 14px; align-items: center; }
+.swipe b { font: 400 40px PM; color: var(--or); }
+.t1 .swipe { left: 70px; }
+/* Kachel 2 */
+.t2 .head { position: absolute; left: 0; right: 0; top: 110px; text-align: center; }
+.t2 .head .n { font: 400 300px/0.85 AN; color: var(--or); text-shadow: 10px 10px 0 var(--navy), 0 30px 80px #000c; }
+.t2 .head .l { font: 800 italic 92px/0.95 KA; text-shadow: 6px 6px 0 var(--navy); margin-top: -10px; }
+.t2 .head .s { margin-top: 18px; font: 900 34px MS; letter-spacing: 6px; opacity: .92; }
+.fan { position: absolute; left: 0; right: 0; top: 700px; height: 600px; }
+.card { position: absolute; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 30px 60px #000c; }
+.card img { display: block; width: 100%; }
+.t2 .swipe { left: 0; right: 0; justify-content: center; }
+.note { position: absolute; font: 400 44px PM; color: #fff; transform: rotate(-8deg); text-shadow: 0 4px 16px #000c; }
+.note::after { content: ""; position: absolute; }
+/* Kachel 3: Ticket */
+.ticket { position: absolute; left: 70px; top: 200px; width: 880px; height: 930px; transform: rotate(5deg); filter: drop-shadow(0 40px 60px #000c); }
+.tk { position: absolute; inset: 0; background: var(--cream); color: var(--navy); border-radius: 40px; overflow: hidden;
+  -webkit-mask: radial-gradient(circle 44px at 0 640px, transparent 98%, #000) , radial-gradient(circle 44px at 100% 640px, transparent 98%, #000); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tk .top { position: absolute; left: 0; right: 0; top: 0; height: 640px; background: linear-gradient(160deg, #ff9a3c, #f07a3e); padding: 50px 56px; }
+.tk .top::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(125deg, transparent 0 40px, #ffffff22 40px 54px); }
+.tk .lbl { position: relative; font: 400 34px GR; letter-spacing: 4px; color: var(--navy); }
+.tk .big { position: relative; margin-top: 26px; font: 400 150px/0.86 AN; color: #fff; text-shadow: 7px 7px 0 var(--navy); letter-spacing: 1px; }
+.tk .sub { position: relative; margin-top: 30px; width: 560px; font: 900 38px/1.25 MS; color: var(--navy); }
+.tk .sub b { background: var(--navy); color: #fff; padding: 0 12px; border-radius: 10px; }
+.tk .perf { position: absolute; left: 60px; right: 60px; top: 638px; border-top: 6px dashed #0b1d3a55; }
+.tk .bot { position: absolute; left: 0; right: 0; top: 650px; bottom: 0; padding: 40px 56px; display: flex; gap: 30px; align-items: center; }
+.tk .bot .tx { flex: 1; font: 900 31px/1.25 MS; }
+.tk .bot .tx small { display: block; font: 700 24px MS; opacity: .7; margin-top: 8px; }
+.tk .bar { width: 150px; height: 190px; background: repeating-linear-gradient(90deg, var(--navy) 0 6px, transparent 6px 10px, var(--navy) 10px 12px, transparent 12px 19px, var(--navy) 19px 27px, transparent 27px 31px); border-radius: 6px; }
+.stamp { position: absolute; right: 28px; top: 390px; width: 210px; height: 210px; border-radius: 50%; border: 8px solid var(--navy); color: var(--navy); display: grid; place-items: center; text-align: center; font: 900 30px/1.05 MS; transform: rotate(-14deg); background: #fff6e8dd; }
+.stamp span { font: 400 64px/1 AN; display: block; }
+.t3 .swipe { left: 70px; bottom: 60px; }
+
+/* ================= KARUSSELL-SEITEN ================= */
+.s { position: relative; width: 1080px; height: 1350px; overflow: hidden; }
+.s .no { position: absolute; right: 60px; top: 56px; font: 900 28px MS; opacity: .7; letter-spacing: 2px; }
+.s .kick { position: absolute; left: 70px; top: 60px; font: 900 28px MS; letter-spacing: 3px; color: var(--or); }
+.s h2 { position: absolute; left: 70px; right: 70px; top: 120px; font: 800 italic 104px/0.95 KA; text-shadow: 6px 6px 0 var(--navy), 0 20px 50px #000a; }
+.s .foot { position: absolute; left: 70px; right: 70px; bottom: 56px; display: flex; justify-content: space-between; align-items: center; font: 700 28px MS; opacity: .9; }
+.s .foot img { width: 64px; height: 64px; border-radius: 16px; }
+.brandline { display: flex; gap: 14px; align-items: center; font: 900 32px MS; }
+.brandline .o { color: var(--or); }
+/* Schritte */
+.steps3 { position: absolute; left: 70px; top: 420px; width: 560px; display: flex; flex-direction: column; gap: 34px; }
+.st { background: #ffffff12; border: 3px solid #ffffff30; border-radius: 30px; padding: 28px 30px 28px 120px; position: relative; }
+.st b { position: absolute; left: 26px; top: 50%; margin-top: -38px; width: 76px; height: 76px; border-radius: 50%; background: var(--or); color: var(--navy); display: grid; place-items: center; font: 400 52px AN; }
+.st h3 { font: 900 40px MS; } .st p { font: 700 26px/1.3 MS; opacity: .85; margin-top: 6px; }
+.phone { position: absolute; right: 50px; top: 400px; width: 360px; height: 740px; border-radius: 56px; background: #0d0d12; padding: 14px; box-shadow: 0 0 0 4px #2a4a8c, 0 40px 80px #000c; transform: rotate(6deg); }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 44px; display: block; }
+/* Funktionen */
+.feat { position: absolute; left: 60px; right: 60px; top: 330px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.fe { background: #ffffff10; border: 3px solid #ffffff26; border-radius: 26px; padding: 18px 24px; min-height: 0; }
+.fe i { font-style: normal; font-size: 44px; display: block; }
+.fe h3 { font: 900 32px/1.1 MS; margin-top: 8px; } .fe p { font: 700 23px/1.3 MS; opacity: .82; margin-top: 6px; }
+.fe.hl { background: linear-gradient(135deg, #ff9a3c, #f07a3e); color: var(--navy); border-color: #fff; }
+/* Galerie */
+.gal { position: absolute; left: 0; right: 0; top: 400px; height: 840px; }
+.gal .card .lab { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: #fff; color: var(--navy); font: 900 26px MS; padding: 8px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 20px #0008; }
+.labx { position: absolute; background: #fff; color: var(--navy); font: 900 28px MS; padding: 10px 20px; border-radius: 999px; white-space: nowrap; box-shadow: 0 8px 24px #0009; z-index: 5; }
+.grid6 { position: absolute; left: 150px; right: 150px; top: 360px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid6 .c { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 3px #ffffff44, 0 20px 40px #000a; }
+.grid6 .c img { width: 100%; display: block; }
+.grid6 .c span { position: absolute; left: 10px; top: 10px; background: var(--or); color: var(--navy); font: 900 22px MS; padding: 5px 12px; border-radius: 999px; }
+/* Zeitstrahl */
+.tl { position: absolute; left: 80px; right: 70px; top: 400px; }
+.tl::before { content: ""; position: absolute; left: 46px; top: 40px; bottom: 60px; width: 8px; border-radius: 4px; background: linear-gradient(180deg, var(--or), var(--lblue)); }
+.ti { position: relative; padding-left: 140px; margin-bottom: 56px; min-height: 120px; }
+.ti .dot { position: absolute; left: 0; top: 0; width: 100px; height: 100px; border-radius: 50%; background: var(--navy); border: 6px solid var(--or); display: grid; place-items: center; font-size: 46px; }
+.ti .d { font: 400 30px GR; color: var(--or); letter-spacing: 2px; }
+.ti h3 { font: 900 46px/1.1 MS; margin-top: 4px; } .ti p { font: 700 28px/1.3 MS; opacity: .85; margin-top: 8px; }
+.ti .price { display: inline-flex; gap: 16px; align-items: baseline; margin-top: 12px; background: #fff; color: var(--navy); padding: 8px 20px; border-radius: 16px; font: 900 44px MS; }
+.ti .price s { font: 700 30px MS; opacity: .55; }
+/* Häkchen */
+.chk { position: absolute; left: 70px; right: 70px; top: 400px; display: flex; flex-direction: column; gap: 22px; }
+.ck { display: flex; gap: 24px; align-items: center; background: #ffffff10; border: 3px solid #ffffff22; border-radius: 26px; padding: 22px 26px; font: 900 38px/1.15 MS; }
+.ck i { font-style: normal; flex: none; width: 66px; height: 66px; border-radius: 50%; background: #22c55e; display: grid; place-items: center; font-size: 38px; color: #fff; }
+.ck small { display: block; font: 700 24px MS; opacity: .78; margin-top: 4px; }
+.scribble { position: absolute; font: 400 46px/1.1 PM; color: var(--or); transform: rotate(-6deg); text-shadow: 0 4px 16px #000c; }
+.cta { position: absolute; left: 70px; right: 70px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cta .btn { margin-top: 26px; background: linear-gradient(135deg, var(--or), var(--or2)); color: #fff; font: 900 56px/1.1 MS; padding: 30px 46px; border-radius: 34px; box-shadow: 0 14px 0 #8a3b0a, 0 30px 60px #f07a3e66; }
+.cta .btn small { display: block; font: 700 28px MS; opacity: .92; margin-top: 6px; }
+.cta .kw { margin-top: 44px; font: 900 40px MS; } .cta .kw b { background: #fff; color: var(--navy); padding: 2px 14px; border-radius: 10px; }
+
+.row3 { position: absolute; left: 50px; right: 50px; top: 470px; display: flex; justify-content: space-between; align-items: flex-start; }
+.row3 figure { width: 300px; transform: rotate(var(--r, 0deg)); }
+.row3 figure.st9 { width: 250px; }
+.row3 img { width: 100%; display: block; border-radius: 16px; box-shadow: 0 0 0 4px #fff, 0 26px 50px #000c; }
+.row3 figcaption { margin-top: 26px; text-align: center; }
+.row3 figcaption span { display: inline-block; background: #fff; color: var(--navy); font: 900 26px MS; padding: 9px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 8px 24px #0009; }
+.grid6 .c { position: relative; }
+.grid6 .c img { width: 100%; display: block; border-radius: 16px; box-shadow: 0 0 0 3px #ffffff55, 0 20px 40px #000a; }
+.grid6 .c span { position: static; display: block; text-align: center; margin-top: 10px; font: 900 24px MS; color: #fff; background: none; padding: 0; }
+</style></head><body>
+
+<!-- ===== TRIPTYCHON ===== -->
+<div class="tri" id="tri"><div class="bgx"></div>
+  <div class="mq m1">MATCHDAY · MATCH-SHOT · MATCHDAY · MATCH-SHOT · MATCHDAY</div>
+  <div class="mq m2">MATCH-SHOT · MATCHDAY · MATCH-SHOT · MATCHDAY · MATCH-SHOT</div>
+  <div class="swoosh"></div><div class="swoosh s2"></div>
+  <div class="trail" style="left:820px; top:1205px; width:520px; transform: rotate(-9deg);"></div>
+  <div class="trail" style="left:2380px; top:160px; width:420px; opacity:.7; transform: rotate(-18deg);"></div>
+  <svg class="ball" style="left:2800px; top:40px; transform: rotate(20deg);" viewBox="-50 -50 100 100"><circle r="46" fill="#fff" stroke="#0b1d3a" stroke-width="6"/><path d="M0 -18 L17 -6 L11 14 L-11 14 L-17 -6 Z" fill="#0b1d3a"/><path d="M0 -46 L0 -18 M17 -6 L42 -16 M11 14 L26 38 M-11 14 L-26 38 M-17 -6 L-42 -16" stroke="#0b1d3a" stroke-width="5"/></svg>
+
+  <div class="tile t1">
+    <div class="pill">📌 START HIER</div>
+    <img class="logo" src="img/logo.png" alt="">
+    <div class="wm"><span>MATCH-</span><span class="o">SHOT</span></div>
+    <div class="claim">Profi-Grafiken für deinen Verein – <em>in Sekunden.</em></div>
+    <div class="swipe">Wischen für die Kurz-Tour <b>→</b></div>
+  </div>
+
+  <div class="tile t2">
+    <div class="head"><div class="n">14</div><div class="l">VORLAGEN</div><div class="s">1 APP · EUER LOOK</div></div>
+    <div class="fan">
+      <div class="card" style="width:300px; left:-40px; top:90px; transform: rotate(-16deg);"><img src="img/potm.jpg"></div>
+      <div class="card" style="width:300px; left:752px; top:90px; transform: rotate(16deg);"><img src="img/wkres.jpg"></div>
+      <div class="card" style="width:320px; left:120px; top:30px; transform: rotate(-8deg);"><img src="img/ank.jpg"></div>
+      <div class="card" style="width:320px; left:572px; top:30px; transform: rotate(8deg);"><img src="img/final.jpg"></div>
+      <div class="card" style="width:350px; left:331px; top:-10px; z-index:3;"><img src="img/tor.jpg"></div>
+    </div>
+    <div class="note" style="left:640px; top:560px;">echte Grafiken ↓</div>
+  </div>
+
+  <div class="tile t3">
+    <div class="ticket"><div class="tk">
+      <div class="top"><div class="lbl">START-AKTION · SAISON 26/27</div>
+        <div class="big">RÜCKRUNDE<br>GRATIS</div>
+        <div class="sub">Bis <b>31.01.</b> bestellen –<br>nutzen bis 30.06. ohne Kosten</div></div>
+      <div class="perf"></div>
+      <div class="bot"><div class="tx">Ab 01.07.: Advanced<br>zum Basis-Preis<small>24,99 € statt 39,99 € · ganzer Verein</small></div><div class="bar"></div></div>
+    </div><div class="stamp"><div><span>🎁</span>GRATIS<br>BIS 30.06.</div></div></div>
+    <div class="swipe">So geht's <b>→</b></div>
+  </div>
+</div>
+
+<!-- ===== POST 1 · Das ist Match-Shot ===== -->
+<section class="s" id="a2"><div class="bgx"></div><div class="kick">SO EINFACH GEHT'S</div><div class="no">2 / 4</div>
+  <h2>In <span class="o">3 Schritten</span> zum Post</h2>
+  <div class="steps3">
+    <div class="st"><b>1</b><h3>Einmal einrichten</h3><p>Spieler, Fotos, Wappen, Sponsoren, Spielplan</p></div>
+    <div class="st"><b>2</b><h3>Vorlage antippen</h3><p>Gegner, Datum & Spieler sind schon drin</p></div>
+    <div class="st"><b>3</b><h3>Teilen</h3><p>Beitrag, Story & Reel – fertig</p></div>
+  </div>
+  <div class="phone"><img src="img/app.webp"></div>
+  <div class="scribble" style="left:90px; top:1080px;">direkt am Handy! ✌️</div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="a3"><div class="bgx"></div><div class="kick">WAS ALLES DRIN IST</div><div class="no">3 / 4</div>
+  <h2>Mehr als <span class="o">Grafiken</span></h2>
+  <div class="feat">
+    <div class="fe"><i>✂️</i><h3>Hintergrund weg</h3><p>Spielerfotos per KI freistellen – auf dem Gerät</p></div>
+    <div class="fe"><i>🎬</i><h3>Auch als Reel</h3><p>Jede Grafik als animiertes Video</p></div>
+    <div class="fe"><i>🤝</i><h3>Sponsoren</h3><p>Logos & „Präsentiert von“ auf jeder Grafik</p></div>
+    <div class="fe"><i>🔄</i><h3>Vereins-Sync</h3><p>Alle Helfer mit denselben Daten – verschlüsselt</p></div>
+    <div class="fe"><i>👥</i><h3>3 Mannschaften</h3><p>Erste, Zweite, Jugend – jede mit eigenen Posts</p></div>
+    <div class="fe"><i>🔔</i><h3>Erinnerungen</h3><p>Nie wieder vergessen zu posten</p></div>
+    <div class="fe"><i>🧩</i><h3>Profil-Vorschau</h3><p>Seht vorher, ob der Feed zusammenpasst</p></div>
+    <div class="fe hl"><i>🔒</i><h3>Daten bleiben bei euch</h3><p>Kein Konto, keine Installation</p></div>
+  </div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="a4"><div class="bgx"></div><div class="kick">PROBIER'S AUS</div><div class="no">4 / 4</div>
+  <h2>Euer Verein. <span class="o">Euer Look.</span></h2>
+  <div class="card" style="width:420px; left:80px; top:390px; transform: rotate(-6deg);"><img src="img/L2.jpg"></div>
+  <div class="card" style="width:400px; left:570px; top:420px; transform: rotate(5deg);"><img src="img/ank.jpg"></div>
+  <div class="cta" style="top:1010px;"><div class="btn">▶ Demo testen<small>ohne Anmeldung · Link in Bio</small></div></div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png">match-shot.de</div><span>Kommentiere <b style="background:#fff;color:#0b1d3a;padding:2px 10px;border-radius:8px;">DEMO</b> 👇</span></div>
+</section>
+
+<!-- ===== POST 2 · 14 Vorlagen ===== -->
+<section class="s" id="b2"><div class="bgx"></div><div class="kick">VOR DEM SPIEL</div><div class="no">2 / 6</div>
+  <h2>Heiß machen <span class="o">aufs Spiel</span> 📣</h2>
+  <div class="row3"><figure style="--r:-3deg;"><img src="img/ank.jpg"><figcaption><span>📣 Ankündigung</span></figcaption></figure><figure class="st9" style="--r:0deg;"><img src="img/aufst.jpg"><figcaption><span>📋 Aufstellung</span></figcaption></figure><figure style="--r:3deg;"><img src="img/cd.jpg"><figcaption><span>⏳ Countdown</span></figcaption></figure></div>
+  <div class="scribble" style="left:120px; top:1080px;">jede Woche in Sekunden ✌️</div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="b3"><div class="bgx"></div><div class="kick">WÄHREND DES SPIELS</div><div class="no">3 / 6</div>
+  <h2>Live <span class="o">vom Platz</span> ⚽</h2>
+  <div class="row3"><figure style="--r:-3deg;"><img src="img/tor.jpg"><figcaption><span>⚽ Tor</span></figcaption></figure><figure style="--r:0deg;"><img src="img/half.jpg"><figcaption><span>⏸️ Halbzeit</span></figcaption></figure><figure style="--r:3deg;"><img src="img/final.jpg"><figcaption><span>🏁 Ergebnis</span></figcaption></figure></div>
+  <div class="scribble" style="left:120px; top:1080px;">+1 → Spielstand, Minute automatisch ⚡</div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="b4"><div class="bgx"></div><div class="kick">NACH DEM SPIEL</div><div class="no">4 / 6</div>
+  <h2>Feiern & <span class="o">abstimmen</span> 🏆</h2>
+  <div class="row3"><figure style="--r:-3deg;"><img src="img/potm.jpg"><figcaption><span>⭐ Spieler des Spiels</span></figcaption></figure><figure style="--r:0deg;"><img src="img/poll.jpg"><figcaption><span>🗳️ Umfrage</span></figcaption></figure><figure style="--r:3deg;"><img src="img/wkres.jpg"><figcaption><span>📊 Wochenende</span></figcaption></figure></div>
+  <div class="scribble" style="left:120px; top:1080px;">die Fans stimmen ab 🗳️</div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="b5"><div class="bgx"></div><div class="kick">FÜRS VEREINSLEBEN</div><div class="no">5 / 6</div>
+  <h2>Und <span class="o">alles andere</span> 💜</h2>
+  <div class="grid6">
+    <div class="c"><img src="img/neu.jpg"><span>🆕 Neuzugang</span></div>
+    <div class="c"><img src="img/spon.jpg"><span>🤝 Sponsor</span></div>
+    <div class="c"><img src="img/bday.jpg"><span>🎂 Geburtstag</span></div>
+    <div class="c"><img src="img/kader.jpg"><span>👥 Kader</span></div>
+    <div class="c"><img src="img/team.jpg"><span>📸 Teamfoto</span></div>
+    <div class="c"><img src="img/frei.jpg"><span>✏️ Freie Vorlage</span></div>
+  </div>
+  <div class="scribble" style="left:150px; top:1110px;">+ Spielplan & Eckball-Taktik</div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="b6"><div class="bgx"></div><div class="kick">EUER STIL</div><div class="no">6 / 6</div>
+  <h2>1 Grafik. <span class="o">6 Looks.</span> 🎨</h2>
+  <div class="grid6">
+    <div class="c"><img src="img/L0.jpg"><span>1 · Neon-Nacht</span></div><div class="c"><img src="img/L1.jpg"><span>2 · Zeitung</span></div><div class="c"><img src="img/L2.jpg"><span>3 · Retro</span></div>
+    <div class="c"><img src="img/L3.jpg"><span>4 · Trikot</span></div><div class="c"><img src="img/L4.jpg"><span>5 · Kräftig</span></div><div class="c"><img src="img/L5.jpg"><span>6 · Comic</span></div>
+  </div>
+  <div class="scribble" style="left:150px; top:1110px;">Welcher passt zu euch? 👇</div>
+  <div class="foot" style="justify-content:flex-end;"><span>Demo: Link in Bio</span></div>
+</section>
+
+<!-- ===== POST 3 · Start-Aktion ===== -->
+<section class="s" id="c2"><div class="bgx"></div><div class="kick">🎁 START-AKTION</div><div class="no">2 / 4</div>
+  <h2>So läuft <span class="o">die Aktion</span></h2>
+  <div class="tl">
+    <div class="ti"><div class="dot">🎟️</div><div class="d">BIS 31.01.2027</div><h3>Vereinscode bestellen</h3><p>Per E-Mail – Wappen mitschicken, fertig.</p></div>
+    <div class="ti"><div class="dot">⚽</div><div class="d">BIS 30.06.2027</div><h3>Ganze Rückrunde gratis</h3><p>Alle 14 Vorlagen, ohne Wasserzeichen.</p></div>
+    <div class="ti"><div class="dot">💜</div><div class="d">AB 01.07.2027</div><h3>Advanced zum Basis-Preis</h3><div class="price">24,99 € <s>39,99 €</s></div><p>je 12 Monate · für den ganzen Verein</p></div>
+  </div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="c3"><div class="bgx"></div><div class="kick">🎁 START-AKTION</div><div class="no">3 / 4</div>
+  <h2>Ohne <span class="o">Risiko</span></h2>
+  <div class="chk">
+    <div class="ck"><i>✓</i><div>Bis 30.06. jederzeit kündbar<small>eine E-Mail genügt – dann keine Kosten</small></div></div>
+    <div class="ck"><i>✓</i><div>Kein Konto, keine Installation<small>läuft direkt im Browser am Handy</small></div></div>
+    <div class="ck"><i>✓</i><div>Daten bleiben bei euch<small>im Vereins-Sync nur verschlüsselt</small></div></div>
+    <div class="ck"><i>✓</i><div>Beliebig viele Geräte<small>für alle Helfer im Verein</small></div></div>
+    <div class="ck"><i>✓</i><div>Ohne Wasserzeichen<small>eure Grafiken, euer Wappen</small></div></div>
+  </div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png"><span>Match-<span class="o">Shot</span></span></div><span>wischen →</span></div>
+</section>
+<section class="s" id="c4"><div class="bgx"></div><div class="kick">🎁 START-AKTION</div><div class="no">4 / 4</div>
+  <h2>So sichert ihr <span class="o">euch die Aktion</span></h2>
+  <div class="steps3" style="width:auto; right:70px;">
+    <div class="st"><b>1</b><h3>Link in Bio öffnen</h3><p>match-shot.de – Demo direkt ausprobieren</p></div>
+    <div class="st"><b>2</b><h3>„Rückrunde gratis sichern“</h3><p>Fertige E-Mail öffnet sich – Verein eintragen, Wappen anhängen</p></div>
+    <div class="st"><b>3</b><h3>Vereinscode kommt per Mail</h3><p>Eingeben – und los geht's mit euren Daten</p></div>
+  </div>
+  <div class="scribble" style="left:420px; top:1080px; font-size:54px;">nur bis 31.01.! ⏳</div>
+  <div class="foot"><div class="brandline"><img src="img/logo.png">match-shot.de</div><span>Link in Bio 👆</span></div>
+</section>
+</body></html>
