@@ -107,7 +107,9 @@ async function makePhotos(browser) {
         await page.evaluate(() => document.querySelectorAll('#license-overlay img[loading="lazy"]').forEach(i => i.loading = 'eager'));
         await page.waitForTimeout(800);
         check('Landingpage: alle Bilder geladen', await page.evaluate(() => [...document.querySelectorAll('.lp-gallery img, .lp-step img, .lp-role img')].every(i => i.complete && i.naturalWidth > 0)));
-        check('Landingpage: Testmonat per E-Mail anfragen', await page.evaluate(() => /^mailto:info@match-shot\.de\?subject=[\s\S]*Testmonat[\s\S]*&body=[\s\S]*Wappen/.test(decodeURIComponent($('lp-buy-btn').href))));
+        check('Landingpage: Testmonat per E-Mail anfragen', await page.evaluate(() => /^mailto:info@match-shot\.de\?subject=[\s\S]*(Testmonat|Start-Aktion)[\s\S]*&body=[\s\S]*Wappen/.test(decodeURIComponent($('lp-buy-btn').href))));
+        check('Landingpage: Start-Aktion „Rückrunde gratis“ nur bis 31.01.2027', await page.evaluate(() => promoActive(new Date('2027-01-31T20:00:00')) && !promoActive(new Date('2027-02-01T00:01:00'))
+            && $('lp-promo').hidden === !promoActive() && (!promoActive() || (/R%C3%BCckrunde|Rückrunde/.test(decodeURIComponent($('lp-buy-btn').href)) && /30\.06\.2027/.test($('lp-promo').textContent)))));
         check('Landingpage: Preise Basis & Advanced', await page.evaluate(() => { const t = $('lp-prices')?.textContent || ''; return document.querySelectorAll('.lp-price').length === 2 && /24,99/.test(t) && /39,99/.test(t) && /14 Vorlagen/.test(document.querySelector('.lp-feats').textContent); }));
         check('Impressum, Datenschutz & AGB ohne Platzhalter, mit neuer Adresse', await page.evaluate(async () => { const pages = await Promise.all(['impressum.html', 'datenschutz.html', 'agb.html'].map(f => fetch(f).then(r => r.text())));
             return pages.every(t => !/class="todo"|\[[A-ZÄÖÜ][^\]]*\]|clubshotinfo|Netlify/.test(t) && t.includes('info@match-shot.de') && t.includes('Schwäbisch Gmünd')); }));
