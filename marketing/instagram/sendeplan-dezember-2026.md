@@ -15,7 +15,8 @@ was man **in der Winterpause einrichten** kann – passend zu dem, was Vereine g
 - **Link in Bio:** match-shot.de (Demo ohne Anmeldung).
 - **Story am selben Abend:** Reel in die Story teilen + Sticker (Umfrage/Quiz, siehe je Post).
 - **Hashtags (immer):** `#amateurfussball #kreisliga #fussballverein #vereinsleben #matchday #vereinsgrafiken #socialmediafürvereine #matchshot`
-- **[Start-Aktion]** – Zeile in den Texten erst einsetzen, wenn die Aktion feststeht (Preis/Gratis-Zeitraum).
+- **Start-Aktion (steht fest):** Bestellung bis 31.01.2027 → kostenlos bis 30.06.2027, ab 01.07.2027 Advanced zum Basis-Preis (24,99 € statt 39,99 €). In jedem Reel-Text die Zeile 🎁 unten einfügen (kurz vor „Kommentiere DEMO“), in jede Story einen Link-Sticker „Rückrunde gratis 🎁“.
+- **Aktions-Zeile:** `🎁 Start-Aktion: Bis 31.01. bestellen = ganze Rückrunde gratis. Ab 01.07. Advanced zum Basis-Preis.`
 
 ## Übersicht
 
@@ -39,7 +40,7 @@ was man **in der Winterpause einrichten** kann – passend zu dem, was Vereine g
 >
 > Ankündigung, Aufstellung, Tor, Ergebnis, Spieler des Spiels, Geburtstag, Neuzugang, Sponsoren-Dank … – alles mit eurem Wappen, euren Spielern und euren Farben. Direkt am Handy, ohne Designkenntnisse.
 >
-> [Start-Aktion]
+> 🎁 **Start-Aktion:** Wer bis 31.01. bestellt, nutzt Match-Shot die ganze Rückrunde gratis – und ab 01.07. Advanced zum Basis-Preis.
 > ▶️ Demo testen – ohne Anmeldung: Link in Bio
 > 💬 Kommentiere **DEMO** und du bekommst den Link per Nachricht.
 >
