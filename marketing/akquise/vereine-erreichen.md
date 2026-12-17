@@ -39,6 +39,7 @@ Ziel: viele Vereine, die Match-Shot **nutzen** (Start-Aktion: bis 31.01.2027 bes
 > 🎁 **Start-Aktion:** Wer bis 31.01.2027 bestellt, nutzt Match-Shot die ganze Rückrunde kostenlos (bis 30.06.2027). Danach gibt es das große Paket „Advanced“ zum Basis-Preis von 24,99 € im Jahr – für den ganzen Verein. Bis 30.06. jederzeit kündbar, ohne Kosten.
 >
 > 👉 Einfach ausprobieren – ohne Anmeldung: **match-shot.de** [QR-Code]
+> 📩 Vereinscode anfragen: per E-Mail an **info@match-shot.de** oder per Instagram-Nachricht an **@match_shot_de**
 > 📸 Beispiele: **@match_shot_de**
 >
 > Sportliche Grüße
@@ -48,7 +49,7 @@ Ziel: viele Vereine, die Match-Shot **nutzen** (Start-Aktion: bis 31.01.2027 bes
 
 ## 💬 Antwort auf „DEMO“ (Kommentar oder DM)
 > Hey 👋 danke fürs Interesse! Hier geht's zur Demo – ohne Anmeldung, direkt im Browser: **match-shot.de**
-> 🎁 Start-Aktion: Wer bis 31.01. bestellt, nutzt Match-Shot die ganze Rückrunde gratis. Bei Fragen einfach hier schreiben ⚽
+> 🎁 Start-Aktion: Wer bis 31.01. bestellt, nutzt Match-Shot die ganze Rückrunde gratis. Vereinscode? Schreib mir hier einfach euren Verein und schick das Wappen mit – oder per Mail an info@match-shot.de ⚽
 
 ## 📌 Weitere Wege (einmalig, große Wirkung)
 - **Hallenturniere im Januar:** Hinfahren, Flyer mit QR-Code auslegen. Dem Ausrichter anbieten, die Turnier-Ergebnisse live mit Match-Shot zu posten → alle Gastvereine sehen es.
