@@ -10,6 +10,9 @@ was man **in der Winterpause einrichten** kann – passend zu dem, was Vereine g
 - **3 Versionen je Video:** Version 2 (POV) geht öffentlich raus. Version 1 (kurz) und Version 3 (Provokation)
   als **Testreel** (Instagram zeigt sie zuerst nur Nicht-Followern) – V1 am Folgetag 12:00, V3 am Tag danach 12:00.
   Nach 3 Tagen vergleichen: Welche Version hat mehr Reichweite/Kommentare? → Den Gewinner-Hook für spätere Videos merken.
+- **Solange es keine Testreels gibt** (Option erscheint erst ab ca. 200 Followern, nur bei Profi-Konto und öffentlichem Konto):
+  V2 wie geplant öffentlich posten · V1 (kurz) am Folgetag als **Story** · V3 (Provokation) **2–3 Wochen später** als normales Reel
+  mit neuem Text (anderer Einstieg = fast wie ein neues Video). Ab 200 Followern wieder wie oben.
 - **„Kommentiere DEMO“:** Jeder DEMO-Kommentar bekommt innerhalb einer Stunde eine DM mit dem Demo-Link
   (am besten automatisch, z. B. ManyChat – nur an Leute, die selbst kommentiert haben).
 - **Link in Bio:** match-shot.de (Demo ohne Anmeldung).
