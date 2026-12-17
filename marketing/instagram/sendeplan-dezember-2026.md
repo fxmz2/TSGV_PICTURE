@@ -22,7 +22,8 @@ was man **in der Winterpause einrichten** kann – passend zu dem, was Vereine g
 
 | Datum | Uhrzeit | Video (öffentlich) | Testreels | Warum jetzt |
 |---|---|---|---|---|
-| Do 17.12. | 19:00 | **12 · Übersicht** V2 → **anpinnen** | V1 Fr 12:00 · V3 Sa 12:00 | Start: zeigt alles auf einen Blick |
+| Do 17.12. | ab 17:00 | **3 angepinnte Karussells** (`marketing/instagram/pin/`) – Reihenfolge 3 → 2 → 1, so auch anpinnen | – | Profil-Einstieg steht, bevor Besucher kommen |
+| Do 17.12. | 19:00 | **12 · Übersicht** V2 (nicht anpinnen – die 3 Plätze sind belegt) | V1 Fr 12:00 · V3 Sa 12:00 | Start: zeigt alles auf einen Blick |
 | Fr 18.12. | 18:00 | **Tutorial** (86 s) → Highlight „Tutorial“ | – | Winterpause = Zeit zum Einrichten |
 | So 20.12. | 19:00 | **7 · Euer Look** V2 | V1 Mo 12:00 · V3 Di 12:00 | Neuer Look zur Rückrunde, Kommentar „1, 2 oder 3“ |
 | Di 22.12. | 19:00 | **8 · Sponsoren** V2 | V1 Mi 12:00 · V3 So 27.12. 12:00 | Sponsoren-Dank vor Weihnachten |
@@ -35,7 +36,7 @@ was man **in der Winterpause einrichten** kann – passend zu dem, was Vereine g
 
 ## Reel-Texte
 
-### Do 17.12. · 12 · Übersicht (`Video12_uebersicht_V2_POV.mp4`) – anpinnen
+### Do 17.12. · 12 · Übersicht (`Video12_uebersicht_V2_POV.mp4`)
 > 14 Vorlagen. 1 App. Euer Verein. ⚽
 >
 > Ankündigung, Aufstellung, Tor, Ergebnis, Spieler des Spiels, Geburtstag, Neuzugang, Sponsoren-Dank … – alles mit eurem Wappen, euren Spielern und euren Farben. Direkt am Handy, ohne Designkenntnisse.
