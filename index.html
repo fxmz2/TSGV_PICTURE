@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.3</title>
+    <title>Match-Shot – Grafiken für Vereine 28.4</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1456,7 +1456,7 @@
         @media (max-width: 850px) {
             /* Handy: Vorschau oben (immer sichtbar), Eingaben darunter */
             body.split:not(.show-preview) .main-content { flex-direction: column; }
-            body.split:not(.show-preview) .preview-area { order: -1; display: block; flex: 0 0 auto; height: var(--split-h, 34dvh); min-height: 120px; width: 100%; padding: 10px 0 8px; overflow: hidden;
+            body.split:not(.show-preview) .preview-area { order: -1; display: block; flex: 0 0 auto; height: var(--split-h, 34dvh); min-height: 120px; max-height: calc(100% - 196px); width: 100%; padding: 10px 0 8px; overflow: hidden;
                 position: relative; gap: 0; cursor: zoom-in; border-bottom: 1px solid var(--ui-line);
                 background: radial-gradient(circle at 50% 42%, var(--ui-surface-2), var(--ui-bg) 72%); }
             body.split:not(.show-preview) .preview-area > :not(.template-container):not(#split-bar) { display: none !important; }
@@ -3796,7 +3796,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.3";
+        const APP_VERSION = "28.4";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -11312,9 +11312,22 @@ Alle sind herzlich eingeladen!</textarea></div>
         const SPLIT_KEY = 'matchshot-split';
         function splitPrefs() { try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}'); } catch (e) { return {}; } }
         function saveSplitPrefs(p) { try { localStorage.setItem(SPLIT_KEY, JSON.stringify({ ...splitPrefs(), ...p })); } catch (e) {} }
+        /* Unter der Trennlinie bleibt immer Platz für das Menü – die Linie kann nie hinter der unteren Leiste verschwinden */
+        const SPLIT_MIN = 120, SPLIT_EDIT_MIN = 170;
+        function splitMaxH() {
+            const main = document.querySelector('.main-content');
+            const avail = main && main.clientHeight ? main.clientHeight : window.innerHeight * 0.6;
+            return Math.max(SPLIT_MIN, avail - 26 - SPLIT_EDIT_MIN);
+        }
+        function clampSplitH(h) { return Math.round(Math.max(SPLIT_MIN, Math.min(splitMaxH(), h))); }
+        function resetSplitSize() {
+            try { const p = splitPrefs(); delete p.h; p.collapsed = false; localStorage.setItem(SPLIT_KEY, JSON.stringify(p)); } catch (e) {}
+            document.body.style.removeProperty('--split-h');
+            applySplitPrefs(); updateSplit();
+        }
         function applySplitPrefs() {
             const p = splitPrefs();
-            if (p.h) document.body.style.setProperty('--split-h', Math.round(p.h) + 'px');
+            if (p.h) document.body.style.setProperty('--split-h', clampSplitH(p.h) + 'px');
             document.body.classList.toggle('split-collapsed', !!p.collapsed);
             const t = document.querySelector('#split-handle .sh-toggle');
             if (t) t.textContent = p.collapsed ? '▾ Vorschau zeigen' : '▴ Vorschau ausblenden';
@@ -11331,17 +11344,19 @@ Alle sind herzlich eingeladen!</textarea></div>
             h.id = 'split-handle'; h.className = 'split-handle';
             h.innerHTML = '<span class="sh-grip"></span><button type="button" class="sh-toggle" onclick="toggleSplitPreview(event)">▴ Vorschau ausblenden</button>';
             area.after(h);
-            let startY = 0, startH = 0, raf = 0;
+            let startY = 0, startH = 0, raf = 0, lastTap = 0;
             h.addEventListener('pointerdown', e => {
                 if (e.target.closest('.sh-toggle')) return;
                 if (document.body.classList.contains('split-collapsed')) { toggleSplitPreview(); return; }
+                const now = Date.now();
+                if (now - lastTap < 350) { lastTap = 0; resetSplitSize(); return; }   // Doppeltipp: Standardgröße
+                lastTap = now;
                 startY = e.clientY; startH = area.getBoundingClientRect().height;
                 h.setPointerCapture(e.pointerId); h.classList.add('dragging');
             });
             h.addEventListener('pointermove', e => {
                 if (!h.classList.contains('dragging')) return;
-                const nh = Math.max(120, Math.min(window.innerHeight * 0.72, startH + e.clientY - startY));
-                document.body.style.setProperty('--split-h', Math.round(nh) + 'px');
+                document.body.style.setProperty('--split-h', clampSplitH(startH + e.clientY - startY) + 'px');
                 cancelAnimationFrame(raf); raf = requestAnimationFrame(updateSplit);
             });
             const end = () => {
@@ -11351,6 +11366,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 updateSplit();
             };
             h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+            window.addEventListener('resize', () => { if (splitPrefs().h) applySplitPrefs(); });
             applySplitPrefs();
         }
 

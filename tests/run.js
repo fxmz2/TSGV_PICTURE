@@ -1490,6 +1490,22 @@ async function makePhotos(browser) {
             return { toStory, toFeed, big: document.body.classList.contains('show-preview') }; });
         check('Mini-Vorschau: wischen wechselt Beitrag/Story (öffnet nicht die Großansicht)', swipe.toStory && swipe.toFeed && !swipe.big, JSON.stringify(swipe));
         check('Trennlinie: Vorschau größer ziehen (gemerkt), aus- und einblenden', sz.h1 > h0 + 80 && Math.abs(sz.saved - sz.h1) < 2 && sz.fits && sz.hidden && sz.shown, JSON.stringify({ h0, ...sz }));
+        // Ganz nach unten ziehen: Linie und Menü bleiben erreichbar; alter, zu großer Wert wird repariert; Doppeltipp = Standard
+        const hb2 = await page.locator('#split-handle').boundingBox();
+        await page.mouse.move(hb2.x + 40, hb2.y + hb2.height / 2); await page.mouse.down(); await page.mouse.move(hb2.x + 40, 1200, { steps: 8 }); await page.mouse.up();
+        await page.waitForTimeout(200);
+        const reach = () => page.evaluate(() => {
+            const hd = $('split-handle').getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect(), tabs = $('tab-bar').getBoundingClientRect();
+            return { handleOk: hd.bottom <= tabs.top + 1 && hd.height >= 20, sideH: Math.round(Math.min(side.bottom, tabs.top) - side.top) }; });
+        const down = await reach();
+        await page.evaluate(() => { localStorage.setItem('matchshot-split', JSON.stringify({ h: 2000 })); applySplitPrefs(); updateSplit(); });
+        const stale = await reach();
+        const hb3 = await page.locator('#split-handle').boundingBox();
+        await page.mouse.click(hb3.x + 40, hb3.y + hb3.height / 2); await page.mouse.click(hb3.x + 40, hb3.y + hb3.height / 2);
+        await page.waitForTimeout(200);
+        const reset = await page.evaluate(() => !JSON.parse(localStorage.getItem('matchshot-split') || '{}').h && !document.body.style.getPropertyValue('--split-h'));
+        check('Trennlinie: ganz nach unten gezogen bleibt sie greifbar, Menü sichtbar; Doppeltipp setzt zurück',
+            down.handleOk && down.sideH >= 120 && stale.handleOk && stale.sideH >= 120 && reset, JSON.stringify({ down, stale, reset }));
         check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
         await page.context().close();
     });
