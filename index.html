@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.4</title>
+    <title>Match-Shot – Grafiken für Vereine 28.5</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -236,6 +236,13 @@
         .st-item { display: grid; grid-template-columns: 34px 1fr 38px 1fr 34px; gap: 6px; align-items: center; }
         .st-thumb { width: 32px; height: 32px; background: #6b7280; border-radius: 6px; padding: 3px; box-sizing: border-box; }
         .ct-sticker { width: 100px; height: 100px; display: block; margin: 0 auto; pointer-events: none; }
+        /* 🖼️ Eigene Bilder (Screenshot, Foto …) auf der Grafik */
+        .ct-ownimg { display: block; margin: 0 auto; width: auto; height: auto; max-width: 170px; max-height: 210px; pointer-events: none; }
+        .ct-ownimg.fr-round { border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .ct-ownimg.fr-white { border: 5px solid #fff; border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .oi-item { display: flex; align-items: center; gap: 6px; }
+        .oi-item .oi-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid #cfd8dc; flex: 0 0 auto; background: #eceff1; }
+        .oi-item select { flex: 1; min-width: 0; }
         .ex-count { font-size: 11px; font-weight: bold; color: #fff; background: #e07a2f; border-radius: 10px; padding: 1px 8px; margin-left: 4px; }
         .ex-sub { font-weight: normal; color: #6b7280; font-size: 11px; }
         .post-template { width: 400px; height: 400px; }
@@ -3796,7 +3803,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.4";
+        const APP_VERSION = "28.5";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -3845,7 +3852,8 @@ Alle sind herzlich eingeladen!</textarea></div>
             feed:     { maxW: 1440, maxH: 1800, type: 'image/jpeg', quality: 0.92 },
             story:    { maxW: 1350, maxH: 2400, type: 'image/jpeg', quality: 0.92 },
             thumb:    { maxW: 120,  maxH: 214,  type: 'image/jpeg', quality: 0.7 },
-            teamPhoto: { maxW: 2400, maxH: 2400, type: 'image/jpeg', quality: 0.92 }
+            teamPhoto: { maxW: 2400, maxH: 2400, type: 'image/jpeg', quality: 0.92 },
+            ownImg:   { maxW: 1600, maxH: 1600, type: 'image/jpeg', quality: 0.9, keepAlpha: true }
         };
 
         const BUILTIN_BGS = [
@@ -4054,7 +4062,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         let pendingImageTarget = null;
 
         function emptyStammdaten() {
-            return { players: [], opponents: [], sponsors: [], templates: [], teams: [...DEFAULT_TEAMS], positions: [...DEFAULT_POSITIONS] };
+            return { players: [], opponents: [], sponsors: [], templates: [], ownImages: [], teams: [...DEFAULT_TEAMS], positions: [...DEFAULT_POSITIONS] };
         }
 
         /* =========================================================
@@ -6134,6 +6142,15 @@ Alle sind herzlich eingeladen!</textarea></div>
                             <span class="hint">Dann jedes Sponsorenlogo in der Vorschau antippen und frei verschieben oder größer/kleiner ziehen.</span></div>
                         </div>
                     </details>
+                    <details class="design-details" id="oi-details-${tab}" data-section="ownimgs">
+                        <summary>🖼️ Eigene Bilder <span class="sd-count" id="oi-count-${tab}">0</span></summary>
+                        <div class="details-body">
+                            <div id="oi-list-${tab}" data-tab="${tab}"></div>
+                            <input type="file" id="oi-file-${tab}" accept="image/*" multiple hidden onchange="handleOwnImgUpload('${tab}', event)">
+                            <button type="button" class="copy-action-btn" id="oi-add-${tab}" onclick="$('oi-file-${tab}').click()">➕ Bild hinzufügen</button>
+                            <span class="hint">Bis zu ${OWN_IMG_MAX} Bilder je Vorlage, z.B. ein Screenshot (Tabelle, Spielbericht) oder ein Foto. Liegt über der Grafik: in der Vorschau antippen, verschieben und größer/kleiner ziehen.</span>
+                        </div>
+                    </details>
                     <details class="design-details" id="ct-details-${tab}" data-section="ctexts">
                         <summary>✍️ Eigene Texte <span class="sd-count" id="ct-count-${tab}">0</span></summary>
                         <div class="details-body">
@@ -6280,6 +6297,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 $(`ct-list-${tab}`).addEventListener('change', onCustomTextInput);
                 $(`st-list-${tab}`)?.addEventListener('input', onCustomTextInput);
                 $(`st-list-${tab}`)?.addEventListener('change', onCustomTextInput);
+                $(`oi-list-${tab}`)?.addEventListener('change', onCustomTextInput);
 
                 // Erst die Inhalte (Gegner, Datum …), darunter gesammelt das Aussehen inkl. Zurücksetzen
                 // 🧹 „Inhalte leeren“ ganz oben im Inhalt (vor dem Verschieben des Design-Bereichs an seine alte Stelle)
@@ -6777,6 +6795,57 @@ Alle sind herzlich eingeladen!</textarea></div>
             toast('⭐ Sticker eingefügt – in der Vorschau verschieben');
         }
 
+        /* 🖼️ Eigene Bilder: Bilddaten in stammdaten.ownImages (nicht im Versions-Stand → kein Ballast im Rückgängig-Verlauf),
+           auf der Vorlage ein Eintrag in customTexts[tab] mit type 'image', imgId, frame (round/white/none), target */
+        const OWN_IMG_MAX = 3;
+        const isOwnImg = ct => ct.type === 'image';
+        function ownImgCount(tab) { return (customTexts[tab] || []).filter(isOwnImg).length; }
+        function ownImgSrc(imgId) { return (stammdaten.ownImages || []).find(o => o.id === imgId)?.img || ''; }
+        async function handleOwnImgUpload(tab, event) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = '';
+            if (!files.length) return;
+            const free = OWN_IMG_MAX - ownImgCount(tab);
+            if (free <= 0) { alert(`Pro Vorlage sind höchstens ${OWN_IMG_MAX} eigene Bilder möglich. Bitte erst ein Bild entfernen.`); return; }
+            if (!customTexts[tab]) customTexts[tab] = [];
+            if (!Array.isArray(stammdaten.ownImages)) stammdaten.ownImages = [];
+            const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            let added = 0;
+            for (const file of files.slice(0, free)) {
+                try {
+                    const { img, url } = await loadImage(file);
+                    try {
+                        const imgId = 'oi_' + uid();
+                        stammdaten.ownImages.push({ id: imgId, name: normName(file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ')) || 'Bild', img: imageToDataURL(img, IMG_OPTS.ownImg) });
+                        customTexts[tab].push({ id: 'i' + uid(), type: 'image', imgId, frame: 'round', target: 'both' });
+                        added++;
+                    } finally { URL.revokeObjectURL(url); }
+                } catch (e) { console.warn(file.name, e); }
+            }
+            if (!added) { alert('Das Bild konnte nicht gelesen werden. Bitte ein JPG oder PNG wählen.'); return; }
+            await saveStammdaten();
+            renderCustomTextEditors(tab);
+            renderCustomTextElements(tab);
+            scheduleSave();
+            toast(files.length > free ? `🖼️ ${added} Bild(er) eingefügt – mehr als ${OWN_IMG_MAX} pro Vorlage gehen nicht` : '🖼️ Bild eingefügt – in der Vorschau verschieben und größer ziehen');
+        }
+        /* Nicht mehr verwendete Bilder entfernen (nur beim Start: so bleibt „Rückgängig“ nach dem Löschen möglich) */
+        async function cleanupOwnImages() {
+            const list = stammdaten.ownImages || [];
+            if (!list.length) return 0;
+            const used = new Set();
+            const scan = cts => Object.values(cts || {}).forEach(arr => (arr || []).forEach(ct => { if (ct && ct.imgId) used.add(ct.imgId); }));
+            scan(customTexts);
+            for (const v of ['v1', 'v2', 'v3']) {
+                if (v === currentVersion) continue;
+                try { const sl = await localforage.getItem(STORE.slot(v)); scan(sl?.customTexts); } catch (e) { return 0; }
+            }
+            const keep = list.filter(o => used.has(o.id));
+            const removed = list.length - keep.length;
+            if (removed) { stammdaten.ownImages = keep; await saveStammdaten(); }
+            return removed;
+        }
+
         function addCustomText(tab) {
             if (!customTexts[tab]) customTexts[tab] = [];
             customTexts[tab].push({
@@ -6799,8 +6868,21 @@ Alle sind herzlich eingeladen!</textarea></div>
         function renderCustomTextEditors(tab) {
             const host = $(`ct-list-${tab}`);
             if (!host) return;
-            const all = customTexts[tab] || [], list = all.filter(ct => ct.type !== 'sticker');
+            const all = customTexts[tab] || [], list = all.filter(ct => ct.type !== 'sticker' && !isOwnImg(ct));
             setText(`ct-count-${tab}`, list.length);
+            const oHost = $(`oi-list-${tab}`), imgs = all.filter(isOwnImg);
+            setText(`oi-count-${tab}`, imgs.length);
+            const oAdd = $(`oi-add-${tab}`);
+            if (oAdd) { oAdd.disabled = imgs.length >= OWN_IMG_MAX; oAdd.textContent = imgs.length >= OWN_IMG_MAX ? `✅ ${OWN_IMG_MAX} von ${OWN_IMG_MAX} Bildern` : `➕ Bild hinzufügen (${imgs.length}/${OWN_IMG_MAX})`; }
+            if (oHost) oHost.innerHTML = imgs.map(ct => {
+                const src = ownImgSrc(ct.imgId), opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+                return `
+                <div class="ct-item oi-item" data-id="${ct.id}">
+                    ${src ? `<img class="oi-thumb" src="${src}" alt="">` : '<span class="oi-thumb" title="Bild fehlt"></span>'}
+                    <select data-field="frame" title="Rahmen">${opt('round', 'Abgerundet', ct.frame)}${opt('white', 'Weißer Rahmen', ct.frame)}${opt('none', 'Ohne Rahmen', ct.frame)}</select>
+                    <select data-field="target" title="Wo?">${opt('both', 'Feed + Story', ct.target)}${opt('feed', 'Nur Feed', ct.target)}${opt('story', 'Nur Story', ct.target)}</select>
+                    <button type="button" class="kal-clear-btn" onclick="removeCustomText('${tab}', '${ct.id}')" title="Entfernen">🗑️</button>
+                </div>`; }).join('');
             const sHost = $(`st-list-${tab}`);
             if (sHost) sHost.innerHTML = all.filter(ct => ct.type === 'sticker').map(ct => `
                 <div class="ct-item st-item" data-id="${ct.id}">
@@ -6870,8 +6952,11 @@ Alle sind herzlich eingeladen!</textarea></div>
                     if (!el) {
                         // Sticker nicht übereinander stapeln: abwechselnd links/rechts versetzt
                         const nSt = list.filter(c => c.type === 'sticker').indexOf(ct);
-                        const top = Math.round((fmt === 'story' ? (tpl.offsetHeight || 711) * 0.45 : 180) + (nSt >= 0 ? [-90, -90, 40, 40, -20, -20][nSt % 6] : 0)) + 'px';
-                        const left = nSt >= 0 ? [-120, 120, -120, 120, -140, 140][nSt % 6] + 'px' : '0px';
+                        const nImg = list.filter(isOwnImg).indexOf(ct);
+                        let top = Math.round((fmt === 'story' ? (tpl.offsetHeight || 711) * 0.45 : 180) + (nSt >= 0 ? [-90, -90, 40, 40, -20, -20][nSt % 6] : 0)) + 'px';
+                        let left = nSt >= 0 ? [-120, 120, -120, 120, -140, 140][nSt % 6] + 'px' : '0px';
+                        // Eigene Bilder nebeneinander versetzt, damit sie sich nicht verdecken
+                        if (nImg >= 0) { top = Math.round((fmt === 'story' ? (tpl.offsetHeight || 711) * 0.36 : 110) + [0, 30, 60][nImg % 3]) + 'px'; left = [0, -95, 95][nImg % 3] + 'px'; }
                         el = document.createElement('div');
                         el.id = elId;
                         el.className = 'draggable-text custom-text';
@@ -6891,6 +6976,12 @@ Alle sind herzlich eingeladen!</textarea></div>
                         bindDraggable(el);
                     }
                     const inner = el.firstElementChild;
+                    if (isOwnImg(ct)) {
+                        el.classList.add('sticker-el', 'ownimg-el');
+                        const key = ct.imgId + '|' + (ct.frame || 'round'), src = ownImgSrc(ct.imgId);
+                        if (inner.dataset.src !== key) { inner.innerHTML = src ? `<img class="ct-ownimg fr-${esc(ct.frame || 'round')}" src="${src}" alt="">` : ''; inner.dataset.src = key; }
+                        return;
+                    }
                     if (ct.type === 'sticker') {
                         el.classList.add('sticker-el');
                         const src = stickerSrc(ct.shape, stickerColor(ct));
@@ -6908,7 +6999,8 @@ Alle sind herzlich eingeladen!</textarea></div>
             view.querySelectorAll('.custom-text').forEach(el => {
                 if (!wanted.has(el.id)) { if (selectedEl === el) selectElement(null); el.remove(); }
             });
-            setText(`ct-count-${tab}`, list.filter(ct => ct.type !== 'sticker').length);
+            setText(`ct-count-${tab}`, list.filter(ct => ct.type !== 'sticker' && !isOwnImg(ct)).length);
+            setText(`oi-count-${tab}`, list.filter(isOwnImg).length);
         }
 
         function renderAllCustomTexts() {
@@ -8767,7 +8859,8 @@ Alle sind herzlich eingeladen!</textarea></div>
         function deleteSelectedCustomText() {
             if (!selectedEl || !selectedEl.classList.contains('custom-text')) return;
             const { ctTab, ctId } = selectedEl.dataset;
-            if (confirm('Diesen Text löschen?')) removeCustomText(ctTab, ctId);
+            const kind = selectedEl.classList.contains('ownimg-el') ? 'Dieses Bild' : selectedEl.classList.contains('sticker-el') ? 'Diesen Sticker' : 'Diesen Text';
+            if (confirm(kind + ' löschen?')) removeCustomText(ctTab, ctId);
         }
 
         function bindDraggable(el) {
@@ -11384,6 +11477,12 @@ Alle sind herzlich eingeladen!</textarea></div>
                 const caption = kids.find(c => c.matches('[data-section="caption"]'));
                 const more = kids.filter(c => c.matches('[data-section="tabcopy"], [data-section="pack"], .pack-btn'));
                 if (!content || !design) return;
+                // Schnellzugriff: eigenes Bild (Screenshot, Foto) direkt aus dem Inhalt einfügen
+                if ($(`oi-file-${tab}`) && !content.querySelector('.oi-quick')) {
+                    const qb = `<button type="button" class="copy-action-btn secondary-action oi-quick" onclick="$('oi-file-${tab}').click()">🖼️ Bild oder Screenshot einfügen</button>`;
+                    const clr = content.querySelector('.clear-tab-btn');
+                    if (clr) clr.insertAdjacentHTML('beforebegin', qb); else (content.querySelector(':scope > .details-body') || content).insertAdjacentHTML('beforeend', qb);
+                }
                 content.classList.add('sec-content'); design.classList.add('sec-design');
                 caption?.classList.add('sec-caption'); more.forEach(m => m.classList.add('sec-more'));
                 const groups = { content: true, design: true, caption: !!caption, more: more.length > 0 };
@@ -12482,6 +12581,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     ${row('styles', `✨ Gespeicherte Design-Stile: ${(sd.designStyles || []).length}`, (sd.designStyles || []).length)}
                     ${row('fonts', `🔤 Eigene Schriften: ${(sd.fonts || []).length}`, (sd.fonts || []).length)}
                     ${row('teamphotos', `📸 Mannschaftsfotos: ${(sd.teamPhotos || []).length}`, (sd.teamPhotos || []).length)}
+                    ${row('ownimgs', `🖼️ Eigene Bilder auf Grafiken: ${(sd.ownImages || []).length}`, (sd.ownImages || []).length)}
                     ${row('lists', '🏷️ Mannschaften & Positionen (Auswahllisten)', 1)}
                 </div>
                 ${vRows ? `<div class="pack-group"><b>Grafiken (ersetzt die jeweilige Mannschaft)</b>${vRows}</div>` : ''}`;
@@ -12525,6 +12625,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 doList('styles', 'designStyles', '✨ Design-Stile');
                 doList('fonts', 'fonts', '🔤 Eigene Schriften');
                 doList('teamphotos', 'teamPhotos', '📸 Mannschaftsfotos', t => t.id);
+                doList('ownimgs', 'ownImages', '🖼️ Eigene Bilder', t => t.id);
                 if (pick.has('fonts')) { registerCustomFonts(); refreshFontSelects(); }
                 if (pick.has('lists')) {
                     ['teams', 'positions'].forEach(f => {
@@ -12576,7 +12677,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         const SYNC_KDF_ITER = 200000;
         const SYNC_TERMS = 'AGB 10.11.2026 § 12a';   // Stand der Zustimmung (wird beim Einrichten gespeichert)
         const SYNC_FILE_MIN = 1024;          // Daten-URLs ab dieser Länge werden als eigene Datei übertragen
-        const SYNC_COLLS = ['players', 'opponents', 'sponsors', 'templates', 'designStyles', 'fonts', 'teamPhotos'];
+        const SYNC_COLLS = ['players', 'opponents', 'sponsors', 'templates', 'designStyles', 'fonts', 'teamPhotos', 'ownImages'];
         const SYNC_PW_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
         let syncState = null;                // Schlüssel im Arbeitsspeicher
         const syncIdCache = new Map();       // Daten-URL → Datei-ID (je Schlüssel)
@@ -12825,7 +12926,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             });
             return plan;
         }
-        const SYNC_LABELS = { players: '👥 Spieler & Trainer', opponents: '🛡️ Gegner', sponsors: '🤝 Sponsoren', templates: '🖼️ Hintergründe', designStyles: '✨ Design-Stile', fonts: '🔤 Schriften', teamPhotos: '📸 Mannschaftsfotos' };
+        const SYNC_LABELS = { players: '👥 Spieler & Trainer', opponents: '🛡️ Gegner', sponsors: '🤝 Sponsoren', templates: '🖼️ Hintergründe', designStyles: '✨ Design-Stile', fonts: '🔤 Schriften', teamPhotos: '📸 Mannschaftsfotos', ownImages: '🖼️ Eigene Bilder' };
         function syncKeyLabel(k) {
             if (k.startsWith('slot.')) { const v = k.slice(5, 7); return '📋 ' + (prefs.versionNames?.[v] || 'Mannschaft ' + v.slice(1)); }
             if (k === 'vn') return '📋 Namen der Mannschaften';
@@ -14918,7 +15019,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         const UI_FIXED_TABS = ['start', 'stammdaten'];
         const UI_SECTIONS = [
             ['layout', '🧩 Layout'], ['styles', '✨ Design-Stile'], ['pitch', '⚽ Spielfeld & Spieler-Look'], ['colors', '🎨 Farben & Schrift'], ['boxes', '🔲 Kästen & Rahmen'], ['design', '🖼️ Hintergrund'], ['photos', '👥 Spielerfotos & Zusatzspieler'],
-            ['logo', '🏷️ Wappen & Vereinslogo'], ['sponsors', '🤝 Sponsoren'], ['ctexts', '✍️ Eigene Texte'], ['video', '🎬 Video (Reel)'], ['extras', '✨ Extras'], ['labels', '🔤 Feste Texte ändern'],
+            ['logo', '🏷️ Wappen & Vereinslogo'], ['sponsors', '🤝 Sponsoren'], ['ownimgs', '🖼️ Eigene Bilder'], ['ctexts', '✍️ Eigene Texte'], ['video', '🎬 Video (Reel)'], ['extras', '✨ Extras'], ['labels', '🔤 Feste Texte ändern'],
             ['caption', '💬 Text für den Beitrag'], ['tabcopy', '📋 Aus anderer Mannschaft übernehmen'], ['pack', '📦 Mehrere Grafiken teilen']
         ];
         const UI_SIMPLE_HIDDEN = ['ctexts', 'labels', 'tabcopy', 'pack', 'extras', 'video'];
@@ -15875,6 +15976,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 });
 
                 appReady = true;
+                setTimeout(() => cleanupOwnImages().catch(() => {}), 4000);
 
                 try {
                     const msg = sessionStorage.getItem('vg_toast');
