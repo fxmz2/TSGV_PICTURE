@@ -192,6 +192,29 @@ async function makePhotos(browser) {
             stammdaten.templates = []; await onStammdatenChanged('templates'); selectBg('post', 'feed', DEFAULT_BG); selectBg('post', 'story', DEFAULT_BG);
             return r; });
         check('Hintergrund einmal hochladen → für Story & Beitrag (Format änderbar)', bg.format === 'both' && bg.grids && bg.used && bg.feedOnly, JSON.stringify(bg));
+        // Speichern: Bilder als eigene Einträge (nur neue Bilder werden geschrieben), alte Stände weiter lesbar
+        const st = await page.evaluate(async () => { const r = {};
+            const noise = () => { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), d = x.createImageData(200, 200);
+                for (let i = 0; i < d.data.length; i++) d.data[i] = (i % 4 === 3) ? 255 : Math.random() * 255; x.putImageData(d, 0, 0); return c.toDataURL('image/png'); };
+            const bigIn = v => { let n = 0; (function walk(x) { if (typeof x === 'string') { if (x.length >= IMG_SPLIT_MIN && x.startsWith('data:')) n++; } else if (x && typeof x === 'object') Object.values(x).forEach(walk); })(v); return n; };
+            const n0 = (await listImgKeys(clubNs)).length;
+            stammdaten.ownImages.push({ id: 'oi_t1', name: 'Test', img: noise() });
+            await saveStammdaten();
+            const raw = await localforage.getItem(STORE.stammdaten);
+            r.light = bigIn(raw) === 0 && JSON.stringify(raw).includes(IMG_REF);
+            const keys = (await listImgKeys(clubNs)).length; r.keys = keys - n0;
+            const before = JSON.stringify(stammdaten);
+            r.same = JSON.stringify(await readStammdaten()) === before;
+            stammdaten.ownImages.push({ id: 'oi_t2', name: 'Test 2', img: noise() });
+            await saveStammdaten(); r.added = (await listImgKeys(clubNs)).length === keys + 1;
+            stammdaten.ownImages = stammdaten.ownImages.filter(o => o.id !== 'oi_t2');
+            await saveStammdaten(); r.removed = (await listImgKeys(clubNs)).length === keys;
+            await localforage.setItem(STORE.stammdaten, JSON.parse(JSON.stringify(stammdaten)));   // Stand vor 28.6: Bilder direkt im Eintrag
+            r.oldOk = JSON.stringify(await readStammdaten()) === before;
+            await saveStammdaten(); r.migrated = bigIn(await localforage.getItem(STORE.stammdaten)) === 0 && (await listImgKeys(clubNs)).length === keys;
+            stammdaten.ownImages = []; await saveStammdaten(); r.clean = (await listImgKeys(clubNs)).length === n0;
+            return r; });
+        check('Speichern: Fotos als eigene Einträge, nur neue Bilder schreiben, aufräumen, alte Stände lesbar', st.light && st.keys === 1 && st.same && st.added && st.removed && st.oldOk && st.migrated && st.clean, JSON.stringify(st));
         // Foto-Umschalter
         await page.click('.tab-btn[data-tab="potm"]');
         await page.selectOption('#in-potm-player', 'Max Muster');

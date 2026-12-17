@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.5</title>
+    <title>Match-Shot – Grafiken für Vereine 28.6</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3803,7 +3803,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.5";
+        const APP_VERSION = "28.6";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -4675,15 +4675,104 @@ Alle sind herzlich eingeladen!</textarea></div>
             stammdaten.sponsors.sort((a, b) => coll.compare(a.name, b.name));
         }
 
-        async function saveStammdaten() {
-            try {
-                await localforage.setItem(STORE.stammdaten, stammdaten);
-                markSaved();
-            } catch (e) {
-                console.warn('Stammdaten speichern fehlgeschlagen:', e);
-                alert('Speichern fehlgeschlagen – evtl. ist der Gerätespeicher voll.');
+        /* Bilder als eigene Einträge (ab 28.6): Der Stammdaten-Eintrag enthält statt jedes großen Bildes nur einen Verweis
+           „msimg:<Schlüssel>“, das Bild liegt unter vg_<Verein>img_<Schlüssel> (Schlüssel = Prüfsumme des Inhalts).
+           Vorher wurde bei jeder Änderung der ganze Datenbestand (alle Fotos, oft Hunderte MB) auf einmal neu geschrieben –
+           auf dem iPhone brach das mit „Speicher voll“ ab. Jetzt werden nur neue Bilder geschrieben, nicht mehr benutzte gelöscht.
+           Ältere Stände (Bilder direkt im Eintrag) werden weiter gelesen und beim nächsten Speichern umgestellt. */
+        const IMG_REF = 'msimg:';
+        const IMG_SPLIT_MIN = 20000;          // Daten-URLs ab dieser Länge werden ausgelagert
+        const imgKeyPrefix = ns => 'vg_' + ns + 'img_';
+        let storedImgKeys = null;             // vorhandene Bild-Einträge des aktuellen Vereins
+        let imgKeyCache = new Map();          // Bild (Daten-URL) → Schlüssel
+        let stammSaveChain = Promise.resolve();
+        function imgHash(str) {
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + '_' + str.length.toString(36);
+        }
+        const isPlainObj = o => !!o && typeof o === 'object' && (Object.getPrototypeOf(o) === Object.prototype || Object.getPrototypeOf(o) === null);
+        /* Kopie ohne große Bilder; used: Schlüssel → Bild */
+        function splitImages(v, used, cache) {
+            if (typeof v === 'string') {
+                if (v.length < IMG_SPLIT_MIN || !v.startsWith('data:')) return v;
+                const k = imgKeyCache.get(v) || imgHash(v);
+                cache.set(v, k); used.set(k, v);
+                return IMG_REF + k;
             }
-            updateStorageInfo();
+            if (Array.isArray(v)) return v.map(x => splitImages(x, used, cache));
+            if (isPlainObj(v)) { const r = {}; for (const k in v) r[k] = splitImages(v[k], used, cache); return r; }
+            return v;
+        }
+        function collectImgRefs(v, refs) {
+            if (typeof v === 'string') { if (v.startsWith(IMG_REF)) refs.add(v.slice(IMG_REF.length)); return; }
+            if (Array.isArray(v)) v.forEach(x => collectImgRefs(x, refs));
+            else if (isPlainObj(v)) for (const k in v) collectImgRefs(v[k], refs);
+        }
+        function resolveImgRefs(v, data) {
+            if (typeof v === 'string') {
+                if (!v.startsWith(IMG_REF)) return v;
+                const k = v.slice(IMG_REF.length), d = data.get(k) || '';
+                if (d) imgKeyCache.set(d, k);
+                return d;
+            }
+            if (Array.isArray(v)) return v.map(x => resolveImgRefs(x, data));
+            if (isPlainObj(v)) { const r = {}; for (const k in v) r[k] = resolveImgRefs(v[k], data); return r; }
+            return v;
+        }
+        async function listImgKeys(ns) {
+            const pre = imgKeyPrefix(ns);
+            return (await localforage.keys()).filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
+        }
+        /* Stammdaten des aktuellen Vereins lesen (Verweise werden durch die Bilder ersetzt) */
+        async function readStammdaten() {
+            const raw = await localforage.getItem(STORE.stammdaten);
+            storedImgKeys = new Set(await listImgKeys(clubNs));
+            imgKeyCache = new Map();
+            if (!raw) return null;
+            const refs = new Set(); collectImgRefs(raw, refs);
+            const data = new Map(), pre = imgKeyPrefix(clubNs), list = [...refs];
+            for (let i = 0; i < list.length; i += 20)
+                await Promise.all(list.slice(i, i + 20).map(async k => { const d = await localforage.getItem(pre + k); if (typeof d === 'string') data.set(k, d); }));
+            if (list.some(k => !data.has(k))) console.warn('Fehlende Bilder:', list.filter(k => !data.has(k)).length);
+            return resolveImgRefs(raw, data);
+        }
+        async function writeStammdaten() {
+            if (!storedImgKeys) storedImgKeys = new Set(await listImgKeys(clubNs));
+            const used = new Map(), cache = new Map(), pre = imgKeyPrefix(clubNs);
+            const light = splitImages(stammdaten, used, cache);
+            // 1. neue Bilder schreiben, 2. Verzeichnis, 3. nicht mehr benutzte Bilder löschen (so ist jeder Zwischenstand lesbar)
+            for (const [k, d] of used) {
+                if (storedImgKeys.has(k)) continue;
+                await localforage.setItem(pre + k, d);
+                storedImgKeys.add(k);
+            }
+            await localforage.setItem(STORE.stammdaten, light);
+            imgKeyCache = cache;
+            for (const k of [...storedImgKeys]) {
+                if (used.has(k)) continue;
+                try { await localforage.removeItem(pre + k); storedImgKeys.delete(k); } catch (e) {}
+            }
+        }
+        async function saveStammdaten() {
+            // nacheinander speichern – sonst könnte ein Speichervorgang die Bilder des anderen löschen
+            const run = stammSaveChain.then(async () => {
+                try {
+                    await writeStammdaten();
+                    markSaved();
+                } catch (e) {
+                    console.warn('Stammdaten speichern fehlgeschlagen:', e);
+                    storedImgKeys = null;   // beim nächsten Mal neu einlesen
+                    const full = /quota/i.test(e?.name || '') || /quota|space|full/i.test(e?.message || '');
+                    alert((full ? 'Speichern fehlgeschlagen: Der Speicher für Match-Shot ist voll.' : 'Speichern fehlgeschlagen (' + (e?.name || 'Fehler') + ').')
+                        + '\n\nTipp: Unter „Daten“ → „🧹 Speicher optimieren“ die Fotos verkleinern, nicht mehr benötigte Hintergründe/Fotos löschen und ein Backup machen.');
+                }
+                updateStorageInfo();
+            });
+            stammSaveChain = run.catch(() => {});
+            return run;
         }
 
         async function onStammdatenChanged(type) {
@@ -12151,7 +12240,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         let otherTabSaved = false;
         const SAVE_STAMP = 'matchshot-saved';
         function markSaved() { try { localStorage.setItem(SAVE_STAMP, Date.now() + ':' + Math.random().toString(36).slice(2)); } catch (e) {} }
-        window.addEventListener('storage', e => { if (e.key === SAVE_STAMP) otherTabSaved = true; });
+        window.addEventListener('storage', e => { if (e.key === SAVE_STAMP) { otherTabSaved = true; storedImgKeys = null; } });   // Bilder-Liste beim nächsten Speichern neu einlesen
         function onAppHidden() { if (savePending || !otherTabSaved) saveSlotNow(); }
         function onAppVisible() {
             checkForAppUpdate();   // App kommt aus dem Hintergrund zurück → nach neuer Version schauen
@@ -14547,7 +14636,8 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
         async function refreshPreview(quiet) {
             if (savePending) await saveSlotNow();   // nur offene eigene Eingaben sichern – sonst den Speicherstand übernehmen (z.B. vom Sync oder einem 2. Browser-Tab)
-            const sd = await localforage.getItem(STORE.stammdaten);
+            await stammSaveChain;
+            const sd = await readStammdaten();
             if (sd) { stammdaten = { ...emptyStammdaten(), ...sd }; sortStammdaten(); }
             templateUrlCache.forEach(url => URL.revokeObjectURL(url)); templateUrlCache.clear();
             fxCache.clear();
@@ -15546,6 +15636,12 @@ Alle sind herzlich eingeladen!</textarea></div>
             return false;
         }
         async function copyNamespace(fromNs, toNs, move) {
+            // ausgelagerte Bilder zuerst (der Stammdaten-Eintrag verweist auf sie)
+            for (const k of await listImgKeys(fromNs)) {
+                const v = await localforage.getItem(imgKeyPrefix(fromNs) + k);
+                if (v !== null && v !== undefined) await localforage.setItem(imgKeyPrefix(toNs) + k, v);
+                if (move) await localforage.removeItem(imgKeyPrefix(fromNs) + k);
+            }
             for (const k of NS_KEYS) {
                 const v = await localforage.getItem('vg_' + fromNs + k);
                 if (v !== null && v !== undefined) await localforage.setItem('vg_' + toNs + k, v);
@@ -15873,7 +15969,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 }
                 Object.assign(prefs, clubPrefDefaults(), prefs.byClub[clubNs] || (clubNs ? {} : pickClubPrefs()));
                 await migrateLegacyData();
-                stammdaten = { ...emptyStammdaten(), ...(await localforage.getItem(STORE.stammdaten) || {}) };
+                stammdaten = { ...emptyStammdaten(), ...(await readStammdaten() || {}) };
                 sortStammdaten();
                 applyVersionNames();
                 setText('app-version-label', 'Version ' + APP_VERSION);

@@ -16,6 +16,7 @@ Alle Vereinsdaten liegen getrennt je Vereinscode (`vg_c_<CODE>_…`, Demo: `vg_c
 | Schlüssel | Inhalt |
 |---|---|
 | `vg_c_<CODE>_stammdaten` | Spieler (inkl. Fotos als Data-URL), Gegner, Sponsoren, Hintergründe, Mannschaften, Positionen, Einwilligungs-Schalter |
+| `vg_c_<CODE>_img_<Schlüssel>` | Ab 28.6: jedes große Bild (Daten-URL ab 20 000 Zeichen: Fotos, Freigestellte, Hintergründe, eigene Bilder …) als eigener Eintrag; in `stammdaten` steht nur `msimg:<Schlüssel>` (Prüfsumme des Inhalts, `imgHash`). `readStammdaten()` setzt die Bilder wieder ein, `writeStammdaten()` schreibt nur neue Bilder, dann das Verzeichnis, dann löscht es unbenutzte (nacheinander über `stammSaveChain`). Ältere Stände mit Bildern direkt im Eintrag werden gelesen und beim nächsten Speichern umgestellt. `copyNamespace()` kopiert die Bild-Einträge mit. |
 | `vg_c_<CODE>_slot_v1..v3` | Die drei Versionen: Eingaben, Positionen, Design je Reiter (`tabSettings`), Texte, Spielplan |
 | `vg_c_<CODE>_current_version` | zuletzt geöffnete Version |
 | `vg_club` | aktuell freigeschalteter Verein (Code, Name, Wappen, Ablaufdatum, Paket) |
