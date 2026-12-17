@@ -617,6 +617,33 @@ async function makePhotos(browser) {
             return r; });
         check('Foto-Effekte (Sticker-Rand, bleibt nach Aktualisieren, abschaltbar)', fx.fx && fx.stays && fx.off, JSON.stringify(fx));
         check('Sticker: einfügen (versetzt), Farbe, gespeichert, Zähler, Export', fx.sticker && fx.color && fx.saved && fx.badge && fx.export, JSON.stringify(fx));
+        // 🖼️ Eigene Bilder: bis zu 3 je Vorlage, über der Grafik, Rahmen, gespeichert ohne Bilddaten im Versions-Stand
+        await page.evaluate(() => { switchTab('post'); customTexts.post = (customTexts.post || []).filter(c => c.type !== 'image'); renderCustomTextEditors('post'); renderCustomTextElements('post'); });
+        await page.setInputFiles('#oi-file-post', [photos[0], photos[1]]); await page.waitForTimeout(800);
+        await page.setInputFiles('#oi-file-post', [photos[2], photos[3]]); await page.waitForTimeout(800);
+        const oi = await page.evaluate(async () => { const r = {};
+            const feed = document.querySelectorAll('#capture-post-feed .ownimg-el img.ct-ownimg'), story = document.querySelectorAll('#capture-post-story .ownimg-el img.ct-ownimg');
+            r.max3 = feed.length === 3 && story.length === 3 && (customTexts.post || []).filter(c => c.type === 'image').length === 3;
+            r.apart = new Set([...document.querySelectorAll('#capture-post-feed .ownimg-el')].map(e => e.style.left + e.style.top)).size === 3;
+            r.list = document.querySelectorAll('#oi-list-post .oi-item').length === 3 && $('oi-count-post').textContent === '3' && $('oi-add-post').disabled;
+            r.visible = feed[0].getBoundingClientRect().width > 40 && /^data:image\//.test(feed[0].getAttribute('src'));
+            const fr = document.querySelector('#oi-list-post .oi-item select[data-field="frame"]'); fr.value = 'white'; fr.dispatchEvent(new Event('change', { bubbles: true }));
+            r.frame = document.querySelectorAll('#capture-post-feed img.ct-ownimg.fr-white').length === 1;
+            const tg = document.querySelectorAll('#oi-list-post .oi-item select[data-field="target"]')[1]; tg.value = 'story'; tg.dispatchEvent(new Event('change', { bubbles: true }));
+            r.target = document.querySelectorAll('#capture-post-feed .ownimg-el').length === 2 && document.querySelectorAll('#capture-post-story .ownimg-el').length === 3;
+            const slot = JSON.stringify(collectSlotData().customTexts.post || []);
+            r.lean = !slot.includes('data:image') && (stammdaten.ownImages || []).length >= 3;
+            r.textOnly = !isTextElement(document.querySelector('#capture-post-feed .ownimg-el'));
+            r.quick = !!document.querySelector('#editor-post > .sec-content .oi-quick') && document.querySelectorAll('.oi-quick').length >= 10;
+            r.export = (await renderElementToCanvas($('capture-post-feed'))).width === 1200;
+            removeCustomText('post', customTexts.post.filter(c => c.type === 'image')[0].id);
+            r.removed = document.querySelectorAll('#capture-post-story .ownimg-el').length === 2 && !$('oi-add-post').disabled;
+            await saveSlotNow(); const n0 = stammdaten.ownImages.length; r.cleaned = (await cleanupOwnImages()) >= 1 && stammdaten.ownImages.length === n0 - 1 && document.querySelectorAll('#capture-post-story .ownimg-el img').length === 2;
+            customTexts.post = customTexts.post.filter(c => c.type !== 'image'); renderCustomTextEditors('post'); renderCustomTextElements('post'); await saveSlotNow(); await cleanupOwnImages();
+            r.empty = stammdaten.ownImages.length === 0;
+            return r; });
+        check('Eigene Bilder: bis zu 3 je Vorlage, versetzt über der Grafik, Rahmen, Feed/Story, Export', oi.max3 && oi.apart && oi.list && oi.visible && oi.frame && oi.target && oi.export && oi.textOnly && oi.quick, JSON.stringify(oi));
+        check('Eigene Bilder: Bilddaten außerhalb des Versions-Stands, löschen und aufräumen', oi.lean && oi.removed && oi.cleaned && oi.empty, JSON.stringify(oi));
         // Werkzeuge (⋯ Mehr: Drehen, genaue Werte), Einrasten an anderen Elementen, Reel-Einflug-Arten
         const tools = await page.evaluate(async () => { const r = {}; switchTab('ergebnis');
             const el = $('out-ergebnis-score'); selectElement(el); toggleElMore(true);
