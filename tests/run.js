@@ -108,6 +108,7 @@ async function makePhotos(browser) {
         await page.waitForTimeout(800);
         check('Landingpage: alle Bilder geladen', await page.evaluate(() => [...document.querySelectorAll('.lp-gallery img, .lp-step img, .lp-role img')].every(i => i.complete && i.naturalWidth > 0)));
         check('Landingpage: Testmonat per E-Mail anfragen', await page.evaluate(() => /^mailto:info@match-shot\.de\?subject=[\s\S]*(Testmonat|Start-Aktion)[\s\S]*&body=[\s\S]*Wappen/.test(decodeURIComponent($('lp-buy-btn').href))));
+        check('Landingpage: Vereinscode auch per Instagram-Nachricht anfragen', await page.evaluate(() => $('lp-dm-btn')?.href === 'https://ig.me/m/match_shot_de' && /match_shot_de/.test(document.querySelector('.license-contact')?.innerHTML || '')));
         check('Landingpage: Start-Aktion „Rückrunde gratis“ nur bis 31.01.2027', await page.evaluate(() => promoActive(new Date('2027-01-31T20:00:00')) && !promoActive(new Date('2027-02-01T00:01:00'))
             && $('lp-promo').hidden === !promoActive() && (!promoActive() || (/R%C3%BCckrunde|Rückrunde/.test(decodeURIComponent($('lp-buy-btn').href)) && /30\.06\.2027/.test($('lp-promo').textContent)))));
         check('Landingpage: Preise Basis & Advanced', await page.evaluate(() => { const t = $('lp-prices')?.textContent || ''; return document.querySelectorAll('.lp-price').length === 2 && /24,99/.test(t) && /39,99/.test(t) && /14 Vorlagen/.test(document.querySelector('.lp-feats').textContent); }));

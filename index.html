@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.2</title>
+    <title>Match-Shot – Grafiken für Vereine 28.3</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1849,9 +1849,10 @@
                 <div class="lp-two">
                     <div class="lp-box">
                         <h2>Match-Shot für deinen Verein</h2>
-                        <p id="lp-buy-text">Testet Match-Shot einen Monat kostenlos mit euren eigenen Spielern und Fotos – ohne Wasserzeichen und unverbindlich. Einfach per E-Mail anfragen und das Vereinswappen anhängen: Freischaltung innerhalb von 48 Stunden.</p>
+                        <p id="lp-buy-text">Testet Match-Shot einen Monat kostenlos mit euren eigenen Spielern und Fotos – ohne Wasserzeichen und unverbindlich. Einfach per E-Mail oder Instagram-Nachricht anfragen und das Vereinswappen mitschicken: Freischaltung innerhalb von 48 Stunden.</p>
                         <a id="lp-buy-btn" class="lp-btn primary" href="mailto:info@match-shot.de">✉️ Testmonat anfragen</a>
-                        <div class="lp-note">oder direkt an <a href="mailto:info@match-shot.de" style="color:inherit;">info@match-shot.de</a></div>
+                        <a id="lp-dm-btn" class="lp-btn ghost" href="https://ig.me/m/match_shot_de" target="_blank" rel="noopener" style="margin-top:8px;">📸 Per Instagram anfragen</a>
+                        <div class="lp-note">oder direkt an <a href="mailto:info@match-shot.de" style="color:inherit;">info@match-shot.de</a> · Instagram <a href="https://ig.me/m/match_shot_de" target="_blank" rel="noopener" style="color:inherit;">@match_shot_de</a></div>
                     </div>
                     <div class="lp-box">
                         <h2>Match-Shot auf Instagram</h2>
@@ -1873,7 +1874,7 @@
             <button type="button" id="license-cancel" class="license-cancel" onclick="hideLicenseOverlay()" hidden>Abbrechen</button>
             <button type="button" id="license-backup" class="license-cancel" onclick="exportConfigJSON()" hidden>💾 Trotzdem Backup meiner Daten sichern</button>
             <button type="button" id="license-demo" class="license-cancel" onclick="setVal('license-input', DEMO_CODE); submitLicenseCode();">🧪 Erst einmal testen (Demo-Modus)</button>
-            <p class="license-contact">Noch keinen Code oder Fragen? ✉️ <a href="mailto:info@match-shot.de">info@match-shot.de</a></p>
+            <p class="license-contact">Noch keinen Code oder Fragen? ✉️ <a href="mailto:info@match-shot.de">info@match-shot.de</a> · 📸 <a href="https://ig.me/m/match_shot_de" target="_blank" rel="noopener">@match_shot_de</a> (Instagram-Nachricht)</p>
             <div class="app-footer" style="margin-top:14px;">
                 <a href="impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="agb.html" target="_blank" rel="noopener">AGB</a>
             </div>
@@ -2145,7 +2146,7 @@
                     <b>📦 Basis-Paket</b>
                     Im Advanced-Paket zusätzlich enthalten: Eckbälle, Neuzugang/Spielervorstellung, Danke-Sponsor, Wochenende (Vorschau & Ergebnisse),
                     Sponsorenleisten, „Präsentiert von“, zusätzliche Spieler, Freistellen (KI), Schrift-Effekte, Spielplan-Import und Grafik-Paket.
-                    Für ein Upgrade schreib uns: <a href="mailto:info@match-shot.de?subject=Match-Shot%20Upgrade%20auf%20Advanced">info@match-shot.de</a>
+                    Für ein Upgrade schreib uns: <a href="mailto:info@match-shot.de?subject=Match-Shot%20Upgrade%20auf%20Advanced">info@match-shot.de</a> oder per <a href="https://ig.me/m/match_shot_de" target="_blank" rel="noopener">Instagram-Nachricht</a>
                 </div>
 
                 <details class="sect" id="ui-settings">
@@ -2195,7 +2196,7 @@
                 <div class="app-footer">
                     Match-Shot <span id="app-version-label"></span> · © [Anbieter]<br>
                     <a href="impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="agb.html" target="_blank" rel="noopener">AGB</a><br>
-                    Hilfe & Kontakt: <a href="mailto:info@match-shot.de">info@match-shot.de</a><br>
+                    Hilfe & Kontakt: <a href="mailto:info@match-shot.de">info@match-shot.de</a> · <a href="https://ig.me/m/match_shot_de" target="_blank" rel="noopener">Instagram-Nachricht</a><br>
                     Tipps & Beispiele auf Instagram: <a href="https://www.instagram.com/match_shot_de/" target="_blank" rel="noopener">@match_shot_de</a>
                 </div>
             </div>
@@ -2205,7 +2206,7 @@
                 <div class="notice-card info" style="margin-top:20px;">
                     <b>🔒 Advanced-Funktion</b>
                     <span id="locked-text">Dieser Reiter ist im Advanced-Paket enthalten.</span>
-                    Für ein Upgrade schreib uns an <a href="mailto:info@match-shot.de?subject=Match-Shot%20Upgrade%20auf%20Advanced">info@match-shot.de</a> – deine Daten bleiben erhalten.
+                    Für ein Upgrade schreib uns an <a href="mailto:info@match-shot.de?subject=Match-Shot%20Upgrade%20auf%20Advanced">info@match-shot.de</a> oder per <a href="https://ig.me/m/match_shot_de" target="_blank" rel="noopener">Instagram-Nachricht</a> – deine Daten bleiben erhalten.
                 </div>
             </div>
 
@@ -3795,7 +3796,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.2";
+        const APP_VERSION = "28.3";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -13319,7 +13320,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (warn) warn.hidden = true;
             if (!club || club.demo || !club.validUntil) return;
             if (isLicenseExpired(club)) {
-                showLicenseOverlay(false, `Die Lizenz für ${club.name} ist am ${formatIsoDate(club.validUntil)} abgelaufen. Zum Verlängern schreib uns an ${CONTACT_EMAIL}. Deine Daten bleiben auf diesem Gerät erhalten.`, { expired: true });
+                showLicenseOverlay(false, `Die Lizenz für ${club.name} ist am ${formatIsoDate(club.validUntil)} abgelaufen. Zum Verlängern schreib uns an ${CONTACT_EMAIL} oder per Instagram an ${CONTACT_INSTA}. Deine Daten bleiben auf diesem Gerät erhalten.`, { expired: true });
                 return;
             }
             const days = daysUntil(club.validUntil);
@@ -13329,7 +13330,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             }
         }
 
-        const CONTACT_EMAIL = 'info@match-shot.de';
+        const CONTACT_EMAIL = 'info@match-shot.de', CONTACT_INSTA = '@match_shot_de';
         /* Landingpage: Links für Bestellung und Instagram – sobald vorhanden hier eintragen.
            Ohne Bestell-Link öffnet „Testmonat anfragen“ eine vorausgefüllte E-Mail. */
         const LANDING_LINKS = { kaufen: '', instagram: 'https://www.instagram.com/match_shot_de/' };
@@ -13357,7 +13358,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             if ($('lp-promo')) $('lp-promo').hidden = !promo;
             if (buy && !LANDING_LINKS.kaufen) buy.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`;
             if (buy && promo && !LANDING_LINKS.kaufen) buy.textContent = '🎁 Rückrunde gratis sichern';
-            if (promo && $('lp-buy-text')) $('lp-buy-text').textContent = 'Start-Aktion: Wer bis 31.01.2027 bestellt, nutzt Match-Shot die ganze Rückrunde kostenlos – mit euren eigenen Spielern und Fotos, ohne Wasserzeichen. Einfach per E-Mail anfragen und das Vereinswappen mitschicken.';
+            if (promo && $('lp-buy-text')) $('lp-buy-text').textContent = 'Start-Aktion: Wer bis 31.01.2027 bestellt, nutzt Match-Shot die ganze Rückrunde kostenlos – mit euren eigenen Spielern und Fotos, ohne Wasserzeichen. Einfach per E-Mail oder Instagram-Nachricht anfragen und das Vereinswappen mitschicken.';
             [['lp-buy-btn', LANDING_LINKS.kaufen, '🛒 Jetzt bestellen'], ['lp-insta-btn', LANDING_LINKS.instagram, '📸 @match_shot_de folgen']].forEach(([id, url, label]) => {
                 const a = $(id);
                 if (!a || !url) return;
@@ -13451,7 +13452,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 const entry = await findLicenseEntry(map, code);
                 if (!entry) { errEl.textContent = 'Dieser Code ist unbekannt.'; return; }
                 if (entry.validUntil && todayISO() > entry.validUntil) {
-                    errEl.textContent = `Die Lizenz für diesen Code ist am ${formatIsoDate(entry.validUntil)} abgelaufen. Zum Verlängern schreib uns an ${CONTACT_EMAIL}.`;
+                    errEl.textContent = `Die Lizenz für diesen Code ist am ${formatIsoDate(entry.validUntil)} abgelaufen. Zum Verlängern schreib uns an ${CONTACT_EMAIL} oder per Instagram an ${CONTACT_INSTA}.`;
                     return;
                 }
                 const previousName = club ? club.name : null;
@@ -13485,7 +13486,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 await localforage.removeItem(STORE.club);
                 markUnlocked(false);
                 renderAll();
-                if (LICENSE_REQUIRED) showLicenseOverlay(false, `Dein Vereinscode ist nicht mehr gültig. Bei Fragen schreib uns an ${CONTACT_EMAIL}.`);
+                if (LICENSE_REQUIRED) showLicenseOverlay(false, `Dein Vereinscode ist nicht mehr gültig. Bei Fragen schreib uns an ${CONTACT_EMAIL} oder per Instagram an ${CONTACT_INSTA}.`);
                 return;
             }
             let changed = false;
