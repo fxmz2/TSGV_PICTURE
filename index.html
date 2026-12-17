@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.1</title>
+    <title>Match-Shot – Grafiken für Vereine 28.2</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -744,6 +744,9 @@
         .lp-role ul { margin: 0; padding: 0; list-style: none; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.45; color: #bcd3da; }
         .lp-role li { padding-left: 18px; position: relative; margin-bottom: 5px; }
         .lp-role li::before { content: '✓'; position: absolute; left: 0; color: #2ec4b6; font-weight: bold; }
+        .lp-promo { max-width: 720px; margin: 0 auto 16px; background: linear-gradient(135deg, #e07a2f, #f0a35e); color: #1a0f00; border-radius: 14px; padding: 14px 16px; font-family: Arial, sans-serif; box-shadow: 0 8px 24px #0004; }
+        .lp-promo b.lp-promo-t { display: block; font-size: 17px; margin-bottom: 4px; }
+        .lp-promo small { display: block; margin-top: 6px; font-size: 12px; opacity: .85; }
         .lp-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 720px; margin: 0 auto; }
         .lp-price { position: relative; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 22px 18px 18px; text-align: center; }
         .lp-price.best { border-color: #e07a2f; box-shadow: 0 6px 22px rgba(224,122,47,0.25); }
@@ -1812,6 +1815,7 @@
             <section class="lp-section lp-wrap" id="lp-prices">
                 <h2>Preise</h2>
                 <p class="lp-sub">Einführungspreise · je 12 Monate für den ganzen Verein · der erste Monat ist kostenlos</p>
+                <div class="lp-promo" id="lp-promo" hidden><b class="lp-promo-t">🎁 Start-Aktion: Rückrunde gratis</b>Wer bis <b>31.01.2027</b> bestellt, nutzt Match-Shot bis <b>30.06.2027</b> kostenlos – mit allen Vorlagen. Ab 01.07.2027 dann <b>Advanced zum Basis-Preis</b> (24,99 € statt 39,99 € je 12 Monate), solange ihr dabei bleibt.<small>Bis 30.06.2027 jederzeit per E-Mail kündbar – dann entstehen keine Kosten. Details in den <a href="agb.html" target="_blank" rel="noopener" style="color:inherit;">AGB (§ 3b)</a>.</small></div>
                 <div class="lp-prices">
                     <div class="lp-price">
                         <h3>Basis</h3>
@@ -3791,7 +3795,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.1";
+        const APP_VERSION = "28.2";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -13329,6 +13333,17 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* Landingpage: Links für Bestellung und Instagram – sobald vorhanden hier eintragen.
            Ohne Bestell-Link öffnet „Testmonat anfragen“ eine vorausgefüllte E-Mail. */
         const LANDING_LINKS = { kaufen: '', instagram: 'https://www.instagram.com/match_shot_de/' };
+        /* Start-Aktion „Rückrunde gratis“: Bestellungen bis 31.01.2027 → kostenlos bis 30.06.2027, danach Advanced zum Basis-Preis (AGB § 3b) */
+        const PROMO = { orderUntil: '2027-01-31', freeUntil: '2027-06-30' };
+        function promoActive(d = new Date()) { const t = new Date(PROMO.orderUntil + 'T23:59:59'); return d <= t; }
+        const ORDER_MAIL_PROMO = {
+            subject: 'Match-Shot – Start-Aktion: Rückrunde gratis für unseren Verein',
+            body: 'Hallo Match-Shot-Team,\n\nwir möchten bei der Start-Aktion mitmachen: Match-Shot bis 30.06.2027 kostenlos, ab 01.07.2027 Advanced zum Basis-Preis (24,99 € je 12 Monate).\n\n'
+                + 'Verein:\nAnsprechpartner:\nRechnungsadresse:\nTelefon (optional):\n\n'
+                + 'Unser Vereinswappen hängt an (PNG oder JPG, am besten ohne Hintergrund).\n'
+                + 'Wir bestätigen, dass wir berechtigt sind, das Wappen im Namen des Vereins zu verwenden, und erlauben Match-Shot, es für die Bereitstellung der App zu speichern und anzuzeigen.\n\n'
+                + 'Viele Grüße'
+        };
         const ORDER_MAIL = {
             subject: 'Match-Shot – Testmonat für unseren Verein',
             body: 'Hallo Match-Shot-Team,\n\nwir möchten Match-Shot einen Monat kostenlos mit unseren eigenen Daten testen.\n\n'
@@ -13338,8 +13353,11 @@ Alle sind herzlich eingeladen!</textarea></div>
                 + 'Viele Grüße'
         };
         function setupLandingLinks() {
-            const buy = $('lp-buy-btn');
-            if (buy && !LANDING_LINKS.kaufen) buy.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(ORDER_MAIL.subject)}&body=${encodeURIComponent(ORDER_MAIL.body)}`;
+            const buy = $('lp-buy-btn'), promo = promoActive(), mail = promo ? ORDER_MAIL_PROMO : ORDER_MAIL;
+            if ($('lp-promo')) $('lp-promo').hidden = !promo;
+            if (buy && !LANDING_LINKS.kaufen) buy.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`;
+            if (buy && promo && !LANDING_LINKS.kaufen) buy.textContent = '🎁 Rückrunde gratis sichern';
+            if (promo && $('lp-buy-text')) $('lp-buy-text').textContent = 'Start-Aktion: Wer bis 31.01.2027 bestellt, nutzt Match-Shot die ganze Rückrunde kostenlos – mit euren eigenen Spielern und Fotos, ohne Wasserzeichen. Einfach per E-Mail anfragen und das Vereinswappen mitschicken.';
             [['lp-buy-btn', LANDING_LINKS.kaufen, '🛒 Jetzt bestellen'], ['lp-insta-btn', LANDING_LINKS.instagram, '📸 @match_shot_de folgen']].forEach(([id, url, label]) => {
                 const a = $(id);
                 if (!a || !url) return;
