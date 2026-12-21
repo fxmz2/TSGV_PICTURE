@@ -204,16 +204,23 @@ async function makePhotos(browser) {
             const box = $('bgfit-post-feed'); box.querySelector('[data-k="z"]').value = 200; box.querySelector('[data-k="y"]').value = 100; onBgFit('post', 'feed');
             await new Promise(res => setTimeout(res, 400));
             const card = $('capture-post-feed');
-            r.css = /px/.test(card.style.backgroundSize) && card.style.backgroundPosition === '50% 100%' && card.dataset.bgZoom === '200';
+            r.css = /px/.test(card.style.backgroundSize) && /^50% -?[\d.]+px$/.test(card.style.backgroundPosition) && card.dataset.bgZoom === '200';
             r.after = await px();
             r.saved = collectSlotData().tabSettings.post.bgFitFeed === '200,50,100';
+            // Nur oben abschneiden: Zoom 100 %, „Oben weg“ ganz rechts → volle Breite, Lücke unten in der Farbe der untersten Bildzeile
+            box.querySelector('[data-k="z"]').value = 100; box.querySelector('[data-k="y"]').value = 200; onBgFit('post', 'feed'); await new Promise(res => setTimeout(res, 300));
+            const cw = card.offsetWidth || 400, ch = card.offsetHeight || (card.classList.contains('fmt-45') ? 500 : 400);
+            r.fullWidth = Math.abs(parseFloat(card.style.backgroundSize) - cw) <= 1 && /^rgb/.test(card.style.backgroundColor);
+            { const cv = await renderElementToCanvas(card), k = cv.width / cw, g = (x, y) => { const d = cv.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return d[2] > 150 && d[0] < 90 ? 'blau' : d[0] > 150 && d[2] < 90 ? 'rot' : 'x'; };
+              r.topOnly = g(3, 3) === 'blau' && g(cw - 3, 3) === 'blau' && g(3, ch - 4) === 'blau'; }
+            box.querySelector('[data-k="z"]').value = 200; box.querySelector('[data-k="y"]').value = 100; onBgFit('post', 'feed');
             const d = collectSlotData(); delete d.tabSettings.post.bgFitFeed; applySlotData(d); updateTabDesign('post');
             r.old = val('in-bgfit-post-feed') === '100,50,50' && !card.dataset.bgZoom;
             setVal('in-bgfit-post-feed', '150,50,0'); selectBg('post', 'feed', DEFAULT_BG);
             r.reset = val('in-bgfit-post-feed') === '100,50,50' && $('bgfit-post-feed').hidden && !card.style.backgroundSize;
             stammdaten.templates = stammdaten.templates.filter(t => t.id !== 'tpl_fit'); renderBgThumbs('post');
             return r; });
-        check('Hintergrund-Ausschnitt: Zoom und Position (Vorschau und Export), gespeichert, alte Stände = ganzes Bild', fit.box && fit.before === 'rot' && fit.css && fit.after === 'blau' && fit.saved && fit.old && fit.reset, JSON.stringify(fit));
+        check('Hintergrund-Ausschnitt: Zoom und Position (Vorschau und Export), gespeichert, alte Stände = ganzes Bild', fit.box && fit.before === 'rot' && fit.css && fit.after === 'blau' && fit.saved && fit.fullWidth && fit.topOnly && fit.old && fit.reset, JSON.stringify(fit));
         // Speichern: Bilder als eigene Einträge (nur neue Bilder werden geschrieben), alte Stände weiter lesbar
         const st = await page.evaluate(async () => { const r = {};
             const noise = () => { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), d = x.createImageData(200, 200);

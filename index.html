@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.9</title>
+    <title>Match-Shot – Grafiken für Vereine 28.10</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,6 +106,7 @@
         .bgfit[hidden] { display: none; }
         .bgfit input[type=range] { width: 100%; }
         .bgfit .bgfit-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+        .bgfit .bgfit-hint { grid-column: 1 / -1; font-weight: 400; font-size: 11px; opacity: .8; line-height: 1.35; }
         .bgfit .bgfit-reset { border: 1px solid #cfd8dc; background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .bg-thumb-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; margin-top: 6px; margin-bottom: 6px;
@@ -3817,7 +3818,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.9";
+        const APP_VERSION = "28.10";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -7199,13 +7200,14 @@ Alle sind herzlich eingeladen!</textarea></div>
             const r = (k, l, min, max, v) => `<span>${l}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="1" value="${v}" oninput="onBgFit('${tab}', '${fmt}')" onchange="scheduleSave()">`;
             return `<div class="bgfit" id="bgfit-${tab}-${fmt}" hidden>
                 <div class="bgfit-head"><span>🔍 Ausschnitt</span><button type="button" class="bgfit-reset" onclick="resetBgFit('${tab}', '${fmt}')">↺ Ganzes Bild</button></div>
-                ${r('z', 'Zoom', 100, 300, 100)}${r('y', 'Oben ↕ Unten', 0, 100, 50)}${r('x', 'Links ↔ Rechts', 0, 100, 50)}</div>`;
+                ${r('y', '⬆ Oben weg', 0, 200, 50)}${r('z', 'Zoom', 100, 300, 100)}${r('x', 'Links ↔ Rechts', 0, 100, 50)}
+                <span class="bgfit-hint">„Oben weg“ nach rechts: oben wird mehr abgeschnitten, die Breite bleibt ganz (Zoom auf 100 %). Zoom schneidet auch links und rechts ab.</span></div>`;
         }
         function bgFitOf(tab, fmt) {
             const v = String(val(`in-bgfit-${tab}-${fmt}`) || '').split(',').map(Number);
             if (v.length !== 3 || !v.every(Number.isFinite)) return [...BGFIT_DEF];
             const c = (n, a, b) => Math.max(a, Math.min(b, Math.round(n)));
-            return [c(v[0], 100, 300), c(v[1], 0, 100), c(v[2], 0, 100)];
+            return [c(v[0], 100, 300), c(v[1], 0, 100), c(v[2], 0, 200)];
         }
         function onBgFit(tab, fmt) {
             const box = $(`bgfit-${tab}-${fmt}`); if (!box) return;
@@ -7216,20 +7218,32 @@ Alle sind herzlich eingeladen!</textarea></div>
         function resetBgFit(tab, fmt) { setVal(`in-bgfit-${tab}-${fmt}`, BGFIT_DEF.join(',')); refreshBgFit(tab); scheduleSave(); }
         function applyBgFit(card, tab, fmt) {
             const [z, x, y] = bgFitOf(tab, fmt), tpl = findTemplate(card.dataset.bg);
-            if (!tpl || (z === 100 && x === 50 && y === 50)) { card.style.backgroundSize = ''; card.style.backgroundPosition = ''; delete card.dataset.bgZoom; return; }
-            card.style.backgroundPosition = `${x}% ${y}%`;
-            card.dataset.bgZoom = String(z);
+            const clear = () => { card.style.backgroundSize = ''; card.style.backgroundPosition = ''; card.style.backgroundRepeat = ''; card.style.backgroundColor = ''; delete card.dataset.bgZoom; };
+            if (!tpl || (z === 100 && x === 50 && y === 50)) { clear(); return; }
             const a = bgAspect.get(tpl.id);
             if (!a) {
-                card.style.backgroundSize = 'cover';
+                clear();
                 const im = new Image();
-                im.onload = () => { bgAspect.set(tpl.id, { w: im.naturalWidth, h: im.naturalHeight }); refreshBgFit(tab); };
+                im.onload = () => {
+                    // Farbe der untersten Bildzeile: füllt die Lücke unten, wenn das Bild weiter nach oben geschoben wird
+                    let bottom = '';
+                    try { const c = document.createElement('canvas'); c.width = 24; c.height = 1; const x2 = c.getContext('2d'); x2.drawImage(im, 0, im.naturalHeight - 2, im.naturalWidth, 2, 0, 0, 24, 1);
+                        const d = x2.getImageData(0, 0, 24, 1).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+                        bottom = `rgb(${Math.round(r / 24)}, ${Math.round(g / 24)}, ${Math.round(b / 24)})`; freeCanvas?.(c); } catch (e) {}
+                    bgAspect.set(tpl.id, { w: im.naturalWidth, h: im.naturalHeight, bottom }); refreshBgFit(tab);
+                };
                 im.src = templateUrl(tpl);
                 return;
             }
             const W = card.offsetWidth || 400, H = card.offsetHeight || (card.classList.contains('story-template') ? 711 : card.classList.contains('fmt-45') ? 500 : 400);
-            const sc = Math.max(W / a.w, H / a.h) * z / 100;
-            card.style.backgroundSize = `${Math.ceil(a.w * sc)}px ${Math.ceil(a.h * sc)}px`;
+            const sc = Math.max(W / a.w, H / a.h) * z / 100, dw = a.w * sc, dh = a.h * sc;
+            // Senkrecht: 0–100 = innerhalb des Überstands (50 = Mitte wie bisher), 100–200 = zusätzlich bis zur halben Höhe nach oben
+            const oy = (H - dh) * Math.min(y, 100) / 100 - Math.max(0, y - 100) / 100 * H * 0.5;
+            card.dataset.bgZoom = String(z);
+            card.style.backgroundSize = `${Math.ceil(dw)}px ${Math.ceil(dh)}px`;
+            card.style.backgroundPosition = `${x}% ${Math.round(oy * 10) / 10}px`;
+            card.style.backgroundRepeat = 'no-repeat';
+            card.style.backgroundColor = oy + dh < H - 0.5 && a.bottom ? a.bottom : '';
         }
         function refreshBgFit(tab) {
             const view = $(`view-${tab}`); if (!view) return;
