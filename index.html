@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.7</title>
+    <title>Match-Shot – Grafiken für Vereine 28.8</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1262,12 +1262,14 @@
             border-radius: var(--avatar-radius, 50%); border: var(--avatar-border, 4px solid var(--frame-color)); clip-path: var(--avatar-clip, none);
             box-shadow: var(--avatar-shadow, 0 8px 20px rgba(0,0,0,0.5)); box-sizing: border-box;
         }
-        .bday-name, .transfer-name { display: inline-block; font-size: 1.4rem; font-weight: bold; background: var(--box-bg, rgba(0,0,0,0.72)); color: var(--box-fg, white); padding: 5px 16px; border-radius: 8px; border-bottom: 3px solid var(--jersey-color); text-shadow: none; }
+        .bday-name, .transfer-name { display: inline-block; font-size: 1.4rem; font-weight: bold; background: var(--box-bg, rgba(0,0,0,0.72)); color: var(--box-fg, white); padding: 5px var(--name-px, 16px); border-radius: 8px; border-bottom: 3px solid var(--jersey-color); text-shadow: none; }
 
         /* Neuzugang */
         .transfer-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
         .transfer-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--box-bg, rgba(0,0,0,0.62)); color: var(--box-fg, white); text-shadow: none; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: bold; }
         .transfer-chip img { width: 22px; height: 22px; object-fit: contain; background: var(--crest-bg-sm, #fff); border-radius: var(--crest-radius, 50%); clip-path: var(--crest-clip, none); padding: 1px; box-sizing: border-box; }
+        /* Links-/rechtsbündig: Position, Nummer, „Kommt von“ stehen bündig unter dem Namen (gleicher Innenabstand wie das Namensschild, ab 28.8) */
+        :is([data-align="left"], [data-align="right"], .talign-left .draggable-text:not([data-align]), .talign-right .draggable-text:not([data-align])) .transfer-chip { padding-left: var(--name-px, 16px); padding-right: var(--name-px, 16px); }
         .transfer-number { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; background: var(--jersey-color); color: var(--jersey-fg, #fff); border-radius: 4px; padding: 0 4px; }
 
         @media (max-width: 850px) {
@@ -3809,7 +3811,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.7";
+        const APP_VERSION = "28.8";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)

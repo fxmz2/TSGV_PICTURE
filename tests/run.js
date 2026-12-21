@@ -1570,6 +1570,28 @@ async function makePhotos(browser) {
         await page.context().close();
     });
 
+    await section('Neuzugang: Name und Position bündig (links/rechts)', async () => {
+        const page = await newPage(browser);
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            await loadDemoData(false); switchTab('neuzugang');
+            setVal('in-new-mode', 'vorstellung'); onNewModeChange?.(); setVal('in-new-player', (stammdaten.players.find(x => x.position) || stammdaten.players[0]).name); updateNeuzugang();
+            const o = {};
+            for (const box of ['', 'none']) for (const ta of ['left', 'right']) {
+                setVal('in-box-mode-neuzugang', box); setVal('in-text-align-neuzugang', ta); updateTabDesign('neuzugang'); updateAllViews(); await new Promise(x => setTimeout(x, 150));
+                const n = $('out-new-name-feed'), chips = [...document.querySelectorAll('#out-new-chips-feed .transfer-chip')], c = ta === 'left' ? chips[0] : chips[chips.length - 1];
+                const nr = n.getBoundingClientRect(), cr = c.getBoundingClientRect(), pad = (e, s) => parseFloat(getComputedStyle(e)['padding' + s]);
+                o[(box || 'box') + '-' + ta] = ta === 'left' ? Math.abs((nr.left + pad(n, 'Left')) - (cr.left + pad(c, 'Left'))) < 1.5 && Math.abs(nr.left - cr.left) < 1.5
+                    : Math.abs((nr.right - pad(n, 'Right')) - (cr.right - pad(c, 'Right'))) < 1.5 && Math.abs(nr.right - cr.right) < 1.5;
+            }
+            setVal('in-text-align-neuzugang', 'center'); setVal('in-box-mode-neuzugang', ''); updateTabDesign('neuzugang'); updateAllViews();
+            o.center = getComputedStyle(document.querySelector('#out-new-chips-feed .transfer-chip')).paddingLeft === '10px';
+            return o; });
+        check('Neuzugang: Position und Nummer stehen links- und rechtsbündig genau unter dem Namen (mit und ohne Kästen)', Object.values(r).every(Boolean), JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
     await section('Startseite und PC-Ansicht (Schritt 3)', async () => {
         const page = await newPage(browser, { viewport: { width: 1440, height: 900 } });
         await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
