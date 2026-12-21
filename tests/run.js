@@ -654,6 +654,15 @@ async function makePhotos(browser) {
             r.frame = document.querySelectorAll('#capture-post-feed img.ct-ownimg.fr-white').length === 1;
             const tg = document.querySelectorAll('#oi-list-post .oi-item select[data-field="target"]')[1]; tg.value = 'story'; tg.dispatchEvent(new Event('change', { bubbles: true }));
             r.target = document.querySelectorAll('#capture-post-feed .ownimg-el').length === 2 && document.querySelectorAll('#capture-post-story .ownimg-el').length === 3;
+            // Deckkraft-Regler und Wasserzeichen (ältere Stände ohne Werte: 100 %, vorne)
+            const id0 = customTexts.post.filter(c => c.type === 'image')[0].id, el0 = () => $(`ct-${id0}-capture-post-feed`);
+            const op = document.querySelector(`#oi-list-post .oi-item[data-id="${id0}"] input[data-field="opacity"]`); op.value = '40'; op.dispatchEvent(new Event('input', { bubbles: true }));
+            r.opacity = el0().querySelector('img').style.opacity === '0.4' && /40 %/.test(document.querySelector(`#oi-list-post .oi-item[data-id="${id0}"] .oi-op`).textContent) && customTexts.post.find(c => c.id === id0).opacity === 40;
+            ownImgWatermark('post', id0);
+            const c0 = customTexts.post.find(c => c.id === id0);
+            r.wm = c0.opacity === 25 && c0.layer === 'back' && c0.frame === 'none' && el0().classList.contains('oi-back') && getComputedStyle(el0()).zIndex === '1' && el0().querySelector('img').style.opacity === '0.25';
+            r.defaults = ownImgOpacity({}) === 100 && ownImgOpacity({ opacity: 5 }) === 100;
+            r.wmExport = (await renderElementToCanvas($('capture-post-feed'))).width === 1200;
             const slot = JSON.stringify(collectSlotData().customTexts.post || []);
             r.lean = !slot.includes('data:image') && (stammdaten.ownImages || []).length >= 3;
             r.textOnly = !isTextElement(document.querySelector('#capture-post-feed .ownimg-el'));
@@ -667,6 +676,7 @@ async function makePhotos(browser) {
             return r; });
         check('Eigene Bilder: bis zu 3 je Vorlage, versetzt über der Grafik, Rahmen, Feed/Story, Export', oi.max3 && oi.apart && oi.list && oi.visible && oi.frame && oi.target && oi.export && oi.textOnly && oi.quick, JSON.stringify(oi));
         check('Eigene Bilder: Bilddaten außerhalb des Versions-Stands, löschen und aufräumen', oi.lean && oi.removed && oi.cleaned && oi.empty, JSON.stringify(oi));
+        check('Eigene Bilder: Deckkraft-Regler und Wasserzeichen (blass, hinter den Inhalten), Export', oi.opacity && oi.wm && oi.defaults && oi.wmExport, JSON.stringify(oi));
         // Werkzeuge (⋯ Mehr: Drehen, genaue Werte), Einrasten an anderen Elementen, Reel-Einflug-Arten
         const tools = await page.evaluate(async () => { const r = {}; switchTab('ergebnis');
             const el = $('out-ergebnis-score'); selectElement(el); toggleElMore(true);
