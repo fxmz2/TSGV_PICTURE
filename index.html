@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.8</title>
+    <title>Match-Shot – Grafiken für Vereine 28.9</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -101,6 +101,12 @@
         }
 
         /* Hintergrund-Auswahl */
+        /* 🔍 Hintergrund-Ausschnitt (ab 28.9) */
+        .bgfit { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #f3f5f8; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12px; font-weight: 700; }
+        .bgfit[hidden] { display: none; }
+        .bgfit input[type=range] { width: 100%; }
+        .bgfit .bgfit-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+        .bgfit .bgfit-reset { border: 1px solid #cfd8dc; background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .bg-thumb-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; margin-top: 6px; margin-bottom: 6px;
         }
@@ -1445,7 +1451,7 @@
 
         /* Dunkelmodus: helle Kästen der Bedienelemente anpassen (Vorlagen, Startseite und Spielfeld-Werkzeuge bleiben unverändert) */
         @media (prefers-color-scheme: dark) {
-            :root .scrollable-controls-box, :root .bg-thumb.add, :root .layout-chip, :root .ex-count, :root .sponsor-checkbox-list, :root .match-info, :root .match-info button, :root .kal-edit-row, :root .eck-toolbar button, :root .eck-pad button, :root .eck-var-chip, :root .sd-count, :root .sd-meta select, :root .sd-meta input, :root .sd-group-head, :root .tf-zone, :root .tf-chip, :root .tf-views button, :root .tf-list, :root .tf-ozone, :root .tf-oitem button, :root .erg-mode-btns button, :root .style-chip, :root .style-del, :root .wz-nav .wz-back, :root .wz-start-grid button, :root .reset-row .reset-show, :root .role-intro, :root .role-hint .rh-show, :root .el-edit, :root .ee-mini, :root .ee-actions button, :root .cr-modes button, :root .cr-new, :root .lock-all-btn, :root .score-pick button, :root .score-free-btn, :root .title-pick input:disabled, :root .sync-info, :root .sync-scope, :root .sync-conf, :root .vo-fmt button, :root .vo-item, :root .kader-chip, :root .kp-count, :root .kp-quick button, :root .kp-group, :root .pack-quick button, :root .pack-link, :root .mass-tools button, :root .mass-bulk button, :root .mass-bulk, :root .mass-sub select, :root .mass-sub input, :root .mass-card .modal-actions, :root .ct-item, :root .secondary-action { background-color: var(--ui-surface-2) !important; color: var(--ui-text) !important; border-color: var(--ui-line-2) !important; }
+            :root .scrollable-controls-box, :root .bg-thumb.add, :root .layout-chip, :root .ex-count, :root .sponsor-checkbox-list, :root .match-info, :root .match-info button, :root .kal-edit-row, :root .eck-toolbar button, :root .eck-pad button, :root .eck-var-chip, :root .sd-count, :root .sd-meta select, :root .sd-meta input, :root .sd-group-head, :root .tf-zone, :root .tf-chip, :root .tf-views button, :root .tf-list, :root .tf-ozone, :root .tf-oitem button, :root .erg-mode-btns button, :root .style-chip, :root .style-del, :root .wz-nav .wz-back, :root .wz-start-grid button, :root .reset-row .reset-show, :root .role-intro, :root .role-hint .rh-show, :root .el-edit, :root .ee-mini, :root .ee-actions button, :root .cr-modes button, :root .cr-new, :root .lock-all-btn, :root .score-pick button, :root .score-free-btn, :root .title-pick input:disabled, :root .sync-info, :root .sync-scope, :root .sync-conf, :root .vo-fmt button, :root .vo-item, :root .kader-chip, :root .kp-count, :root .kp-quick button, :root .kp-group, :root .pack-quick button, :root .pack-link, :root .mass-tools button, :root .mass-bulk button, :root .mass-bulk, :root .mass-sub select, :root .mass-sub input, :root .mass-card .modal-actions, :root .ct-item, :root .secondary-action, :root .bgfit, :root .bgfit-reset, :root .oi-wm { background-color: var(--ui-surface-2) !important; color: var(--ui-text) !important; border-color: var(--ui-line-2) !important; }
             :root .layout-chip small, :root .tf-zone-head, :root .tf-chip.staff, :root .tf-fold, :root .design-head, :root .design-sub, :root .wz-count, :root .role-hint, :root .ee-row > label, :root .el-edit .hint, :root .sync-status, :root .vo-num, :root .pack-progress { color: var(--ui-muted) !important; }
             :root .layout-chip.active, :root .sd-btn.active, :root .lock-all-btn.on, :root .ee-mini.on, :root .cr-modes button.on, :root .vo-join.on, :root .vo-qrow button.on, :root .kp-row.on, :root .style-chip.own, :root .tf-zone.over, :root .tf-zone[data-zone="pool"], :root .vo-item.dragging, :root .kp-count.full { background-color: var(--ui-acc-soft) !important; color: var(--ui-text) !important; border-color: var(--ui-acc) !important; }
             :root .mass-name.bad, :root .mass-undel, :root .sd-btn.danger { background-color: var(--ui-danger-soft) !important; color: var(--ui-text) !important; }
@@ -3811,7 +3817,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.8";
+        const APP_VERSION = "28.9";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -6146,13 +6152,17 @@ Alle sind herzlich eingeladen!</textarea></div>
                                 <label>Hintergrund Beitrag</label>
                                 <input type="hidden" id="in-bg-${tab}-feed" value="${DEFAULT_BG}">
                                 <div class="bg-thumb-grid" id="thumb-grid-${tab}-feed"></div>
+                                <input type="hidden" id="in-bgfit-${tab}-feed" value="100,50,50">
+                                ${bgFitHTML(tab, 'feed')}
                             </div>
                             <div class="control-group">
                                 <label>Hintergrund Story (9:16)</label>
                                 <input type="hidden" id="in-bg-${tab}-story" value="${DEFAULT_BG}">
                                 <div class="bg-thumb-grid" id="thumb-grid-${tab}-story"></div>
+                                <input type="hidden" id="in-bgfit-${tab}-story" value="100,50,50">
+                                ${bgFitHTML(tab, 'story')}
                             </div>
-                            <span class="hint">Eigene Hintergründe lädst du unter „🗃️ Daten → 🖼️ Eigene Hintergründe“ hoch. Farbverläufe, Muster und Rahmen darüber gibt es unter „✨ Extras“.</span>
+                            <span class="hint">Bei eigenen Hintergründen wählst du mit 🔍 Ausschnitt, welcher Teil zu sehen ist (z. B. weniger Himmel oben). Eigene Hintergründe lädst du unter „🗃️ Daten → 🖼️ Eigene Hintergründe“ hoch. Farbverläufe, Muster und Rahmen darüber gibt es unter „✨ Extras“.</span>
                         </div>
                     </details>
                     <details class="design-details" data-section="photos">
@@ -7174,9 +7184,62 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
 
         function selectBg(tab, fmt, id) {
+            if (val(`in-bg-${tab}-${fmt}`) !== id) setVal(`in-bgfit-${tab}-${fmt}`, BGFIT_DEF.join(','));   // neuer Hintergrund → ganzer Ausschnitt
             setVal(`in-bg-${tab}-${fmt}`, id);
             updateTabDesign(tab);
             scheduleSave();
+        }
+
+        /* 🔍 Hintergrund-Ausschnitt: Zoom (100–300 %) und Position (x/y in %, 50/50 = Mitte) je Reiter und Format.
+           Gespeichert in tabSettings.bgFitFeed/bgFitStory als „z,x,y“ (fehlt bei älteren Ständen → 100,50,50 = wie bisher).
+           Vorschau: background-size in Pixeln (cover × Zoom), Export: replaceBackgroundImages() liest data-bg-zoom. */
+        const BGFIT_DEF = [100, 50, 50];
+        const bgAspect = new Map();   // Hintergrund-ID → { w, h }
+        function bgFitHTML(tab, fmt) {
+            const r = (k, l, min, max, v) => `<span>${l}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="1" value="${v}" oninput="onBgFit('${tab}', '${fmt}')" onchange="scheduleSave()">`;
+            return `<div class="bgfit" id="bgfit-${tab}-${fmt}" hidden>
+                <div class="bgfit-head"><span>🔍 Ausschnitt</span><button type="button" class="bgfit-reset" onclick="resetBgFit('${tab}', '${fmt}')">↺ Ganzes Bild</button></div>
+                ${r('z', 'Zoom', 100, 300, 100)}${r('y', 'Oben ↕ Unten', 0, 100, 50)}${r('x', 'Links ↔ Rechts', 0, 100, 50)}</div>`;
+        }
+        function bgFitOf(tab, fmt) {
+            const v = String(val(`in-bgfit-${tab}-${fmt}`) || '').split(',').map(Number);
+            if (v.length !== 3 || !v.every(Number.isFinite)) return [...BGFIT_DEF];
+            const c = (n, a, b) => Math.max(a, Math.min(b, Math.round(n)));
+            return [c(v[0], 100, 300), c(v[1], 0, 100), c(v[2], 0, 100)];
+        }
+        function onBgFit(tab, fmt) {
+            const box = $(`bgfit-${tab}-${fmt}`); if (!box) return;
+            const g = k => box.querySelector(`[data-k="${k}"]`).value;
+            setVal(`in-bgfit-${tab}-${fmt}`, [g('z'), g('x'), g('y')].join(','));
+            refreshBgFit(tab);
+        }
+        function resetBgFit(tab, fmt) { setVal(`in-bgfit-${tab}-${fmt}`, BGFIT_DEF.join(',')); refreshBgFit(tab); scheduleSave(); }
+        function applyBgFit(card, tab, fmt) {
+            const [z, x, y] = bgFitOf(tab, fmt), tpl = findTemplate(card.dataset.bg);
+            if (!tpl || (z === 100 && x === 50 && y === 50)) { card.style.backgroundSize = ''; card.style.backgroundPosition = ''; delete card.dataset.bgZoom; return; }
+            card.style.backgroundPosition = `${x}% ${y}%`;
+            card.dataset.bgZoom = String(z);
+            const a = bgAspect.get(tpl.id);
+            if (!a) {
+                card.style.backgroundSize = 'cover';
+                const im = new Image();
+                im.onload = () => { bgAspect.set(tpl.id, { w: im.naturalWidth, h: im.naturalHeight }); refreshBgFit(tab); };
+                im.src = templateUrl(tpl);
+                return;
+            }
+            const W = card.offsetWidth || 400, H = card.offsetHeight || (card.classList.contains('story-template') ? 711 : card.classList.contains('fmt-45') ? 500 : 400);
+            const sc = Math.max(W / a.w, H / a.h) * z / 100;
+            card.style.backgroundSize = `${Math.ceil(a.w * sc)}px ${Math.ceil(a.h * sc)}px`;
+        }
+        function refreshBgFit(tab) {
+            const view = $(`view-${tab}`); if (!view) return;
+            ['feed', 'story'].forEach(fmt => {
+                view.querySelectorAll(fmt === 'feed' ? '.post-template' : '.story-template').forEach(card => applyBgFit(card, tab, fmt));
+                const box = $(`bgfit-${tab}-${fmt}`); if (!box) return;
+                box.hidden = !findTemplate(getBgValue(tab, fmt));
+                const [z, x, y] = bgFitOf(tab, fmt);
+                [['z', z], ['x', x], ['y', y]].forEach(([k, v]) => { const i = box.querySelector(`[data-k="${k}"]`); if (i && +i.value !== v) i.value = v; });
+            });
         }
 
         /* Vereinsfarben lassen sich auch direkt im Reiter ändern (gleiche Werte wie auf der Startseite) */
@@ -7846,6 +7909,7 @@ Alle sind herzlich eingeladen!</textarea></div>
 
                 viewContainer.querySelectorAll('.post-template').forEach(card => applyBg(card, bgFeed));
                 viewContainer.querySelectorAll('.story-template').forEach(card => applyBg(card, bgStory));
+                refreshBgFit(tab);
                 viewContainer.querySelectorAll('.title-dyn').forEach(el => el.style.fontSize = titleSz);
                 viewContainer.querySelectorAll('.info-dyn').forEach(el => el.style.fontSize = infoSz);
 
@@ -8383,6 +8447,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     tag.textContent = is45 ? tag.dataset.orig.replace('(1:1)', '(4:5)') : tag.dataset.orig;
                 }
             });
+            if (typeof editorTabs !== 'undefined') editorTabs.forEach(t => refreshBgFit(t));   // Hintergrund-Zoom an die neue Höhe anpassen
         }
 
         function applyClubBranding() {
@@ -12417,6 +12482,8 @@ Alle sind herzlich eingeladen!</textarea></div>
                 data.tabSettings[t] = {
                     bgFeed: val(`in-bg-${t}-feed`) || DEFAULT_BG,
                     bgStory: val(`in-bg-${t}-story`) || DEFAULT_BG,
+                    bgFitFeed: bgFitOf(t, 'feed').join(','),
+                    bgFitStory: bgFitOf(t, 'story').join(','),
                     frameShape: val(`in-frame-shape-${t}`) || 'circle',
                     crestShape: val(`in-crest-shape-${t}`) || 'free',
                     colorFrame: val(`in-color-frame-${t}`) || '#ffffff',
@@ -12523,6 +12590,8 @@ Alle sind herzlich eingeladen!</textarea></div>
 
             editorTabs.forEach(t => {
                 const s = data.tabSettings && data.tabSettings[t];
+                setVal(`in-bgfit-${t}-feed`, s?.bgFitFeed || BGFIT_DEF.join(','));   // ältere Stände: ganzes Bild
+                setVal(`in-bgfit-${t}-story`, s?.bgFitStory || BGFIT_DEF.join(','));
                 if (!s) { applyExtraDesign(t, null); return; }
                 setVal(`in-bg-${t}-feed`, s.bgFeed || DEFAULT_BG);
                 setVal(`in-bg-${t}-story`, s.bgStory || DEFAULT_BG);
@@ -13991,8 +14060,8 @@ Alle sind herzlich eingeladen!</textarea></div>
                 const cs = getComputedStyle(el);
                 const m = /^url\("?(.*?)"?\)$/.exec(cs.backgroundImage || '');
                 if (!m || !el.offsetWidth || !el.offsetHeight) continue;
-                const size = cs.backgroundSize;
-                if (size !== 'cover' && size !== 'contain') continue;
+                const size = cs.backgroundSize, zoom = parseFloat(el.dataset?.bgZoom || '') || 0;   // 🔍 Hintergrund-Ausschnitt
+                if (!zoom && size !== 'cover' && size !== 'contain') continue;
                 const img0 = new Image();
                 img0.src = m[1];
                 try { if (await withTimeout(img0.decode().then(() => true), 6000, false) !== true) continue; } catch (e) { continue; }
@@ -14005,7 +14074,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 const ctx = canvas.getContext('2d');
                 ctx.imageSmoothingQuality = 'high';
                 const iw = full ? full.width : img0.naturalWidth, ih = full ? full.height : img0.naturalHeight;
-                const r = size === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
+                const r = zoom ? Math.max(w / iw, h / ih) * zoom / 100 : size === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
                 const dw = iw * r, dh = ih * r;
                 const [ox, oy] = objectPositionOffsets(cs.backgroundPosition, w - dw, h - dh);
                 ctx.scale(scale, scale);
