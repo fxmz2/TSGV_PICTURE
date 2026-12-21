@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.6</title>
+    <title>Match-Shot – Grafiken für Vereine 28.7</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -240,7 +240,13 @@
         .ct-ownimg { display: block; margin: 0 auto; width: auto; height: auto; max-width: 170px; max-height: 210px; pointer-events: none; }
         .ct-ownimg.fr-round { border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
         .ct-ownimg.fr-white { border: 5px solid #fff; border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
-        .oi-item { display: flex; align-items: center; gap: 6px; }
+        .oi-item { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .oi-item .oi-row2 { flex-basis: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .oi-item .oi-row2 select { flex: 1 1 130px; }
+        .oi-item .oi-row2 input[type=range] { flex: 1 1 140px; min-width: 0; }
+        .oi-item .oi-op { font-size: 12px; font-weight: 700; min-width: 38px; text-align: right; }
+        .oi-item .oi-wm { flex: 0 0 auto; border: 1px solid #cfd8dc; background: #fff; border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .custom-text.oi-back { z-index: 1; }
         .oi-item .oi-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid #cfd8dc; flex: 0 0 auto; background: #eceff1; }
         .oi-item select { flex: 1; min-width: 0; }
         .ex-count { font-size: 11px; font-weight: bold; color: #fff; background: #e07a2f; border-radius: 10px; padding: 1px 8px; margin-left: 4px; }
@@ -3803,7 +3809,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.6";
+        const APP_VERSION = "28.7";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -6237,7 +6243,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                             <div id="oi-list-${tab}" data-tab="${tab}"></div>
                             <input type="file" id="oi-file-${tab}" accept="image/*" multiple hidden onchange="handleOwnImgUpload('${tab}', event)">
                             <button type="button" class="copy-action-btn" id="oi-add-${tab}" onclick="$('oi-file-${tab}').click()">➕ Bild hinzufügen</button>
-                            <span class="hint">Bis zu ${OWN_IMG_MAX} Bilder je Vorlage, z.B. ein Screenshot (Tabelle, Spielbericht) oder ein Foto. Liegt über der Grafik: in der Vorschau antippen, verschieben und größer/kleiner ziehen.</span>
+                            <span class="hint">Bis zu ${OWN_IMG_MAX} Bilder je Vorlage, z.B. ein Screenshot (Tabelle, Spielbericht) oder ein Foto. Liegt über der Grafik: in der Vorschau antippen, verschieben und größer/kleiner ziehen. Mit 💧 die Deckkraft ändern – „Wasserzeichen“ macht das Bild blass und legt es hinter die Inhalte (z. B. euer Logo).</span>
                         </div>
                     </details>
                     <details class="design-details" id="ct-details-${tab}" data-section="ctexts">
@@ -6387,6 +6393,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 $(`st-list-${tab}`)?.addEventListener('input', onCustomTextInput);
                 $(`st-list-${tab}`)?.addEventListener('change', onCustomTextInput);
                 $(`oi-list-${tab}`)?.addEventListener('change', onCustomTextInput);
+                $(`oi-list-${tab}`)?.addEventListener('input', onCustomTextInput);
 
                 // Erst die Inhalte (Gegner, Datum …), darunter gesammelt das Aussehen inkl. Zurücksetzen
                 // 🧹 „Inhalte leeren“ ganz oben im Inhalt (vor dem Verschieben des Design-Bereichs an seine alte Stelle)
@@ -6889,6 +6896,15 @@ Alle sind herzlich eingeladen!</textarea></div>
         const OWN_IMG_MAX = 3;
         const isOwnImg = ct => ct.type === 'image';
         function ownImgCount(tab) { return (customTexts[tab] || []).filter(isOwnImg).length; }
+        /* Deckkraft 10–100 % (Standard 100) und Ebene front/back (Standard front) – ältere Stände haben beides nicht */
+        function ownImgOpacity(ct) { const o = parseInt(ct.opacity, 10); return o >= 10 && o <= 100 ? o : 100; }
+        function ownImgWatermark(tab, id) {
+            const ct = (customTexts[tab] || []).find(c => c.id === id);
+            if (!ct) return;
+            Object.assign(ct, { opacity: 25, frame: 'none', layer: 'back' });
+            renderCustomTextEditors(tab); renderCustomTextElements(tab); scheduleSave();
+            toast('💧 Wasserzeichen: 25 % Deckkraft, hinter den Inhalten – mit dem Regler anpassen');
+        }
         function ownImgSrc(imgId) { return (stammdaten.ownImages || []).find(o => o.id === imgId)?.img || ''; }
         async function handleOwnImgUpload(tab, event) {
             const files = Array.from(event.target.files || []);
@@ -6971,6 +6987,11 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <select data-field="frame" title="Rahmen">${opt('round', 'Abgerundet', ct.frame)}${opt('white', 'Weißer Rahmen', ct.frame)}${opt('none', 'Ohne Rahmen', ct.frame)}</select>
                     <select data-field="target" title="Wo?">${opt('both', 'Feed + Story', ct.target)}${opt('feed', 'Nur Feed', ct.target)}${opt('story', 'Nur Story', ct.target)}</select>
                     <button type="button" class="kal-clear-btn" onclick="removeCustomText('${tab}', '${ct.id}')" title="Entfernen">🗑️</button>
+                    <div class="oi-row2">
+                        <span title="Deckkraft">💧</span><input type="range" data-field="opacity" min="10" max="100" step="5" value="${ownImgOpacity(ct)}" title="Deckkraft"><span class="oi-op">${ownImgOpacity(ct)} %</span>
+                        <select data-field="layer" title="Ebene">${opt('front', 'Vorne', ct.layer || 'front')}${opt('back', 'Hinter Inhalten', ct.layer || 'front')}</select>
+                        <button type="button" class="oi-wm" onclick="ownImgWatermark('${tab}', '${ct.id}')" title="Blass und hinter die Inhalte legen">Wasserzeichen</button>
+                    </div>
                 </div>`; }).join('');
             const sHost = $(`st-list-${tab}`);
             if (sHost) sHost.innerHTML = all.filter(ct => ct.type === 'sticker').map(ct => `
@@ -7018,6 +7039,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             if (!ct) return;
             if (e.target.type === 'checkbox') ct[field] = e.target.checked;
             else if (field === 'size') ct[field] = parseFloat(e.target.value) || 1.4;
+            else if (field === 'opacity') { ct.opacity = Math.max(10, Math.min(100, parseInt(e.target.value, 10) || 100)); const o = item.querySelector('.oi-op'); if (o) o.textContent = ct.opacity + ' %'; }
             else ct[field] = e.target.value;
             if (field === 'color' && ct.type === 'sticker') ct.colorMode = 'custom';
             if (ct.type === 'sticker') { const th = item.querySelector('.st-thumb'); if (th) th.src = stickerSrc(ct.shape, stickerColor(ct)); const cm = item.querySelector('[data-field="colorMode"]'); if (cm) cm.value = ct.colorMode; }
@@ -7069,6 +7091,8 @@ Alle sind herzlich eingeladen!</textarea></div>
                         el.classList.add('sticker-el', 'ownimg-el');
                         const key = ct.imgId + '|' + (ct.frame || 'round'), src = ownImgSrc(ct.imgId);
                         if (inner.dataset.src !== key) { inner.innerHTML = src ? `<img class="ct-ownimg fr-${esc(ct.frame || 'round')}" src="${src}" alt="">` : ''; inner.dataset.src = key; }
+                        const im = inner.querySelector('img'); if (im) im.style.opacity = ownImgOpacity(ct) < 100 ? String(ownImgOpacity(ct) / 100) : '';
+                        el.classList.toggle('oi-back', ct.layer === 'back');
                         return;
                     }
                     if (ct.type === 'sticker') {
