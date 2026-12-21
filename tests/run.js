@@ -192,6 +192,28 @@ async function makePhotos(browser) {
             stammdaten.templates = []; await onStammdatenChanged('templates'); selectBg('post', 'feed', DEFAULT_BG); selectBg('post', 'story', DEFAULT_BG);
             return r; });
         check('Hintergrund einmal hochladen → für Story & Beitrag (Format änderbar)', bg.format === 'both' && bg.grids && bg.used && bg.feedOnly, JSON.stringify(bg));
+        // 🔍 Hintergrund-Ausschnitt: Zoom + Position, gespeichert, im Export, ältere Stände = ganzes Bild
+        const fit = await page.evaluate(async () => { const r = {};
+            const c = document.createElement('canvas'); c.width = 600; c.height = 1200; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 1200);
+            g.addColorStop(0, '#ff0000'); g.addColorStop(0.5, '#ff0000'); g.addColorStop(0.5, '#0000ff'); g.addColorStop(1, '#0000ff'); x.fillStyle = g; x.fillRect(0, 0, 600, 1200);
+            stammdaten.templates.push({ id: 'tpl_fit', name: 'Fit', format: 'both', img: c.toDataURL('image/jpeg', 0.95), thumb: c.toDataURL('image/jpeg', 0.5) });
+            renderBgThumbs('post'); selectBg('post', 'feed', 'tpl_fit'); await new Promise(res => setTimeout(res, 400));
+            const px = async () => { const cv = await renderElementToCanvas($('capture-post-feed')); const d = cv.getContext('2d').getImageData(6, 6, 1, 1).data; return d[0] > d[2] ? 'rot' : 'blau'; };
+            r.box = !$('bgfit-post-feed').hidden && $('bgfit-post-story').hidden;
+            r.before = await px();
+            const box = $('bgfit-post-feed'); box.querySelector('[data-k="z"]').value = 200; box.querySelector('[data-k="y"]').value = 100; onBgFit('post', 'feed');
+            await new Promise(res => setTimeout(res, 400));
+            const card = $('capture-post-feed');
+            r.css = /px/.test(card.style.backgroundSize) && card.style.backgroundPosition === '50% 100%' && card.dataset.bgZoom === '200';
+            r.after = await px();
+            r.saved = collectSlotData().tabSettings.post.bgFitFeed === '200,50,100';
+            const d = collectSlotData(); delete d.tabSettings.post.bgFitFeed; applySlotData(d); updateTabDesign('post');
+            r.old = val('in-bgfit-post-feed') === '100,50,50' && !card.dataset.bgZoom;
+            setVal('in-bgfit-post-feed', '150,50,0'); selectBg('post', 'feed', DEFAULT_BG);
+            r.reset = val('in-bgfit-post-feed') === '100,50,50' && $('bgfit-post-feed').hidden && !card.style.backgroundSize;
+            stammdaten.templates = stammdaten.templates.filter(t => t.id !== 'tpl_fit'); renderBgThumbs('post');
+            return r; });
+        check('Hintergrund-Ausschnitt: Zoom und Position (Vorschau und Export), gespeichert, alte Stände = ganzes Bild', fit.box && fit.before === 'rot' && fit.css && fit.after === 'blau' && fit.saved && fit.old && fit.reset, JSON.stringify(fit));
         // Speichern: Bilder als eigene Einträge (nur neue Bilder werden geschrieben), alte Stände weiter lesbar
         const st = await page.evaluate(async () => { const r = {};
             const noise = () => { const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), d = x.createImageData(200, 200);
