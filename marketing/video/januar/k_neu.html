@@ -1,0 +1,56 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="slides.css">
+<style>
+.hdr { left: 20px; right: 20px; top: 24px; display: flex; gap: 12px; align-items: flex-start; }
+.hdr .t { font: 800 italic 26px/1.02 KA, sans-serif; text-transform: uppercase; }
+.body { left: 22px; right: 22px; top: 104px; font: 700 14px/1.45 MS; }
+.check { display: flex; flex-direction: column; gap: 9px; }
+.check div { background: #ffffff14; border: 1px solid #ffffff2a; border-radius: 12px; padding: 10px 12px; font: 900 13px MS; display: flex; gap: 10px; align-items: center; }
+</style></head><body>
+<div id="slides"></div>
+<script>
+const LOGO = 'file:///home/user/TSGV_PICTURE/icons/icon-512.png', N = 7;
+const foot = i => `<div class="foot"><div class="h"><img src="${LOGO}">@match_shot_de</div><div>${i} / ${N}</div></div>`;
+const hdr = (n, t) => `<div class="hdr"><div class="num">${n}</div><div class="t">${t}</div></div>`;
+document.getElementById('slides').innerHTML = [
+`<div class="slide">
+  <div style="left:22px; top:26px"><span class="kicker">✍️ Wechselperiode bis 31.01.</span></div>
+  <div class="title" style="left:22px; width:214px; top:70px; font-size:29px">So stellt ihr<br><b>Neuzugänge</b><br>richtig vor</div>
+  <div class="sub" style="left:22px; width:196px; top:190px; font-size:14px; opacity:.9">5 Tipps, damit eure Neuen begrüßt werden wie bei den Profis.</div>
+  <img class="gfx" src="gfx/neu_story.jpg" style="left:236px; top:66px; width:108px; height:192px; transform:rotate(5deg)">
+  <div style="left:22px; top:296px; font:34px BG, sans-serif; letter-spacing:2px; color:#ffd23f; transform:rotate(-4deg); text-shadow:3px 3px 0 #1a0f00">HERE WE GO! ✍️</div>
+  <div class="swipe">Wischen →</div>${foot(1)}</div>`,
+`<div class="slide">${hdr(1, 'Erst fragen')}
+  <div class="body">Foto und Name gibt's nur mit dem <span style="color:#f0a35e">OK des Spielers</span> – bei Jugendlichen mit dem OK der Eltern.</div>
+  <div class="check" style="left:22px; right:22px; top:200px">
+    <div>✅ Darf sein Foto online?</div><div>✅ Name ausschreiben oder nur Vorname?</div><div>✅ Alter Verein darf genannt werden?</div></div>
+  <div class="txt" style="left:22px; right:22px; top:366px; opacity:.8; font-size:11.5px">Am einfachsten: einmal pro Saison schriftlich für alle einholen.</div>
+  ${foot(2)}</div>`,
+`<div class="slide">${hdr(2, 'Woher kommt er?')}
+  <img class="gfx" src="gfx/neu_feed.jpg" style="left:22px; top:96px; width:190px; height:238px">
+  <div class="tip" style="left:224px; right:18px; top:110px"><div class="tl">💡 TIPP</div>Alten Verein mit Wappen zeigen – und markieren. Dann sehen es auch dessen Fans.</div>
+  ${foot(3)}</div>`,
+`<div class="slide">${hdr(3, 'Position, Nummer,<br>ein Satz')}
+  <img class="gfx" src="gfx/neu2_feed.jpg" style="left:22px; top:110px; width:190px; height:238px">
+  <div class="tip" style="left:224px; right:18px; top:122px"><div class="tl">💡 TIPP</div>Ein Satz vom Spieler selbst macht neugierig: „Ich will mit euch aufsteigen!“</div>
+  ${foot(4)}</div>`,
+`<div class="slide">${hdr(4, 'Gleicher Look<br>für alle')}
+  <img class="gfx" src="gfx/neu_feed.jpg" style="left:24px; top:118px; width:150px; height:188px; transform:rotate(-4deg)">
+  <img class="gfx" src="gfx/neu2_feed.jpg" style="left:186px; top:126px; width:150px; height:188px; transform:rotate(4deg)">
+  <div class="txt" style="left:24px; right:24px; top:338px; text-align:center">Gleiche Vorlage, gleiche Farben – wirkt sofort professionell und man erkennt euren Verein im Feed.</div>
+  ${foot(5)}</div>`,
+`<div class="slide">${hdr(5, 'Zum Schluss:<br>alle zusammen')}
+  <div class="body" style="top:116px">Am Ende der Wechselperiode alle Neuen <span style="color:#f0a35e">in einem Post</span> zeigen – als Karussell mit allen Neuzugängen.</div>
+  <div style="left:0; right:0; top:226px; display:flex; justify-content:center">
+    <img class="gfx" src="gfx/neu_feed.jpg" style="position:static; width:104px; height:130px; transform:rotate(-6deg); margin-right:-10px">
+    <img class="gfx" src="gfx/neu2_feed.jpg" style="position:static; width:104px; height:130px; z-index:2; transform:rotate(5deg)">
+  </div>
+  <div class="txt" style="left:24px; right:24px; top:366px; text-align:center; opacity:.85; font-size:12px">Dazu: „Herzlich willkommen!“ in die Story – und alle markieren.</div>
+  ${foot(6)}</div>`,
+`<div class="slide">
+  <div style="left:0; right:0; top:40px; text-align:center; font-size:34px">📲</div>
+  <div class="title" style="left:24px; right:24px; top:92px; font-size:36px; text-align:center">Speichern &amp;<br><b>weiterschicken</b></div>
+  <div class="sub" style="left:30px; right:30px; top:196px; text-align:center">👉 Habt ihr schon Winter-<br>Neuzugänge? Erzählt mal!</div>
+  <div style="left:0; right:0; top:300px; display:flex; justify-content:center; align-items:center; gap:8px; font:700 11px MS; opacity:.85"><img src="${LOGO}" style="width:22px; height:22px; border-radius:6px">Beispiel-Grafiken: gemacht mit Match-Shot</div>
+  ${foot(7)}</div>`].join('');
+</script>
+</body></html>

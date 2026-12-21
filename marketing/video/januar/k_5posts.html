@@ -1,0 +1,45 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="slides.css">
+<style>
+.fan img { position: absolute; width: 104px; height: 185px; }
+.hdr { left: 20px; right: 20px; top: 22px; display: flex; gap: 12px; align-items: center; }
+.hdr .t { font: 800 italic 27px/1 KA, sans-serif; text-transform: uppercase; }
+.hdr .chip { margin-top: 6px; }
+.big { left: 20px; top: 96px; width: 158px; height: 281px; }
+.side { left: 192px; right: 18px; top: 100px; display: flex; flex-direction: column; gap: 12px; }
+.why { font: 700 12px/1.4 MS; opacity: .92; }
+</style></head><body>
+<div id="slides"></div>
+<script>
+const LOGO = 'file:///home/user/TSGV_PICTURE/icons/icon-512.png', N = 7;
+const foot = i => `<div class="foot"><div class="h"><img src="${LOGO}">@match_shot_de</div><div>${i} / ${N}</div></div>`;
+const S = [];
+S.push(`<div class="slide">
+  <div style="left:22px; top:26px"><span class="kicker">📌 Speichern für die Rückrunde</span></div>
+  <div class="title" style="left:20px; width:236px; top:84px; font-size:34px">5 Posts,<br><b>die jeder<br>Verein</b><br>am Spieltag<br>braucht</div>
+  <div class="fan" style="left:0; top:0; width:360px; height:450px">
+    <img class="gfx" src="gfx/post_story.jpg" style="left:250px; top:84px; transform:rotate(8deg)">
+    <img class="gfx" src="gfx/tor_story.jpg" style="left:244px; top:200px; transform:rotate(-6deg)">
+  </div>
+  <div class="swipe">Wischen →</div>${foot(1)}</div>`);
+const P = [
+  ['Ankündigung', '⏰ Freitagabend, 18–20 Uhr', 'post_story', 'Gegner markieren – dann sehen den Post auch deren Fans.', 'Die Vorfreude startet vor dem Spiel. Datum, Uhrzeit, Gegner – mehr braucht es nicht.'],
+  ['Aufstellung', '⏰ 60 Min. vor Anpfiff', 'aufst_story', 'Spieler markieren: Familie und Freunde teilen garantiert.', 'Der Post mit der größten Reichweite des Tages – jeder will sich sehen.'],
+  ['Tor', '⚡ Live in die Story', 'tor_story', 'Lieber schnell als perfekt. Minute und Torschütze reichen.', 'Wer nicht am Platz ist, fiebert so trotzdem mit.'],
+  ['Ergebnis', '⏰ Bis 30 Min. nach Abpfiff', 'erg_story', 'Danach sinkt das Interesse deutlich. Torschützen mit rein.', 'Der wichtigste Post des Tages – und der, der am häufigsten zu spät kommt.'],
+  ['Spieler des Spiels', '🗳️ Als Umfrage', 'potm_story', 'Abstimmen lassen bringt Kommentare – und Kommentare bringen Reichweite.', 'Im Beitrag in den Kommentaren, in der Story mit dem Umfrage-Sticker.'],
+];
+P.forEach(([t, c, g, tip, why], k) => S.push(`<div class="slide">
+  <div class="hdr"><div class="num">${k + 1}</div><div><div class="t">${t}</div><span class="chip">${c}</span></div></div>
+  <img class="gfx big" src="gfx/${g}.jpg">
+  <div class="side"><div class="tip"><div class="tl">💡 TIPP</div>${tip}</div><div class="why">${why}</div></div>
+  ${foot(k + 2)}</div>`));
+S.push(`<div class="slide">
+  <div class="title" style="left:24px; right:24px; top:66px; font-size:36px; text-align:center">Speichern &amp;<br><b>weiterschicken</b></div><div style="left:0; right:0; top:14px; text-align:center; font-size:34px">📲</div>
+  <div class="sub" style="left:30px; right:30px; top:176px; text-align:center">an die Person, die bei euch<br>Social Media macht.</div>
+  <div style="left:0; right:0; top:236px; text-align:center; font-size:30px; letter-spacing:6px">📣 📋 ⚽ 🏁 🗳️</div>
+  <div class="txt" style="left:34px; right:34px; top:288px; text-align:center; opacity:.9">👉 Welchen Post vergesst ihr am häufigsten?<br>1–5 in die Kommentare!</div>
+  <div style="left:0; right:0; top:352px; display:flex; justify-content:center; align-items:center; gap:8px; font:700 11px MS; opacity:.85"><img src="${LOGO}" style="width:22px; height:22px; border-radius:6px">Alle Grafiken: gemacht mit Match-Shot</div>
+  ${foot(7)}</div>`);
+document.getElementById('slides').innerHTML = S.join('');
+</script>
+</body></html>

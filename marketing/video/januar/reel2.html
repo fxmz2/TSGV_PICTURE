@@ -1,0 +1,104 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.b1 { left: -50px; animation: sw1 3s ease-in-out infinite alternate; } .b2 { right: -50px; animation: sw2 3.6s ease-in-out infinite alternate; }
+@keyframes sw1 { from { transform: rotate(-34deg); } to { transform: rotate(-8deg); } } @keyframes sw2 { from { transform: rotate(34deg); } to { transform: rotate(6deg); } }
+/* TOOOR! */
+#tor { left: 0; right: 0; top: 112px; height: 290px; }
+#tor .star { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; background: #ffd23f; opacity: .95; }
+#tor .star2 { position: absolute; left: 34px; right: 34px; top: 26px; bottom: 26px; background: #f07a3e; }
+#tor .w { position: absolute; left: 0; right: 0; text-align: center; font-size: 66px; }
+.conf { position: absolute; top: -20px; width: 8px; height: 14px; animation: fall 2.2s linear infinite; }
+@keyframes fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(680px) rotate(540deg); } }
+/* SC Lilaheim */
+#club { left: 0; right: 0; top: 150px; text-align: center; }
+#club .k { font: 900 18px MS; letter-spacing: 3px; color: #ffd23f; }
+#club .n { font: 800 italic 58px/0.95 KA, sans-serif; text-transform: uppercase; color: #fff; text-shadow: 0 0 0 #000, 4px 4px 0 #6a2bd9, 8px 8px 0 #1a0f00; margin-top: 8px; }
+/* Stoppuhr */
+#uhr { left: 50%; top: 135px; width: 220px; height: 220px; margin-left: -110px; }
+.dial { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 60%, #e9e3ff 61% 100%); border: 8px solid #1a0f00; box-shadow: 8px 8px 0 #1a0f00; }
+.dial::before { content: ''; position: absolute; left: 50%; top: -30px; width: 36px; height: 26px; margin-left: -18px; background: #1a0f00; border-radius: 6px 6px 0 0; }
+.ticks { position: absolute; inset: 10px; border-radius: 50%; background: repeating-conic-gradient(#1a0f00 0 2deg, transparent 2deg 30deg); -webkit-mask: radial-gradient(circle, transparent 0 72%, #000 73%); mask: radial-gradient(circle, transparent 0 72%, #000 73%); }
+.zeiger { position: absolute; left: 50%; top: 50%; width: 6px; height: 80px; margin-left: -3px; margin-top: -80px; background: #f07a3e; border-radius: 3px; transform-origin: 50% 100%; animation: spin 1.2s cubic-bezier(.3,.8,.4,1) 5.8s both; }
+@keyframes spin { from { transform: rotate(-200deg); } to { transform: rotate(72deg); } }
+.min { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font: 900 46px MS; color: #1a0f00; }
+/* Trikot */
+#trikot { left: 50%; top: 118px; width: 240px; height: 270px; margin-left: -120px; }
+.shirt { position: absolute; inset: 0; background: linear-gradient(160deg, #8a4dff, #5b21d6 70%); border: 5px solid #1a0f00;
+  clip-path: polygon(30% 0, 70% 0, 100% 16%, 92% 38%, 80% 34%, 80% 100%, 20% 100%, 20% 34%, 8% 38%, 0 16%); }
+.shirt::after { content: ''; position: absolute; left: 20%; right: 20%; top: 0; height: 7px; background: #fff; }
+#trikot .name { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font: 900 26px MS; letter-spacing: 4px; color: #fff; }
+#trikot .nr { position: absolute; left: 0; right: 0; top: 90px; text-align: center; font: 150px/1 BG, sans-serif; color: #fff; text-shadow: 5px 5px 0 #1a0f00; }
+#namebang { left: 0; right: 0; top: 300px; text-align: center; font-size: 46px; }
+/* Handy mit fertiger Grafik */
+#phone { left: 50%; top: 104px; width: 176px; height: 304px; margin-left: -88px; }
+.ph { position: absolute; inset: 0; border-radius: 26px; background: #0b0b10; border: 3px solid #3a3a46; box-shadow: 0 18px 50px #000d, 0 0 0 2px #000; overflow: hidden; }
+.ph img { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: cover; border-radius: 20px; }
+.ph .bars { position: absolute; left: 14px; right: 14px; top: 12px; height: 3px; display: flex; gap: 3px; z-index: 2; }
+.ph .bars i { flex: 1; background: #ffffff66; border-radius: 2px; } .ph .bars i:first-child { background: #fff; }
+.ph .who { position: absolute; left: 14px; top: 20px; z-index: 2; font: 700 8.5px MS; text-shadow: 0 1px 3px #000; }
+#check { left: 50%; top: 360px; transform: translateX(-50%); }
+.stamp { background: #22c55e; color: #fff; font: 900 15px MS; padding: 8px 14px; border-radius: 10px; border: 3px solid #0b3d1c; box-shadow: 4px 4px 0 #0b3d1c; white-space: nowrap; transform: rotate(-4deg); }
+</style></head><body>
+<div class="shake" style="--sh:.68s; position:absolute; inset:0">
+<div class="full stadium"></div>
+<div class="beam b1"></div><div class="beam b2"></div><div class="lamp" style="left:8px"></div><div class="lamp" style="right:8px"></div>
+<div class="grass"></div><div class="crowd"></div>
+<div class="full halftone"></div>
+</div>
+<div class="badgewrap"><div class="badge in-pop" style="--in:.1s">🎙️ Kreisliga-Stadionsprecher · Folge 2</div></div>
+
+<!-- TOOOR! ×3 -->
+<div class="full flash" style="--in:.68s; z-index:30"></div>
+<div id="tor" class="abs out" style="--an:fade; --ad:.01s; --in:0s; --out:3.75s">
+  <div class="star burst in-slam" style="--in:.68s"></div><div class="star2 burst in-slam" style="--in:.72s"></div>
+  <div class="w bang in-slam" style="--in:.68s; top:20px; transform-origin:50% 50%">TOOOR!</div>
+  <div class="w bang in-slam" style="--in:1.64s; top:100px">TOOOR!</div>
+  <div class="w bang in-slam" style="--in:2.6s; top:180px">TOOOR!</div>
+  <div id="confetti"></div>
+</div>
+
+<!-- Für den SC Lilaheim -->
+<div id="club" class="abs out" style="--an:slam; --ad:.38s; --in:3.8s; --out:5.65s">
+  <div class="k">FÜR DEN</div><div class="n">SC<br>Lilaheim!</div><div style="font-size:40px; margin-top:6px">💜⚽</div>
+</div>
+
+<!-- 12. Minute -->
+<div id="uhr" class="abs out" style="--in:5.75s; --out:7.2s"><div class="dial"></div><div class="ticks"></div><div class="zeiger"></div><div class="min in-slam" style="--in:6.4s">12'</div></div>
+
+<!-- Trikot Nr. 9 – KRAUS -->
+<div class="full flash" style="--in:8.97s; z-index:30"></div>
+<div id="trikot" class="abs out" style="--an:up; --ad:.5s; --in:7.25s; --out:10.15s">
+  <div class="shake" style="--sh:8.97s; position:absolute; inset:0">
+    <div class="burst in-slam" style="--in:8.97s; position:absolute; left:-50px; right:-50px; top:-20px; bottom:-20px; background:#ffd23f"></div><div class="shirt"></div><div class="name in-slam" style="--in:8.49s; top:40px; font-size:15px">THOMAS</div><div class="name in-slam" style="--in:8.97s; top:58px; font-size:28px">KRAUS</div><div class="nr in-slam" style="--in:7.56s">9</div>
+  </div>
+</div>
+
+
+<!-- Die Grafik war schon in der Story -->
+<div id="phone" class="abs out" style="--an:up; --ad:.5s; --in:10.2s; --out:15.25s">
+  <div class="ph"><div class="bars"><i></i><i></i><i></i></div><div class="who">SC Lilaheim · gerade eben</div><img src="gfx/tor_story.jpg" alt=""></div>
+</div>
+<div id="check" class="abs"><div class="stamp out" style="--in:11.84s; --out:15.25s">✓ Schon in der Story</div></div>
+
+<!-- Schlusskarte -->
+<div class="full end in-fade" style="--in:15.3s; background: radial-gradient(ellipse at 50% 40%, #3b1d78ee, #0b0717f5 75%); z-index:40">
+  <img class="logo in-pop" style="--in:15.4s" src="file:///home/user/TSGV_PICTURE/icons/icon-512.png" alt="">
+  <div class="t1 in-pop" style="--in:15.6s">Tor-Grafik in<br><b>Sekunden</b></div>
+  <div class="t2 in-up" style="--in:16.0s">Torschütze antippen –<br>Minute, Spielstand &amp; Wappen<br>sind schon drin.</div>
+  <div class="pill in-pop" style="--in:16.5s">Demo testen: Link im Profil 👆</div>
+  <div class="t3 in-fade" style="--in:17.0s">🎙️ Folge 2 · Kreisliga-Stadionsprecher</div>
+</div>
+
+<div id="cap"></div>
+<script src="engine.js"></script>
+<script>
+// Konfetti
+{ const c = document.getElementById('confetti'), col = ['#ffd23f', '#f07a3e', '#fff', '#8a4dff', '#22c55e'];
+  for (let i = 0; i < 40; i++) { const d = document.createElement('div'); d.className = 'conf'; d.style.left = (i * 37 % 360) + 'px'; d.style.background = col[i % 5];
+    d.style.animationDelay = (0.7 + (i % 10) * 0.21) + 's'; d.style.animationDuration = (1.8 + (i % 7) * 0.2) + 's'; c.appendChild(d); }
+  c.style.cssText = 'position:absolute; left:0; right:0; top:-112px; height:640px; pointer-events:none'; }
+addVoice([["Toooor!",0.08,0.88],["Toooor!",1.04,1.84],["Toooor!",2.0,2.72],["Für",2.88,3.04],["den",3.12,3.2],["SC",3.44,3.76],["Lilaheim!",3.84,4.72],["In",4.88,4.96],["der",5.04,5.12],["zwölften",5.2,5.68],["Minute",5.92,6.16],["…",6.4,6.45],["mit",6.507,6.56],["der",6.6,6.64],["Nummer",6.72,6.88],["neun",6.96,7.2],["…",7.52,7.7],["Thomas",7.893,8.08],["…",8.32,8.35],["KRAUS!",8.373,9.28]], 0.6);
+addVoice([["Und",0.133,0.16],["die",0.2,0.24],["Grafik?",0.32,1.16],["War",1.44,1.6],["schon",1.64,1.84],["in",1.88,1.92],["der",2.0,2.08],["Story,",2.16,2.56],["bevor",2.68,2.96],["er",3.04,3.12],["abgeklatscht",3.2,3.76],["hat.",3.88,4.32]], 10.4);
+window.DURATION = 19;
+</script>
+</body></html>

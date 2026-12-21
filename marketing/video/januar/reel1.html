@@ -1,0 +1,96 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.b1 { left: -50px; animation: sw1 5s ease-in-out infinite alternate; } .b2 { right: -50px; animation: sw2 6s ease-in-out infinite alternate; }
+@keyframes sw1 { from { transform: rotate(-30deg); } to { transform: rotate(-12deg); } } @keyframes sw2 { from { transform: rotate(30deg); } to { transform: rotate(10deg); } }
+/* Auswechseltafel */
+#board { left: 50%; top: 150px; width: 250px; margin-left: -125px; }
+.tafel { background: linear-gradient(180deg, #1d1d24, #0c0c10); border: 5px solid #2b2b33; border-radius: 16px; padding: 14px 10px 16px; box-shadow: 0 14px 40px #000c, inset 0 0 0 2px #000; text-align: center; }
+.tafel .hd { font: 900 15px MS; letter-spacing: 3px; color: #ffd23f; margin-bottom: 8px; }
+.tafel .row { display: flex; align-items: center; justify-content: center; gap: 14px; height: 150px; position: relative; }
+.tafel .arrow { font: 52px BG; color: #ff3b30; text-shadow: 0 0 18px #ff3b30; }
+.led { font: 150px/1 BG, sans-serif; color: #ff3b30; text-shadow: 0 0 10px #ff3b30, 0 0 34px #ff3b30aa; width: 120px; position: relative; height: 150px; }
+.led > * { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.led .dim { color: #ff3b3022; text-shadow: none; }
+.tafel .foot { font: 900 12px MS; letter-spacing: 2px; color: #ffffffaa; margin-top: 4px; }
+.handle { width: 26px; height: 26px; margin: -6px auto 0; background: linear-gradient(90deg, #333, #555, #333); border-radius: 0 0 10px 10px; }
+/* Platzwart */
+#pw { left: 0; right: 0; top: 120px; height: 290px; }
+#pw .star { position: absolute; left: 30px; right: 30px; top: 10px; bottom: 30px; background: #ffd23f; }
+#pw .star2 { position: absolute; left: 48px; right: 48px; top: 30px; bottom: 50px; background: #f07a3e; }
+#pw .txt { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 58px; line-height: .95; color: #fff; }
+#pw .emo { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-size: 54px; }
+/* Grill */
+#grill { left: 30px; right: 30px; top: 120px; height: 270px; transform: rotate(-2deg); }
+#grill .panel { position: absolute; inset: 0; background: linear-gradient(180deg, #ffd9a8, #ffb870); overflow: hidden; }
+.rost { position: absolute; left: 26px; right: 26px; bottom: 40px; height: 120px; background: #2a2a2a; border-radius: 10px 10px 40px 40px; border: 4px solid #1a0f00; }
+.rost::before { content: ''; position: absolute; left: 6px; right: 6px; top: 10px; height: 46px; background: repeating-linear-gradient(90deg, #888 0 3px, transparent 3px 16px); }
+.glut { position: absolute; left: 12px; right: 12px; top: 58px; height: 18px; border-radius: 6px; background: radial-gradient(circle at 20% 50%, #ff7a1a 0 6px, transparent 7px) 0 0 / 28px 18px, #5a1d05;
+  animation: glow 1.2s ease-in-out infinite alternate; }
+@keyframes glow { to { filter: brightness(1.6); } }
+.wurst { position: absolute; top: 12px; width: 66px; height: 26px; border-radius: 14px; background: linear-gradient(180deg, #e08a4f, #b45a25 60%, #8f3f14); border: 3px solid #1a0f00;
+  animation: flip .5s cubic-bezier(.3,1.3,.5,1) var(--fl) both; }
+.wurst::after { content: ''; position: absolute; left: 12px; right: 12px; top: 5px; height: 4px; border-radius: 3px; background: repeating-linear-gradient(90deg, #5a2307 0 8px, transparent 8px 14px); }
+@keyframes flip { 0% { transform: none; } 50% { transform: translateY(-46px) rotate(180deg); } 100% { transform: rotate(360deg); filter: brightness(.82); } }
+.smoke { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: #ffffffcc; filter: blur(4px); animation: smoke 2.4s ease-out infinite; }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-110px) scale(1.6); } }
+#zisch { left: 18px; top: 18px; transform: rotate(-8deg); }
+#wenden { right: 14px; top: 30px; transform: rotate(6deg); background: #ffd23f; }
+</style></head><body>
+<div class="full stadium"></div>
+<div class="beam b1"></div><div class="beam b2"></div><div class="lamp" style="left:8px"></div><div class="lamp" style="right:8px"></div>
+<div class="grass"></div><div class="crowd"></div>
+<div class="full halftone"></div>
+
+<div class="badgewrap"><div class="badge in-pop" style="--in:.2s">🎙️ Kreisliga-Stadionsprecher · Folge 1</div></div>
+
+<!-- Szene 1: Auswechseltafel -->
+<div id="board" class="abs out" style="--in:0s; --out:6.5s">
+  <div class="shake" style="--sh:5.96s">
+    <div class="tafel">
+      <div class="hd in-fade" style="--in:1.84s">AUSWECHSLUNG</div>
+      <div class="row"><div class="arrow">▼</div>
+        <div class="led"><div class="dim out" style="--an:fade; --in:0s; --out:5.9s">88</div><div class="in-slam" style="--in:5.96s">0</div></div></div>
+      <div class="foot in-fade" style="--in:3.2s">SC LILAHEIM</div>
+    </div>
+    <div class="handle"></div>
+  </div>
+</div>
+
+<!-- Szene 2: DER PLATZWART! -->
+<div class="full flash" style="--in:6.62s; z-index:30"></div>
+<div id="pw" class="abs out" style="--an:slam; --ad:.38s; --in:6.62s; --out:7.88s">
+  <div class="shake" style="--sh:6.9s; position:absolute; inset:0">
+    <div class="star burst"></div><div class="star2 burst"></div>
+    <div class="txt bang">DER<br>PLATZWART!</div>
+    <div class="emo">🧑‍🌾🚜</div>
+  </div>
+</div>
+
+<!-- Szene 3: Grill -->
+<div id="grill" class="abs out" style="--an:up; --ad:.5s; --in:7.9s; --out:11.75s">
+  <div class="panel">
+    <div class="smoke" style="left:70px; bottom:150px; animation-delay:0s"></div><div class="smoke" style="left:140px; bottom:150px; animation-delay:.8s"></div><div class="smoke" style="left:200px; bottom:150px; animation-delay:1.6s"></div>
+    <div class="rost"><div class="glut"></div>
+      <div class="wurst" style="left:10px; --fl:10.52s"></div><div class="wurst" style="left:85px; --fl:10.62s"></div><div class="wurst" style="left:160px; --fl:10.72s"></div>
+    </div>
+  </div>
+  <div id="zisch" class="bubble in-pop" style="--in:8.5s">ZISCH! 🔥</div>
+  <div id="wenden" class="bubble in-pop" style="--in:10.5s">WENDEN!</div>
+</div>
+
+<!-- Schlusskarte -->
+<div class="full end in-fade" style="--in:11.95s; background: radial-gradient(ellipse at 50% 40%, #3b1d78ee, #0b0717f5 75%); z-index:40">
+  <div class="pill in-pop" style="--in:12.1s">🎙️ FOLGE 1</div>
+  <div class="t1 in-pop" style="--in:12.3s">Kreisliga-<br><b>Stadionsprecher</b></div>
+  <div class="t2 in-up" style="--in:12.8s">Welche Durchsage soll er<br>als Nächstes machen? 👇</div>
+  <div class="t3 in-fade" style="--in:13.4s">Ab in die Kommentare –<br>die besten Ideen kommen in Folge 2!</div>
+  <img class="logo in-pop" style="--in:13.8s" src="file:///home/user/TSGV_PICTURE/icons/icon-512.png" alt="">
+</div>
+
+<div id="cap"></div>
+<script src="engine.js"></script>
+<script>
+addVoice([["Achtung,",0.08,0.6],["eine",0.72,0.96],["Auswechslung",1.04,1.6],["beim",1.64,1.84],["SC",1.92,2.32],["Lilaheim!",2.4,3.2],["Es",3.36,3.52],["verlässt",3.6,3.84],["den",3.92,4.0],["Platz",4.04,4.48],["…",4.5,4.53],["mit",4.56,4.64],["der",4.72,4.8],["Nummer",4.84,5.04],["null",5.16,5.28],["…",5.52,5.6],["der",5.68,5.76],["PLATZWART!",5.84,6.96],["Er",7.04,7.12],["wird",7.2,7.36],["am",7.48,7.6],["Grill",7.64,7.84],["gebraucht",8.0,8.4],["–",8.56,8.61],["die",8.667,8.72],["Bratwurst",8.8,9.36],["muss",9.4,9.6],["gewendet",9.72,10.08],["werden!",10.16,10.8]], 0.8);
+window.DURATION = 15.5;
+</script>
+</body></html>
