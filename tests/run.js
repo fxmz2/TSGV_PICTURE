@@ -1599,6 +1599,43 @@ async function makePhotos(browser) {
         await page.context().close();
     });
 
+    await section('Sponsoren-Tafel', async () => {
+        const page = await newPage(browser);
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            await loadDemoData(false);
+            const mk = n => { const c = document.createElement('canvas'); c.width = 300; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#0a58a5'; x.fillRect(0, 0, 300, 160); return c.toDataURL('image/png'); };
+            stammdaten.sponsors = Array.from({ length: 20 }, (_, i) => ({ name: 'Sponsor ' + (i + 1), img: i === 7 ? null : mk(i), tier: i < 2 ? 'gold' : i < 5 ? 'silber' : i === 19 ? 'none' : undefined }));
+            switchTab('sponsor'); o.single = sponMode() === 'single' && !$('view-sponsor').classList.contains('spon-tafel-mode');
+            setSponMode('tafel'); updateAllViews(); await new Promise(x => setTimeout(x, 300));
+            const f = $('out-spt-feed'), tiers = [...f.querySelectorAll('.spt-hd span')].map(e => e.textContent);
+            o.tiers = tiers.join('|') === 'GOLD-PARTNER|SILBER-PARTNER|BRONZE-PARTNER';
+            o.count = f.querySelectorAll('.spt-card').length === 19 && $('out-spt').querySelectorAll('.spt-card').length === 19;   // „Nicht zeigen“ fehlt, ohne Stufe = Bronze
+            o.text = !!f.querySelector('.spt-txt') && /Sponsor 8/.test(f.querySelector('.spt-txt').textContent);
+            o.title = $('out-spon-title-feed').textContent === 'UNSERE SPONSOREN' && getComputedStyle(document.querySelector('#capture-sponsor-feed .spon-card').closest('.draggable-img')).display === 'none';
+            const card = $('capture-sponsor-feed').getBoundingClientRect(), last = f.lastElementChild.getBoundingClientRect(), sc = card.height / $('capture-sponsor-feed').offsetHeight;
+            o.fits = last.bottom <= card.bottom + 1 && last.height > 5;
+            const st = $('capture-sponsor').getBoundingClientRect(), sl = $('out-spt').lastElementChild.getBoundingClientRect();
+            o.fitsStory = sl.bottom <= st.bottom + 1;
+            o.rows = [...f.querySelectorAll('.spt-grid')].map(g => new Set([...g.children].map(c => Math.round(c.getBoundingClientRect().top))).size).join(',') === '1,1,3';
+            o.list = document.querySelectorAll('#spt-list .spt-row').length === 20;
+            const sel = document.querySelector('#spt-list .spt-row[data-name="Sponsor 6"] select'); sel.value = 'gold'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+            o.tierSet = findSponsor('Sponsor 6').tier === 'gold' && $('out-spt-feed').querySelector('.spt-grid').children.length === 3;
+            setVal('lbl-sponsor-tierGold', 'PREMIUM'); document.getElementById('lbl-sponsor-tierGold')?.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(x => setTimeout(x, 150));
+            o.label = /PREMIUM/.test($('out-spt-feed').querySelector('.spt-hd').textContent);
+            o.cap = /Sponsor 1 · Sponsor 2/.test(buildCaption('sponsor'));
+            o.saved = collectSlotData().inputs['in-spon-mode'] === 'tafel';
+            o.export = (await renderElementToCanvas($('capture-sponsor-feed'))).width === 1200;
+            const d = collectSlotData(); delete d.inputs['in-spon-mode']; applySlotData(d); updateSponsorPost();
+            o.old = sponMode() === 'single' && !$('view-sponsor').classList.contains('spon-tafel-mode');
+            return o; });
+        check('Sponsoren-Tafel: Stufen Gold/Silber/Bronze, „Nicht zeigen“, passt in Beitrag und Story, Export', r.tiers && r.count && r.text && r.title && r.fits && r.fitsStory && r.rows && r.export, JSON.stringify(r));
+        check('Sponsoren-Tafel: Stufe je Sponsor wählbar, Stufen-Namen änderbar, Beitragstext, gespeichert, alte Stände = einzelner Sponsor', r.list && r.tierSet && r.label && r.cap && r.saved && r.old && r.single, JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
     await section('Neuzugang: Name und Position bündig (links/rechts)', async () => {
         const page = await newPage(browser);
         await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
