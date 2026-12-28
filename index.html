@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.11</title>
+    <title>Match-Shot – Grafiken für Vereine 28.12</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2310,6 +2310,12 @@
                             <label><input type="checkbox" id="cut-all-specialImg" checked> Spezial-Fotos</label>
                         </div>
                         <button type="button" class="copy-action-btn" style="background:#2a9d8f;" onclick="cutOutAllPlayers()">✂️ Hintergrund bei allen Spielern entfernen</button>
+                        <div class="control-group" style="margin-top:6px;"><label>🧽 Rand säubern beim Freistellen</label>
+                            <select id="cfg-cut-clean" onchange="setCutCleanLevel(this.value)">
+                                <option value="0">Aus</option><option value="1">Leicht</option><option value="2">Mittel (empfohlen)</option><option value="3">Stark</option>
+                            </select>
+                            <span class="hint">Entfernt den hellen Saum vom alten Fotohintergrund an Haaren und Schultern. Bei „Stark“ wird die Kante etwas enger geschnitten.</span></div>
+                        <button type="button" class="copy-action-btn secondary-action" onclick="cleanAllCutouts()">🧽 Rand bei allen freigestellten Fotos säubern</button>
                         <span class="hint" style="margin-bottom:8px;">Die KI läuft direkt auf dem Gerät – es werden keine Fotos übertragen. Einzelne Fotos stellst du beim Spieler über ✂️ frei – je Foto wählbar und jederzeit rückgängig, falls zu viel abgeschnitten wurde. Tipp: Auf dem iPhone kannst du Personen auch in der Fotos-App freistellen (Motiv lange drücken → „Kopieren“ bzw. „Sticker hinzufügen“) und das Ergebnis als PNG hochladen.</span>
                         <button type="button" class="copy-action-btn mass-open-btn" onclick="openMassEdit('players')">✏️ Alle Spieler auf einmal bearbeiten (Namen, Nummern, Mannschaft …)</button>
                         <div id="list-players" class="scrollable-controls-box"></div>
@@ -3854,7 +3860,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.11";
+        const APP_VERSION = "28.12";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -4501,6 +4507,83 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
 
         /* Schneidet transparente Ränder ab (mit etwas Luft) */
+        /* 🧽 Rand säubern (ab 28.12): Reste des alten Fotohintergrunds (heller Saum) an der Kante entfernen.
+           1. Kante enger: Alpha = Minimum über r Pixel (r wächst mit Stufe und Bildgröße), leicht geglättet.
+           2. Saum: Pixel im Randstreifen bekommen die Farbe der inneren Pixel daneben (Haare, Trikot statt Wand).
+           Stufe 0 = aus, 1 leicht, 2 mittel (Standard), 3 stark – Geräte-Einstellung prefs.cutClean. */
+        const CUT_CLEAN_DEF = 2;
+        function cutCleanLevel() { const v = parseInt(prefs?.cutClean, 10); return v >= 0 && v <= 3 ? v : CUT_CLEAN_DEF; }
+        function setCutCleanLevel(v) { prefs.cutClean = Math.max(0, Math.min(3, parseInt(v, 10) || 0)); savePrefs(); }
+        function cleanCutCanvas(canvas, level) {
+            if (!level) return canvas;
+            const W = canvas.width, H = canvas.height, N = W * H;
+            if (!W || !H) return canvas;
+            const ctx = canvas.getContext('2d'), im = ctx.getImageData(0, 0, W, H), d = im.data;
+            const r = Math.max(1, Math.round(level * Math.max(W, H) / 1100));
+            const A = new Uint8Array(N); for (let i = 0; i < N; i++) A[i] = d[i * 4 + 3];
+            const minF = (src, rad) => {   // Minimum-Filter, erst waagrecht, dann senkrecht
+                const t = new Uint8Array(N), o = new Uint8Array(N);
+                for (let y = 0; y < H; y++) { const row = y * W; for (let x = 0; x < W; x++) { let m = 255; const x0 = Math.max(0, x - rad), x1 = Math.min(W - 1, x + rad); for (let k = x0; k <= x1 && m; k++) { const v = src[row + k]; if (v < m) m = v; } t[row + x] = m; } }
+                for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { let m = 255; const y0 = Math.max(0, y - rad), y1 = Math.min(H - 1, y + rad); for (let k = y0; k <= y1 && m; k++) { const v = t[k * W + x]; if (v < m) m = v; } o[y * W + x] = m; }
+                return o;
+            };
+            const er = minF(A, r), near = minF(A, r + 2), deep = minF(A, r + 4);
+            // 1. Kante enger, 3×3 geglättet (keine Treppen)
+            const na = new Uint8Array(N);
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                let s = 0, c = 0;
+                for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= H) continue; for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= W) continue; s += er[yy * W + xx]; c++; } }
+                const i = y * W + x; na[i] = Math.min(A[i], Math.round(s / c));
+            }
+            // 2. Randstreifen einfärben: Mittel der inneren Pixel (deep ≥ 250) im Umkreis
+            const R = r * 4 + 10, st = Math.max(1, Math.round(R / 6));
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                const i = y * W + x;
+                if (!na[i] || near[i] >= 250) continue;
+                let sr = 0, sg = 0, sb = 0, n = 0;
+                for (let dy = -R; dy <= R; dy += st) { const yy = y + dy; if (yy < 0 || yy >= H) continue; for (let dx = -R; dx <= R; dx += st) { const xx = x + dx; if (xx < 0 || xx >= W) continue; const j = yy * W + xx; if (deep[j] >= 250) { sr += d[j * 4]; sg += d[j * 4 + 1]; sb += d[j * 4 + 2]; n++; } } }
+                if (!n) continue;
+                const m = 0.7 + 0.3 * (1 - na[i] / 255);
+                d[i * 4] = Math.round(d[i * 4] * (1 - m) + (sr / n) * m);
+                d[i * 4 + 1] = Math.round(d[i * 4 + 1] * (1 - m) + (sg / n) * m);
+                d[i * 4 + 2] = Math.round(d[i * 4 + 2] * (1 - m) + (sb / n) * m);
+            }
+            for (let i = 0; i < N; i++) d[i * 4 + 3] = na[i];
+            ctx.putImageData(im, 0, 0);
+            return canvas;
+        }
+        /* Schon freigestellte Bilder nachträglich säubern (ohne neu freizustellen) */
+        async function cleanCutDataUrl(url, level) {
+            const img = await dataUrlToImage(url), c = document.createElement('canvas');
+            c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0);
+            cleanCutCanvas(c, level);
+            const out = encodeAlphaCanvas(c); freeCanvas?.(c); return out;
+        }
+        async function cleanAllCutouts() {
+            const level = Math.max(1, cutCleanLevel());
+            const jobs = [];
+            stammdaten.players.forEach(p => Object.values(PHOTO_CUT_FIELD).forEach(f => { if (p[f]) jobs.push([p, f]); }));
+            if (!jobs.length) { toast('Noch keine freigestellten Fotos – erst ✂️ freistellen'); return; }
+            if (!confirm(`Rand bei ${jobs.length} freigestellten Foto(s) säubern? Der helle Saum vom alten Hintergrund wird entfernt. Mehrfach ausführen macht die Kante jedes Mal etwas enger – zurück geht es mit ✂️ (neu freistellen).`)) return;
+            showBusy('Rand wird gesäubert …');
+            let k = 0;
+            try { for (const [p, f] of jobs) { setText('busy-text', `Säubere ${p.name} … (${++k}/${jobs.length})`); p[f] = await cleanCutDataUrl(p[f], level); } }
+            catch (e) { console.warn(e); alert('Säubern hat nicht geklappt: ' + (e.message || e)); }
+            finally { hideBusy(); }
+            fxCache?.clear?.();
+            await onStammdatenChanged('players');
+            toast(`🧽 ${k} Foto(s) gesäubert`);
+        }
+        async function cleanPhotoCutout(field) {
+            const p = stammdaten.players[photoDialogIdx], cf = PHOTO_CUT_FIELD[field];
+            if (!p || !p[cf]) return;
+            showBusy('Rand wird gesäubert …');
+            try { p[cf] = await cleanCutDataUrl(p[cf], Math.max(1, cutCleanLevel())); } catch (e) { console.warn(e); } finally { hideBusy(); }
+            fxCache?.clear?.();
+            await onStammdatenChanged('players');
+            renderPhotoDialog();
+            toast('🧽 Rand gesäubert – nochmal tippen macht die Kante enger, ✂️ stellt neu frei');
+        }
         function trimTransparent(canvas, padRatio = 0.03) {
             const ctx = canvas.getContext('2d');
             const { width: w, height: h } = canvas;
@@ -4554,6 +4637,8 @@ Alle sind herzlich eingeladen!</textarea></div>
             ctx.drawImage(maskCanvas, 0, 0, W, H);
             ctx.globalCompositeOperation = 'source-in';
             ctx.drawImage(img, 0, 0, W, H);
+            ctx.globalCompositeOperation = 'source-over';
+            cleanCutCanvas(canvas, cutCleanLevel());   // 🧽 Rand säubern
             return encodeAlphaCanvas(trimTransparent(canvas));
         }
 
@@ -5157,6 +5242,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div class="pr-btns"><button type="button" class="sd-btn" title="${p[f] ? 'Ändern' : 'Hochladen'}" onclick="changeEntryImage('players', ${photoDialogIdx}, '${f}')">${p[f] ? '🔄' : '➕'}</button>
                     ${p[f] ? `<button type="button" class="sd-btn" title="Ausschnitt wählen (z.B. Gesicht)" onclick="openPhotoCrop('${f}')">🔍</button>` : ''}
                     ${p[f] ? `<button type="button" class="sd-btn ${cut ? 'active' : ''}" title="${cut ? 'Freistellung entfernen (Originalfoto verwenden)' : 'Hintergrund entfernen (freistellen)'}" onclick="togglePhotoCutout('${f}')">✂️</button>` : ''}
+                    ${cut ? `<button type="button" class="sd-btn" title="Rand säubern (hellen Saum entfernen)" onclick="cleanPhotoCutout('${f}')">🧽</button>` : ''}
                     ${p[f] && f !== 'img' ? `<button type="button" class="sd-btn danger" title="Löschen" onclick="deletePlayerPhoto('${f}')">🗑️</button>` : ''}</div></div>`;
             }).join('');
             $('photo-rows').querySelectorAll('img[data-fx]').forEach(im => { if (im.complete && im.naturalWidth) focusThumb(im); else im.onload = () => focusThumb(im); });
@@ -16182,6 +16268,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 setText('app-version-label', 'Version ' + APP_VERSION);
                 if ($('cfg-safe-zones')) $('cfg-safe-zones').checked = !!prefs.safeZones;
                 if ($('cfg-crest-clean')) $('cfg-crest-clean').checked = !!prefs.crestClean;
+                if ($('cfg-cut-clean')) $('cfg-cut-clean').value = String(cutCleanLevel());
                 document.body.classList.toggle('show-safe-zones', !!prefs.safeZones);
 
                 currentVersion = await localforage.getItem(STORE.version) || 'v1';

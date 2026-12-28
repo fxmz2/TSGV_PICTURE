@@ -1599,6 +1599,32 @@ async function makePhotos(browser) {
         await page.context().close();
     });
 
+    await section('Freistellen: Rand säubern', async () => {
+        const page = await newPage(browser);
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            // Freigestelltes Bild: roter Kreis (Person) mit weißem, halbdurchsichtigem Saum außen
+            const mk = () => { const c = document.createElement('canvas'); c.width = c.height = 300; const x = c.getContext('2d');
+                x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.arc(150, 150, 104, 0, 7); x.fill();
+                x.globalCompositeOperation = 'source-atop'; x.globalCompositeOperation = 'source-over';
+                x.fillStyle = '#b01818'; x.beginPath(); x.arc(150, 150, 100, 0, 7); x.fill(); return c; };
+            const px = (c, xx, yy) => [...c.getContext('2d').getImageData(xx, yy, 1, 1).data];
+            o.def = cutCleanLevel() === 2 && $('cfg-cut-clean')?.value === '2' && !!document.querySelector('button[onclick="cleanAllCutouts()"]');
+            const c0 = cleanCutCanvas(mk(), 0), rim0 = px(c0, 150 + 102, 150);
+            o.off = rim0[0] > 200 && rim0[1] > 200 && rim0[3] > 150;   // Stufe 0: weißer Saum bleibt
+            const c2 = cleanCutCanvas(mk(), 2), rim2 = px(c2, 150 + 102, 150), core = px(c2, 150, 150), edge = px(c2, 150 + 98, 150);
+            o.rim = rim2[3] < 40 || (rim2[1] < 120 && rim2[2] < 120);   // Saum weg oder rot eingefärbt
+            o.edge = edge[1] < 120 && edge[2] < 120;                      // Kante rötlich statt weiß
+            o.core = core[0] > 150 && core[1] < 60 && core[3] === 255;   // Inneres unverändert
+            setCutCleanLevel(3); o.saved = prefs.cutClean === 3; setCutCleanLevel(2);
+            const url = c2.toDataURL('image/png'); o.dataUrl = /^data:image\/(png|webp)/.test(await cleanCutDataUrl(mk().toDataURL('image/png'), 2));
+            return o; });
+        check('Freistellen: Rand säubern entfernt hellen Saum, Inneres bleibt, Stufe einstellbar (Standard Mittel)', r.def && r.off && r.rim && r.edge && r.core && r.saved && r.dataUrl, JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
     await section('Sponsoren-Tafel', async () => {
         const page = await newPage(browser);
         await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
