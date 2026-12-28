@@ -1599,6 +1599,31 @@ async function makePhotos(browser) {
         await page.context().close();
     });
 
+    await section('Beitrag im Querformat 16:9', async () => {
+        const page = await newPage(browser);
+        await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
+        const r = await page.evaluate(async () => {
+            const o = {};
+            await loadDemoData(false); switchTab('teamfoto');
+            setVal('in-feed-fmt-teamfoto', '169'); applyFeedFormatClasses(); updateAllViews(); await new Promise(x => setTimeout(x, 300));
+            const tf = $('capture-teamfoto-feed'), post = $('capture-post-feed');
+            o.size = tf.offsetWidth === 711 && tf.offsetHeight === 400 && tf.classList.contains('fmt-169');
+            o.others = post.classList.contains('fmt-45') && !post.classList.contains('fmt-169');
+            const ct = tf.querySelector(':scope > .tpl-content');
+            o.center = /translate\(155\.5px/.test(ct.style.transform) && ct.offsetWidth === 400;
+            o.label = /16:9/.test(tf.parentElement.querySelector('.preview-label-tag').textContent);
+            const c = await renderElementToCanvas(tf); o.export = c.width === 2133 && c.height === 1200;
+            o.saved = collectSlotData().tabSettings.teamfoto.feedFmt === '169';
+            const d = collectSlotData(); delete d.tabSettings.teamfoto.feedFmt; applySlotData(d); renderAll();
+            o.old = val('in-feed-fmt-teamfoto') === '' && !tf.classList.contains('fmt-169');
+            setVal('cfg-feed-format', '169'); applyFeedFormat(); o.global = post.classList.contains('fmt-169') && collectSlotData().feedFormat === '169';
+            setVal('cfg-feed-format', '45'); applyFeedFormat();
+            return o; });
+        check('Beitrag 16:9: je Vorlage oder überall, Inhalt mittig, Export 2133 × 1200, gespeichert, alte Stände unverändert', Object.values(r).every(Boolean), JSON.stringify(r));
+        check('Keine JavaScript-Fehler', page.errors.length === 0, page.errors.join(' | '));
+        await page.context().close();
+    });
+
     await section('Freistellen: Rand säubern', async () => {
         const page = await newPage(browser);
         await page.goto(BASE); await page.waitForTimeout(600); await enterCode(page, 'TEST-ADV1');
