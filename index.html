@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.12</title>
+    <title>Match-Shot – Grafiken für Vereine 28.13</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -260,6 +260,10 @@
         .ex-sub { font-weight: normal; color: #6b7280; font-size: 11px; }
         .post-template { width: 400px; height: 400px; }
         .post-template.fmt-45 { height: 500px; }
+        /* 16:9 quer (ab 28.13): 711 × 400 (Export 2133 × 1200), Inhalt bleibt eine 400er-Fläche in der Mitte */
+        .post-template.fmt-169 { width: 711px; height: 400px; }
+        .post-template.fmt-169 > .tpl-content { right: auto; width: 400px; }
+        .post-template.fmt-169 .tf-photo-wrap, .post-template.fmt-169 .tf-names { left: -145px; right: -145px; width: auto; }   /* Mannschaftsfoto nutzt die Breite */
         .story-template { width: 400px; height: 711px; }
 
         .title-dyn { font-size: 2rem; font-weight: bold; margin: 0; text-align: center; text-transform: var(--title-transform, uppercase); width: 100%;
@@ -1304,12 +1308,14 @@
             .mobile-toggle-btn { display: block; }
             .post-template, .story-template { transform: scale(0.85); transform-origin: top center; margin-bottom: -80px; }
             .post-template.fmt-45 { margin-bottom: -95px; }
+            .post-template.fmt-169 { transform: scale(0.5); margin-bottom: -200px; }
 
         }
 
         @media (max-width: 380px) {
             .post-template, .story-template { transform: scale(0.75); transform-origin: top center; margin-bottom: -110px; }
             .post-template.fmt-45 { margin-bottom: -135px; }
+            .post-template.fmt-169 { transform: scale(0.46); margin-bottom: -216px; }
             .tab-btn { min-width: 68px; padding: 6px 8px; }
         }
 
@@ -2137,8 +2143,9 @@
                     <select id="cfg-feed-format" onchange="applyFeedFormat();">
                         <option value="45">Hochformat 4:5 (1080×1350) – empfohlen</option>
                         <option value="11">Quadrat 1:1 (1080×1080)</option>
+                        <option value="169">Querformat 16:9 – für Webseite, Facebook, Presse</option>
                     </select>
-                    <span class="hint">Instagram zeigt Beiträge im Profil inzwischen hochkant an – 4:5 wird dort nicht beschnitten.</span>
+                    <span class="hint">Instagram zeigt Beiträge im Profil inzwischen hochkant an – 4:5 wird dort nicht beschnitten. Einzelne Vorlagen (z. B. das Mannschaftsfoto) stellst du unter „🎨 Aussehen → 🖼️ Hintergrund → Format Beitrag“ um.</span>
                 </div>
                 <div class="control-group">
                     <label><input type="checkbox" id="cfg-safe-zones" onchange="updateSafeZones()"> Instagram-Hilfslinien in Storys anzeigen</label>
@@ -3860,7 +3867,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.12";
+        const APP_VERSION = "28.13";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -6273,6 +6280,13 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <details class="design-details" data-section="design">
                         <summary>🖼️ Hintergrund</summary>
                         <div class="details-body">
+                            <div class="control-group feedfmt-row">
+                                <label>📐 Format Beitrag</label>
+                                <select id="in-feed-fmt-${tab}" onchange="applyFeedFormatClasses(); updateAllViews(); scheduleSave();">
+                                    <option value="">Wie in den Einstellungen</option><option value="45">Hochformat 4:5</option><option value="11">Quadrat 1:1</option><option value="169">Querformat 16:9</option>
+                                </select>
+                                <span class="hint">Nur für diese Vorlage, z. B. 16:9 für Webseite oder Presse. Die Story bleibt 9:16.</span>
+                            </div>
                             <div class="control-group">
                                 <label>Hintergrund Beitrag</label>
                                 <input type="hidden" id="in-bg-${tab}-feed" value="${DEFAULT_BG}">
@@ -8555,7 +8569,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         function layoutFeedContent(tpl) {
             const content = tpl.querySelector(':scope > .tpl-content');
             if (!content) return;
-            const H = tpl.classList.contains('fmt-45') ? 500 : 400;
+            const H = tpl.classList.contains('fmt-45') ? 500 : 400, wide = tpl.classList.contains('fmt-169');
             const banner = tpl.querySelector(':scope > .sponsor-banner');
             const on = banner && banner.style.display !== 'none';
             const pos = on ? (banner.dataset.pos || 'bottom') : 'bottom';
@@ -8570,10 +8584,18 @@ Alle sind herzlich eingeladen!</textarea></div>
                 scale = Math.min(1, avail / 400);
                 ty = (pos === 'top' ? ext : 0) + Math.max(0, (avail - 400 * scale) / 2);
             }
+            if (wide) tx += (711 - 400) / 2;   // 16:9: 400er-Inhaltsfläche mittig
             content.style.transform = (scale === 1 && !tx && !ty) ? '' : `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(3)})`;
         }
 
-        function getFeedFormat() { return val('cfg-feed-format') === '11' ? '11' : '45'; }
+        const FEED_FMTS = ['45', '11', '169'];
+        function getFeedFormat() { const v = val('cfg-feed-format'); return FEED_FMTS.includes(v) ? v : '45'; }
+        /* Format einer Beitrags-Vorlage: eigene Einstellung des Reiters (in-feed-fmt-<tab>) oder die allgemeine */
+        function feedFormatOf(tpl) {
+            const tab = (tpl.closest('.template-container')?.id || '').replace(/^view-/, '');
+            const v = tab ? val(`in-feed-fmt-${tab}`) : '';
+            return FEED_FMTS.includes(v) ? v : getFeedFormat();
+        }
 
         function applyFeedFormat() {
             applyFeedFormatClasses();
@@ -8581,14 +8603,15 @@ Alle sind herzlich eingeladen!</textarea></div>
         }
 
         function applyFeedFormatClasses() {
-            const is45 = getFeedFormat() === '45';
             document.querySelectorAll('.post-template').forEach(tpl => {
+                const fmt = feedFormatOf(tpl), is45 = fmt === '45';
                 tpl.classList.toggle('fmt-45', is45);
+                tpl.classList.toggle('fmt-169', fmt === '169');
                 layoutFeedContent(tpl);
                 const tag = tpl.parentElement?.querySelector(':scope > .preview-label-tag');
                 if (tag) {
                     if (!tag.dataset.orig) tag.dataset.orig = tag.textContent;
-                    tag.textContent = is45 ? tag.dataset.orig.replace('(1:1)', '(4:5)') : tag.dataset.orig;
+                    tag.textContent = tag.dataset.orig.replace(/\s*\(1:1\)/, '') + ` (${is45 ? '4:5' : fmt === '169' ? '16:9' : '1:1'})`;
                 }
             });
             if (typeof editorTabs !== 'undefined') editorTabs.forEach(t => refreshBgFit(t));   // Hintergrund-Zoom an die neue Höhe anpassen
@@ -12682,6 +12705,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                     bgStory: val(`in-bg-${t}-story`) || DEFAULT_BG,
                     bgFitFeed: bgFitOf(t, 'feed').join(','),
                     bgFitStory: bgFitOf(t, 'story').join(','),
+                    feedFmt: FEED_FMTS.includes(val(`in-feed-fmt-${t}`)) ? val(`in-feed-fmt-${t}`) : '',
                     frameShape: val(`in-frame-shape-${t}`) || 'circle',
                     crestShape: val(`in-crest-shape-${t}`) || 'free',
                     colorFrame: val(`in-color-frame-${t}`) || '#ffffff',
@@ -12761,7 +12785,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 for (const k in data.inputs) setVal(k, data.inputs[k]);
             }
             if ($('in-lineup-kader-only')) $('in-lineup-kader-only').checked = !!data.lineupKaderOnly;
-            setVal('cfg-feed-format', data.feedFormat === '11' ? '11' : '45');
+            setVal('cfg-feed-format', FEED_FMTS.includes(data.feedFormat) ? data.feedFormat : '45');
             setVal('cfg-hashtags', data.hashtags ?? freshSlot?.hashtags ?? '');
             refreshLineupOptions();
             // Auswahlfelder mit Namen, die es nicht (mehr) gibt → "Keiner"
@@ -12790,6 +12814,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 const s = data.tabSettings && data.tabSettings[t];
                 setVal(`in-bgfit-${t}-feed`, s?.bgFitFeed || BGFIT_DEF.join(','));   // ältere Stände: ganzes Bild
                 setVal(`in-bgfit-${t}-story`, s?.bgFitStory || BGFIT_DEF.join(','));
+                setVal(`in-feed-fmt-${t}`, FEED_FMTS.includes(s?.feedFmt) ? s.feedFmt : '');   // ältere Stände: wie allgemein
                 if (!s) { applyExtraDesign(t, null); return; }
                 setVal(`in-bg-${t}-feed`, s.bgFeed || DEFAULT_BG);
                 setVal(`in-bg-${t}-story`, s.bgStory || DEFAULT_BG);
