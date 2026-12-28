@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Match-Shot – Grafiken für Vereine 28.10</title>
+    <title>Match-Shot – Grafiken für Vereine 28.11</title>
     <!-- Sicherheit & Datenschutz: Die App darf nur Dateien vom eigenen Server laden – keine Verbindungen zu Dritten -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://sync.match-shot.de; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -706,6 +706,23 @@
         .erg-mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
         .erg-mode-btns button { padding: 9px 6px; border: 1px solid #cfd8dc; border-radius: 10px; background: #fff; font-weight: bold; font-size: 13px; cursor: pointer; }
         .erg-mode-btns button.active { background: #005f73; color: #fff; border-color: #005f73; }
+        /* 🏆 Sponsoren-Tafel (ab 28.11) */
+        .spt-only { display: none; }
+        .spon-tafel-mode .spt-only { display: block; }
+        .spon-tafel-mode .spt-single { display: none !important; }
+        .spt { width: 100%; padding: 0 14px; box-sizing: border-box; }
+        .spt-hd { display: flex; align-items: center; gap: 10px; font-weight: 800; text-transform: uppercase; white-space: nowrap; color: var(--tc); text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+        .spt-hd::before, .spt-hd::after { content: ''; flex: 1; height: 2px; background: var(--tc); opacity: .9; }
+        .spt-grid { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 auto; }
+        .spt-card { display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; flex: 0 0 auto; }
+        .spt-card img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+        .spt-card .spt-txt { font-weight: 800; text-align: center; line-height: 1.1; word-break: break-word; text-shadow: none; }
+        .spt-foot { text-align: center; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+        .spt-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e3e6ea; }
+        .spt-row .spt-th { width: 44px; height: 30px; border-radius: 6px; background: #fff; border: 1px solid #dfe5ea; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; }
+        .spt-row .spt-th img { max-width: 100%; max-height: 100%; }
+        .spt-row .spt-n { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .spt-row select { flex: 0 0 120px; }
         #editor-ergebnis:not(.erg-mode-countdown) .erg-cd-only, #editor-ergebnis:is(.erg-mode-absage, .erg-mode-countdown) .erg-goals-only { display: none; }
         .erg-stamp { display: inline-block; color: #e63946; border: 0.09em solid currentColor; border-radius: 0.12em; padding: 0.02em 0.25em; transform: rotate(-8deg); letter-spacing: 0.04em; text-shadow: none; background: rgba(255,255,255,0.92); line-height: 1.1; font-size: 0.72em; }
         .erg-cd-num { display: block; font-size: 1.6em; line-height: 0.95; }
@@ -2847,13 +2864,30 @@
 
             <!-- EDITOR: DANKE AN SPONSOR -->
             <div id="editor-sponsor" class="editor-section">
-                <h2>🤝 Danke an Sponsor</h2>
+                <h2>🤝 Sponsoren</h2>
                 <div id="design-controls-sponsor"></div>
 
+                <div class="control-group">
+                    <label>Art der Grafik</label>
+                    <div class="erg-mode-btns" id="spon-mode-btns">
+                        <button type="button" data-spon-mode="single" onclick="setSponMode('single')">🤝 Danke an einen Sponsor</button>
+                        <button type="button" data-spon-mode="tafel" onclick="setSponMode('tafel')">🏆 Sponsoren-Tafel</button>
+                    </div>
+                    <input type="hidden" id="in-spon-mode" value="single">
+                </div>
+                <div class="spon-single-ed">
                 <div class="control-group"><label>Sponsor</label><select id="in-spon-select" class="sponsor-select" onchange="updateSponsorPost();"></select></div>
                 <div class="control-group"><label>Titel</label><input type="text" id="in-spon-title" value="DANKE!" oninput="updateSponsorPost();"></div>
                 <div class="control-group"><label>Text</label><input type="text" id="in-spon-text" value="für die großartige Unterstützung!" oninput="updateSponsorPost();"></div>
                 <div class="control-group"><label>Zusatz (optional)</label><input type="text" id="in-spon-extra" value="" placeholder="z.B. Neue Trikots für die Saison 2026/27" oninput="updateSponsorPost();"></div>
+                </div>
+                <div id="spt-editor" hidden>
+                    <div class="control-group"><label>Titel</label><input type="text" id="in-spon-tafel-title" value="UNSERE SPONSOREN" oninput="updateSponsorPost();"></div>
+                    <div class="control-group"><label>Dankeszeile unten</label><input type="text" id="in-spon-tafel-text" value="Danke für eure großartige Unterstützung!" oninput="updateSponsorPost();"></div>
+                    <div class="design-sub">Stufe je Sponsor <small>– gilt für alle Mannschaften</small></div>
+                    <div id="spt-list"></div>
+                    <span class="hint" style="margin-bottom:10px;">Die Tafel ordnet sich selbst: Gold groß, Silber mittel, Bronze klein – je mehr Sponsoren, desto kleiner. Stufen-Namen änderst du unter „🔤 Feste Texte ändern“. Sponsoren und Logos legst du unter „🗃️ Daten → Sponsoren“ an.</span>
+                </div>
                 <div class="design-sub">Logo-Kasten <small>– wie die Rahmen bei den Spielern</small></div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <div class="control-group"><label>Form</label>
@@ -3423,8 +3457,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div class="preview-label-tag">📷 Sponsor Beitrag (1:1)</div>
                     <div id="capture-sponsor-feed" class="post-template">
                         <div class="draggable-text" data-default-top="22px" data-default-left="0px" style="top:22px; left:0px;"><h1 class="title-dyn" id="out-spon-title-feed">DANKE!</h1></div>
-                        <div class="draggable-img" data-default-top="92px" data-default-left="85px" style="top:92px; left:85px;"><div class="spon-card" id="out-spon-card-feed" style="width:230px; height:150px;"></div></div>
-                        <div class="draggable-text" data-default-top="262px" data-default-left="0px" style="top:262px; left:0px;">
+                        <div class="draggable-img spt-single" data-default-top="92px" data-default-left="85px" style="top:92px; left:85px;"><div class="spon-card" id="out-spon-card-feed" style="width:230px; height:150px;"></div></div>
+                        <div class="draggable-text spt-only" id="spt-box-feed" data-fixed-id data-default-top="80px" data-default-left="0px" style="top:80px; left:0px;"><div class="spt" id="out-spt-feed"></div></div>
+                        <div class="draggable-text spt-single" data-default-top="262px" data-default-left="0px" style="top:262px; left:0px;">
                             <div class="spon-name" id="out-spon-name-feed">-</div>
                             <p class="info-dyn" id="out-spon-text-feed"></p>
                             <div class="spon-extra" id="out-spon-extra-feed"></div>
@@ -3441,8 +3476,9 @@ Alle sind herzlich eingeladen!</textarea></div>
                     <div id="capture-sponsor" class="story-template">
                         <img class="story-wappen-top-right club-logo-img" alt="">
                         <div class="draggable-text" data-default-top="110px" data-default-left="0px" style="top:110px; left:0px;"><h1 class="title-dyn" id="out-spon-title">DANKE!</h1></div>
-                        <div class="draggable-img" data-default-top="200px" data-default-left="45px" style="top:200px; left:45px;"><div class="spon-card" id="out-spon-card" style="width:310px; height:210px;"></div></div>
-                        <div class="draggable-text" data-default-top="440px" data-default-left="0px" style="top:440px; left:0px;">
+                        <div class="draggable-img spt-single" data-default-top="200px" data-default-left="45px" style="top:200px; left:45px;"><div class="spon-card" id="out-spon-card" style="width:310px; height:210px;"></div></div>
+                        <div class="draggable-text spt-only" id="spt-box" data-fixed-id data-default-top="180px" data-default-left="0px" style="top:180px; left:0px;"><div class="spt" id="out-spt"></div></div>
+                        <div class="draggable-text spt-single" data-default-top="440px" data-default-left="0px" style="top:440px; left:0px;">
                             <div class="spon-name" id="out-spon-name">-</div>
                             <p class="info-dyn" id="out-spon-text"></p>
                             <div class="spon-extra" id="out-spon-extra"></div>
@@ -3818,7 +3854,7 @@ Alle sind herzlich eingeladen!</textarea></div>
         /* =========================================================
            KONFIGURATION
            ========================================================= */
-        const APP_VERSION = "28.10";
+        const APP_VERSION = "28.11";
 
         // Liste der freigeschalteten Vereine (liegt zentral neben der index.html).
         // Format pro Zeile:  CODE-HASH = Vereinsname = Wappen-Datei = gültig bis (JJJJ-MM-TT)   (mit code-generator.html erzeugen)
@@ -3930,6 +3966,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             potm:       { title: 'PLAYER OF THE MATCH' },
             kalender:   { home: 'HEIM', away: 'AUSWÄRTS', vs: 'vs', time: 'UHR', empty: 'Keine kommenden Termine eingetragen' },
             neuzugang:  { from: 'Kommt von' },
+            sponsor:    { tierGold: 'GOLD-PARTNER', tierSilber: 'SILBER-PARTNER', tierBronze: 'BRONZE-PARTNER' },
             wochenende: { home: 'HEIM', away: 'AUSWÄRTS', vs: 'vs', empty: 'Noch keine Ergebnisse eingetragen', emptyPreview: 'Noch keine Spiele eingetragen' },
             teamfoto:   { back: 'HINTEN V. L.:', middle: 'MITTE V. L.:', front: 'VORNE V. L.:', coaches: 'TRAINER:', missing: 'ES FEHLEN:' }
         };
@@ -5716,7 +5753,8 @@ Alle sind herzlich eingeladen!</textarea></div>
             banner: 'Titel-Kasten', taker: 'Schütze', onetwo: 'Kurz / Doppelpass', target: 'Zielspieler',
             guard: 'Blocker', screen: 'Torwart stören', runners: 'Einläufer', edge: 'Rückraum', cover: 'Absicherung', keeper: 'Torwart', opp: 'Gegenspieler',
             home: 'Heim', away: 'Auswärts', time: 'Uhrzeit-Zusatz', empty: 'Hinweis ohne Einträge', emptyPreview: 'Hinweis ohne Spiele (Vorschau)', from: 'Wechsel „Kommt von“',
-            back: 'Hintere Reihe', middle: 'Mittlere Reihe', front: 'Vordere Reihe', missing: 'Es fehlen'
+            back: 'Hintere Reihe', middle: 'Mittlere Reihe', front: 'Vordere Reihe', missing: 'Es fehlen',
+            tierGold: 'Tafel: Stufe Gold', tierSilber: 'Tafel: Stufe Silber', tierBronze: 'Tafel: Stufe Bronze'
         };
         function labelEditorHTML(tab) {
             const defs = LABEL_DEFS[tab];
@@ -6581,6 +6619,12 @@ Alle sind herzlich eingeladen!</textarea></div>
                     break;
                 }
                 case 'sponsor': {
+                    if (sponMode() === 'tafel') {
+                        const names = SPT_TIERS.flatMap(([t]) => stammdaten.sponsors.filter(sp => sponTier(sp) === t).map(sp => sp.name));
+                        lines.push(`🤝 ${normName(val('in-spon-tafel-text')) || 'Danke an alle unsere Sponsoren!'}`);
+                        if (names.length) lines.push('💙 ' + names.join(' · '));
+                        break;
+                    }
                     const n = val('in-spon-select');
                     const title = niceCase(val('in-spon-title') || 'Danke').replace(/[!.]+$/, '');
                     lines.push(`🤝 ${title}${n ? ` an ${n}` : ''} ${normName(val('in-spon-text'))}`.trim());
@@ -8462,6 +8506,7 @@ Alle sind herzlich eingeladen!</textarea></div>
                 }
             });
             if (typeof editorTabs !== 'undefined') editorTabs.forEach(t => refreshBgFit(t));   // Hintergrund-Zoom an die neue Höhe anpassen
+            if (typeof updateSponsorTafel === 'function' && $('view-sponsor')) updateSponsorTafel();   // Tafel an 1:1 / 4:5 anpassen
         }
 
         function applyClubBranding() {
@@ -10057,9 +10102,62 @@ Alle sind herzlich eingeladen!</textarea></div>
                 if (nm) nm.style.display = val('in-spon-showname') === 'no' ? 'none' : '';
             });
             document.querySelectorAll('#editor-sponsor .spon-box-only').forEach(e => e.hidden = ['none', 'free'].includes(val('in-spon-shape')));
+            updateSponsorTafel();
+        }
+
+        /* 🏆 Sponsoren-Tafel: alle Sponsoren nach Stufe (Gold/Silber/Bronze, Feld tier am Sponsor, Standard bronze; none = nicht zeigen).
+           Größen werden ausgerechnet (nicht gemessen) – passt auch, wenn der Reiter gerade nicht sichtbar ist. */
+        const SPT_TIERS = [['gold', '#e3b55b', 'tierGold'], ['silber', '#cfd8e2', 'tierSilber'], ['bronze', '#d9925a', 'tierBronze']];
+        function sponMode() { return val('in-spon-mode') === 'tafel' ? 'tafel' : 'single'; }
+        function setSponMode(m) { setVal('in-spon-mode', m === 'tafel' ? 'tafel' : 'single'); updateSponsorPost(); updateCaption('sponsor'); scheduleSave(); }
+        function sponTier(sp) { return ['gold', 'silber', 'bronze', 'none'].includes(sp?.tier) ? sp.tier : 'bronze'; }
+        function setSponTier(sel) {
+            const sp = findSponsor(sel.closest('.spt-row')?.dataset.name || ''); if (!sp) return;
+            sp.tier = sel.value; saveStammdaten(); updateSponsorTafel();
+        }
+        function renderSptList() {
+            const host = $('spt-list'); if (!host) return;
+            const opts = t => [['gold', '🥇 Gold'], ['silber', '🥈 Silber'], ['bronze', '🥉 Bronze'], ['none', 'Nicht zeigen']].map(([v, l]) => `<option value="${v}" ${t === v ? 'selected' : ''}>${l}</option>`).join('');
+            host.innerHTML = stammdaten.sponsors.length ? stammdaten.sponsors.map(sp => `<div class="spt-row" data-name="${esc(sp.name)}"><span class="spt-th">${sp.img ? `<img src="${sp.img}" alt="">` : ''}</span><span class="spt-n">${esc(sp.name)}</span><select onchange="setSponTier(this)">${opts(sponTier(sp))}</select></div>`).join('')
+                : '<span class="hint">Noch keine Sponsoren – lege sie unter „🗃️ Daten → Sponsoren“ an.</span>';
+        }
+        function sponTafelHTML(story, H) {
+            const shape = val('in-spon-shape'), boxless = shape === 'none' || shape === 'free';
+            const boxCol = /^#[0-9a-f]{6}$/i.test(val('in-spon-boxcolor')) ? val('in-spon-boxcolor') : '#ffffff';
+            const groups = SPT_TIERS.map(([t, c, lk]) => ({ t, c, lk, list: stammdaten.sponsors.filter(sp => sponTier(sp) === t) })).filter(g => g.list.length);
+            const W = 372, GAP = 8, HDR = 24, TG = 12, maxCols = { gold: 2, silber: 3, bronze: story ? 4 : 6 }, ratio = { gold: 2.2, silber: 2.3, bronze: 1.55 }, maxW = { gold: 240, silber: 170, bronze: 120 };
+            const foot = normName(val('in-spon-tafel-text'));
+            const avail = Math.max(120, H - (story ? 180 : 80) - (foot ? (story ? 54 : 34) : 10) - (story ? 92 : 8));
+            const lay = groups.map(g => { const cols = Math.min(g.list.length, maxCols[g.t]); const cw = Math.min(maxW[g.t] * (story && g.t === 'bronze' ? 1.15 : 1), (W - GAP * (cols - 1)) / cols); return { ...g, cols, cw, ch: cw / ratio[g.t], rows: Math.ceil(g.list.length / cols) }; });
+            const total = lay.reduce((a, g) => a + HDR + g.rows * g.ch + (g.rows - 1) * GAP + TG, 0) - (lay.length ? TG : 0);
+            const k = total > avail ? avail / total : 1;
+            const px = n => (Math.round(n * k * 10) / 10) + 'px', pxf = n => Math.floor(n * k) + 'px';
+            const card = (sp, g) => {
+                const st = `width:${pxf(g.cw)}; height:${pxf(g.ch)}; padding:${px(g.ch * 0.12)}; border-radius:${shape === 'square' ? px(3) : px(9)};`
+                    + (boxless ? (shape === 'free' ? 'filter:drop-shadow(0 3px 6px rgba(0,0,0,0.5));' : '') : `background:${boxCol}; border:${px(2.5)} solid ${g.c}; box-shadow:0 4px 12px rgba(0,0,0,0.35);`);
+                return `<div class="spt-card" style="${st}">${sp.img ? `<img src="${sp.img}" alt="">` : `<span class="spt-txt" style="font-size:${px(Math.max(7, g.ch * 0.2))}; color:${boxless ? '#fff' : contrastText(boxCol)}">${esc(sp.name)}</span>`}</div>`;
+            };
+            const body = lay.map((g, i) => `<div style="${i ? `margin-top:${px(TG)};` : ''}">
+                <div class="spt-hd" style="--tc:${g.c}; font-size:${px(12.5)}; letter-spacing:${px(2.6)}; height:${px(HDR)}"><span data-label="sponsor:${g.lk}">${esc(L('sponsor', g.lk))}</span></div>
+                <div class="spt-grid" style="gap:${px(GAP)}; width:${Math.ceil((g.cols * g.cw + (g.cols - 1) * GAP) * k) + 2}px">${g.list.map(sp => card(sp, g)).join('')}</div></div>`).join('');
+            return (body || '<div class="spt-foot" style="font-size:14px; opacity:.8">Noch keine Sponsoren auf der Tafel</div>') + (foot ? `<div class="spt-foot" style="font-size:${story ? 19 : 16}px; margin-top:${story ? 18 : 12}px">${esc(foot)}</div>` : '');
+        }
+        function updateSponsorTafel() {
+            const tafel = sponMode() === 'tafel';
+            $('view-sponsor')?.classList.toggle('spon-tafel-mode', tafel);
+            document.querySelectorAll('#editor-sponsor .spon-single-ed').forEach(e => e.hidden = tafel);
+            if ($('spt-editor')) $('spt-editor').hidden = !tafel;
+            document.querySelectorAll('#spon-mode-btns button').forEach(b => b.classList.toggle('active', b.dataset.sponMode === sponMode()));
+            if (!tafel) return;
+            renderSptList();
+            ['', '-feed'].forEach(sfx => setText(`out-spon-title${sfx}`, val('in-spon-tafel-title')));
+            const f = $('out-spt-feed'), st = $('out-spt');
+            // Beitrag: Inhalte liegen in einer 400 px hohen Fläche, bei 4:5 mittig (50 px Rand oben/unten) → bis 450 nutzbar
+            if (f) f.innerHTML = sponTafelHTML(false, $('capture-sponsor-feed')?.classList.contains('fmt-45') ? 450 : 400);
+            if (st) st.innerHTML = sponTafelHTML(true, 711);
         }
         /* Logo-Kasten: Form (wie die Spieler-Rahmen), Farbe und Rahmen. Schild als SVG-Hintergrund, weil der Bild-Export kein clip-path kennt. */
-        const SPON_DEFAULTS = { 'in-spon-shape': 'rounded', 'in-spon-boxcolor': '#ffffff', 'in-spon-border': 'none', 'in-spon-showname': 'yes', 'in-wk-mode': 'ergebnis' };
+        const SPON_DEFAULTS = { 'in-spon-mode': 'single', 'in-spon-tafel-title': 'UNSERE SPONSOREN', 'in-spon-tafel-text': 'Danke für eure großartige Unterstützung!', 'in-spon-shape': 'rounded', 'in-spon-boxcolor': '#ffffff', 'in-spon-border': 'none', 'in-spon-showname': 'yes', 'in-wk-mode': 'ergebnis' };
         for (let i = 1; i <= WK_MAX; i++) { SPON_DEFAULTS[`wk-date-${i}`] = ''; SPON_DEFAULTS[`wk-time-${i}`] = ''; }
         const SPON_SHAPES = ['rounded', 'square', 'circle', 'shield', 'none', 'free'];
         function styleSponsorCard(c) {
@@ -12457,7 +12555,7 @@ Alle sind herzlich eingeladen!</textarea></div>
             const inputIds = ['in-kal-mode', 'in-kal-title', 'in-kal-color-home', 'in-kal-color-away',
                 'in-bday-player', 'in-bday-title', 'in-bday-text',
                 'in-new-mode', 'in-new-player', 'in-new-title', 'in-new-position', 'in-new-number', 'in-new-from-select', 'in-new-from-text', 'in-new-text',
-                'in-spon-select', 'in-spon-title', 'in-spon-text', 'in-spon-extra', 'in-spon-shape', 'in-spon-boxcolor', 'in-spon-border', 'in-spon-showname', 'in-wk-title', 'in-wk-sub'];
+                'in-spon-mode', 'in-spon-tafel-title', 'in-spon-tafel-text', 'in-spon-select', 'in-spon-title', 'in-spon-text', 'in-spon-extra', 'in-spon-shape', 'in-spon-boxcolor', 'in-spon-border', 'in-spon-showname', 'in-wk-title', 'in-wk-sub'];
             inputIds.push('in-wk-mode', 'in-potm-mode', 'in-potm-poll-q', 'in-potm-poll-1', 'in-potm-poll-2', 'in-potm-poll-3', 'in-potm-poll-4');
             for (let i = 1; i <= WK_MAX; i++) inputIds.push(`wk-team-${i}`, `wk-score-${i}`, `wk-opp-${i}`, `wk-venue-${i}`, `wk-date-${i}`, `wk-time-${i}`);
             for (let i = 1; i <= SCORER_MAX; i++) inputIds.push(`erg-scorer-${i}`, `erg-minute-${i}`);
