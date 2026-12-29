@@ -1,3 +1,5 @@
+> ⚠️ **Verworfen am 29.12.2026** – ersetzt durch `massnahmenplan-2027.md` (Gründer vor der Kamera statt KI-Videos).
+
 # 📅 Sendeplan Januar 2027 – mehr Reels, mehr Humor, weniger Werbung
 
 **Was sich gegenüber Dezember ändert:**
